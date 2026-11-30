@@ -29,6 +29,14 @@
 
 > 首次安装后如果角标没出现，刷新一下页面；仍不出现就看 Tampermonkey 面板里脚本是否是启用状态。
 
+**国内直连 raw.githubusercontent.com 打不开时**，用 jsDelivr 镜像安装（内容一致，新版本可能晚几小时）：
+
+```
+https://fastly.jsdelivr.net/gh/lanlanLZ/steam-patch-badge@main/steam-patch-badge.user.js
+```
+
+备用镜像：`https://gcore.jsdelivr.net/gh/lanlanLZ/steam-patch-badge@main/steam-patch-badge.user.js`
+
 ## 更新
 
 - 装了之后，脚本会按 `@downloadURL` / `@updateURL` 自动检查更新（仓库地址确定后写入）。
@@ -36,11 +44,12 @@
 
 ## 数据来源与说明
 
-- 补丁索引数据来自 **SteamPatchLibrary**（作者 Grandisoft），本项目只是把它的索引打包成只读快照，方便在浏览器里直接看。
+- 补丁索引数据来自 **SteamPatchLibrary**（作者 gamediso / Grandisoft，感谢作者认可并支持本项目），本项目只是把它的索引打包成只读快照，方便在浏览器里直接看。
 - 脚本**不包含任何补丁文件本体**，只展示下载地址；所有下载都跳到原发布页/网盘。
 - 「未实测」表示补丁库作者只收录了下载地址、没有亲自下载验证；能不能用请自行判断。
 - 如果补丁库作者或相关发布者不希望被这样索引，告知后会立即下架。
 - 本项目与 Valve / Steam 无关。
+- 使用问题、补丁链接失效、游戏没被收录，欢迎到 [Issues](https://github.com/lanlanLZ/steam-patch-badge/issues) 反馈。
 
 ## 文件
 
