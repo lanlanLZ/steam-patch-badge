@@ -21,7 +21,7 @@
 2. 打开脚本地址，Tampermonkey 会弹出安装页，点「安装」：
 
    ```
-   https://raw.githubusercontent.com/<owner>/<repo>/main/steam-patch-badge.user.js
+   https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
    ```
 
    也可以把仓库里的 `steam-patch-badge.user.js` 拖进浏览器窗口安装。
