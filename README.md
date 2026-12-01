@@ -46,15 +46,5 @@
 
 补丁库里除了汉化补丁，还有字体 MOD、行间距 MOD、R18 补丁等，脚本统一叫「补丁」，条目名称仍沿用补丁库原文。
 
-### 备用安装地址（GitHub 打不开时）
-
-```
-https://cdn.jsdelivr.net/gh/lanlanLZ/steam-patch-badge@main/steam-patch-badge.user.js
-```
-
-jsDelivr 走 CDN，国内通常比 `raw.githubusercontent.com` 稳。它只是**安装入口**，脚本头部记录的更新地址仍是 GitHub（`@updateURL`），所以装上之后照常自动更新，不会绑死在 CDN 上。
-
-如果两个地址都打不开，可以直接下载仓库里的 `steam-patch-badge.user.js`，拖进浏览器窗口安装。
-
 > 首次安装后如果角标没出现，刷新一下页面；仍不出现就看 Tampermonkey 面板里脚本是否是启用状态。
 
