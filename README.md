@@ -16,6 +16,19 @@
 - 两种显示样式，随时切换（面板底栏或 Tampermonkey 菜单里都能切，选择会记住）。
 - 页面内首次遇到有汉化的游戏会自动展开一次，之后只留角标，不打扰。
 
+## 国内加速说明
+
+- **只 clone / push 仓库时**（开发者视角）：可以走 GitHub 加速代理，例如
+
+  ```bash
+  git clone https://ghproxy.net/https://github.com/lanlanLZ/steam-patch-badge.git
+  # 或者用 SSH：git@github.com:lanlanLZ/steam-patch-badge.git
+  ```
+
+  这类加速只影响你自己的 git 操作，**对终端用户没有帮助**。
+- **终端用户**只在两个时刻访问 GitHub：首次安装、篡改猴每天检查更新。脚本运行本身不联网，所以商店页不受影响。
+- 因此建议：GitHub 保持为唯一更新源，镜像/deliver 地址只作为安装入口；不要把它写进 `@updateURL`，否则镜像一挂，所有人都会断更。
+
 ## 两种样式
 
 | 样式 | 位置 | 适合 |
@@ -36,6 +49,16 @@
 
    也可以把仓库里的 `steam-patch-badge.user.js` 拖进浏览器窗口安装。
 3. 打开任意 Steam 商店页即可看到角标。
+
+### 备用安装地址（GitHub 打不开时）
+
+```
+https://cdn.jsdelivr.net/gh/lanlanLZ/steam-patch-badge@main/steam-patch-badge.user.js
+```
+
+jsDelivr 走 CDN，国内通常比 `raw.githubusercontent.com` 稳。它只是**安装入口**，脚本头部记录的更新地址仍是 GitHub（`@updateURL`），所以装上之后照常自动更新，不会绑死在 CDN 上。
+
+如果两个地址都打不开，可以直接下载仓库里的 `steam-patch-badge.user.js`，拖进浏览器窗口安装。
 
 > 首次安装后如果角标没出现，刷新一下页面；仍不出现就看 Tampermonkey 面板里脚本是否是启用状态。
 
