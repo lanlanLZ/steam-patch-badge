@@ -2,7 +2,7 @@
 
 在 Steam 商店页右下角加一个小角标：这款游戏有没有汉化补丁、去哪下载，点开就能看到。数据来自 [SteamPatchLibrary](https://github.com/wknet1988/SteamPatchLibrary) 的补丁索引，已打包进脚本，**不联网、不读本地文件、不需要装任何程序**。
 
-![界面预览](docs/screenshot.png)
+![汉化信息（侧栏样式，展开后）](docs/screenshot.png)
 
 ## 功能
 
