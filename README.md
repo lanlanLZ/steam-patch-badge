@@ -12,7 +12,7 @@
 
 装个油猴脚本，在 Steam 商店页就能看到这款游戏有没有汉化补丁、该去哪下。
 
-数据来自 [SteamPatchLibrary](https://github.com/wknet1988/SteamPatchLibrary) 的补丁索引。2.0 起脚本只内嵌精简索引，点开面板才按游戏在线拉详情（GitHub Pages / raw / jsDelivr 自动回退），数据更新不用等脚本发版。
+数据来自 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary) 的补丁索引。2.0 起脚本只内嵌精简索引，点开面板才按游戏在线拉详情（GitHub Pages / raw / jsDelivr 自动回退），数据更新不用等脚本发版。
 
 ## 能看到什么
 
@@ -38,7 +38,7 @@
 | 补一条新补丁 / 纠错 | [提交补丁](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml) |
 | 脚本里直接标 | 面板每条补丁的「实测?」，本地记录，菜单可「复制我的实测结果」 |
 
-也可以直接把补丁提到 [SteamPatchLibrary](https://github.com/wknet1988/SteamPatchLibrary)：它合并后会进下一次数据更新，两个项目都能看到。
+也可以直接把补丁提到 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)：它合并后会进下一次数据更新，两个项目都能看到。
 
 ## 两种样式
 

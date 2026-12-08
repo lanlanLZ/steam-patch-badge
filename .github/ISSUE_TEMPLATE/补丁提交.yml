@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         提交前先看一眼商店页右下角有没有这条，避免重复；只收**公开发布**的补丁，不收付费/私传。
-        也可以直接在 [补丁库](https://github.com/wknet1988/SteamPatchLibrary) 提，那边合并后会进下一次数据更新。
+        也可以直接在 [补丁库](https://gitlab.com/wknet1988/steampatchlibrary) 提，那边合并后会进下一次数据更新。
   - type: input
     id: game
     attributes:
