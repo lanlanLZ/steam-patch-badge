@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""把脚本导出的实测结果（或一条手工填写）合并进社区浮层 overrides.json。
+
+用法：
+    python pipeline/apply_feedback.py feedback.json
+    python pipeline/apply_feedback.py -            # 从标准输入读
+    python pipeline/apply_feedback.py --text '{"v":1,"marks":{...}}'
+    python pipeline/apply_feedback.py feedback.json --build   # 合并后顺带重建数据
+
+输入格式与脚本「复制我的实测结果」一致：
+    {"v":1,"at":"...","marks":{"<appid>|<url>":{"post":"ok","dl":"open_only","why":"需提取码","at":"..."}}}
+也接受单个 mark 对象（此时用 --key 指定 "<appid>|<url>"）。
+
+合并规则：
+  - key 形如 "<appid>|<url>"，appid 必须是数字，url 必须是 http(s)
+  - post / dl 只接受 ok / open_only / dead，其它（含空）忽略该字段
+  - 已有记录只覆盖本次给出的字段，不删旧字段；更新时记 checked_at=今天、origin="issue"
+  - aliases 不动
+"""
+import argparse
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OVERRIDES = os.path.join(HERE, 'community', 'overrides.json')
+ALLOWED = {'ok', 'open_only', 'dead'}
+KEY_RE = re.compile(r'^(\d+)\|(https?://\S+)$')
+
+
+def load_overrides():
+    with open(OVERRIDES, encoding='utf-8') as f:
+        return json.load(f)
+
+
+def save_overrides(data):
+    with open(OVERRIDES, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+
+
+def normalize_marks(payload, single_key=None):
+    """返回 {key: {field: value}}，非法条目跳过并报告。"""
+    marks, skipped = {}, []
+    if not isinstance(payload, dict):
+        return marks, skipped
+    src = payload.get('marks') if isinstance(payload.get('marks'), dict) else None
+    if src is None and single_key:
+        src = {single_key: payload}
+    if src is None:
+        return marks, skipped
+
+    for key, mark in src.items():
+        key = str(key).strip()
+        m = KEY_RE.match(key)
+        if not m:
+            skipped.append(f'{key}（key 不合法）')
+            continue
+        if not isinstance(mark, dict):
+            skipped.append(f'{key}（值不是对象）')
+            continue
+        clean = {}
+        for field in ('post', 'dl'):
+            val = mark.get(field)
+            if val in ALLOWED:
+                clean[field] = val
+        if not clean:
+            skipped.append(f'{key}（post/dl 都没有合法值）')
+            continue
+        for field in ('why', 'reason'):
+            if isinstance(mark.get(field), str) and mark[field].strip():
+                clean['reason'] = mark[field].strip()[:200]
+                break
+        marks[key] = clean
+    return marks, skipped
+
+
+def merge(data, marks):
+    today = datetime.date.today().isoformat()
+    current = data.setdefault('marks', {})
+    added, updated = [], []
+    for key, mark in marks.items():
+        if key in current and isinstance(current[key], dict):
+            current[key].update(mark)
+            updated.append(key)
+        else:
+            current[key] = dict(mark)
+            added.append(key)
+        current[key]['checked_at'] = today
+        current[key]['origin'] = 'issue'
+    return added, updated
+
+
+def main():
+    ap = argparse.ArgumentParser(description='合并实测结果到 overrides.json')
+    ap.add_argument('source', nargs='?', help='JSON 文件路径，或 - 表示标准输入')
+    ap.add_argument('--text', help='直接给一段 JSON 文本')
+    ap.add_argument('--key', help='当输入是单个 mark 对象时，对应的 "<appid>|<url>"')
+    ap.add_argument('--build', action='store_true', help='合并后运行 pipeline/build_data.py')
+    ap.add_argument('--dry-run', action='store_true', help='只打印将要写入的内容')
+    args = ap.parse_args()
+
+    if args.text:
+        raw = args.text
+    elif args.source == '-':
+        raw = sys.stdin.read()
+    elif args.source:
+        with open(args.source, encoding='utf-8') as f:
+            raw = f.read()
+    else:
+        ap.error('需要 JSON 文件、- 或 --text')
+
+    try:
+        payload = json.loads(raw)
+    except json.JSONDecodeError as e:
+        print(f'JSON 解析失败：{e}', file=sys.stderr)
+        return 2
+
+    marks, skipped = normalize_marks(payload, args.key)
+    if not marks:
+        print('没有可写入的条目。', file=sys.stderr)
+        for s in skipped:
+            print('  跳过：' + s, file=sys.stderr)
+        return 2
+
+    data = load_overrides()
+    added, updated = merge(data, marks)
+    for key in added:
+        print('新增 ' + key)
+    for key in updated:
+        print('更新 ' + key)
+    for s in skipped:
+        print('跳过 ' + s)
+
+    if args.dry_run:
+        print('\n[dry-run] 未写文件。')
+        return 0
+
+    save_overrides(data)
+    print(f'\n已写入 {OVERRIDES}：新增 {len(added)}，更新 {len(updated)}')
+
+    if args.build:
+        print('\n重建数据……')
+        rc = subprocess.call([sys.executable, os.path.join(HERE, 'build_data.py')])
+        if rc != 0:
+            print('数据重建失败，请手动检查。', file=sys.stderr)
+            return rc
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
