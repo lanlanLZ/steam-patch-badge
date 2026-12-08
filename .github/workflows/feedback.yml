@@ -1,0 +1,89 @@
+name: 实测反馈入库
+
+# 关闭一条「实测反馈」issue 时，把正文里那段导出 JSON 合进社区浮层，重建数据并提交。
+# 正文里没有 JSON 的 issue 会被安静跳过（不改任何文件）。
+
+on:
+  issues:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: 要重新入库的 issue 编号
+        required: true
+
+permissions:
+  contents: write
+  issues: read
+
+concurrency:
+  group: feedback-ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.issue.labels.*.name, '实测反馈') ||
+      startsWith(github.event.issue.title, '实测')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 取出 issue 正文
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NUMBER: ${{ github.event.issue.number || inputs.issue }}
+        run: |
+          if [ -z "$NUMBER" ]; then
+            echo "拿不到 issue 编号"
+            exit 1
+          fi
+          gh api "repos/${{ github.repository }}/issues/$NUMBER" --jq .body > "$RUNNER_TEMP/body.md"
+          echo "正文 $(wc -c < "$RUNNER_TEMP/body.md") 字节"
+
+      - name: 解析导出 JSON 并合入浮层
+        id: parse
+        run: |
+          set +e
+          python pipeline/issue_feedback.py "$RUNNER_TEMP/body.md" --apply \
+            > /dev/null 2> "$RUNNER_TEMP/parse.log"
+          code=$?
+          cat "$RUNNER_TEMP/parse.log"
+          if [ "$code" -ne 0 ]; then
+            echo "syntax=skip" >> "$GITHUB_OUTPUT"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: 拉上游补丁库并重建数据
+        if: steps.parse.outputs.skip == 'false'
+        run: |
+          git clone --depth 1 https://gitlab.com/wknet1988/steampatchlibrary "$RUNNER_TEMP/spl"
+          CFG=$(find "$RUNNER_TEMP/spl" -name '*.json' -not -path '*/.git/*' | head -1)
+          if [ -z "$CFG" ]; then
+            echo "上游库里找不到配置文件"
+            exit 1
+          fi
+          python pipeline/build_data.py --config "$(dirname "$CFG")"
+
+      - name: 提交数据
+        if: steps.parse.outputs.skip == 'false'
+        env:
+          NUMBER: ${{ github.event.issue.number || inputs.issue }}
+        run: |
+          git config user.name 'steam-patch-badge-bot'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data pipeline/community/overrides.json
+          if git diff --cached --quiet; then
+            echo "数据没有变化，跳过提交"
+            exit 0
+          fi
+          git commit -m "data: 实测反馈入库（issue #$NUMBER）"
+          git pull --rebase --autostash origin main || true
+          git push origin HEAD:main
