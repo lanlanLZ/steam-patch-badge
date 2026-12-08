@@ -349,14 +349,32 @@ def build(config_dir, out, version=None, manager_version=None, download_url=None
     }
 
 
-def build_slim(config_dir, out, version='2.0.0', manager_version=None, download_url=None):
-    """2.x：只把「appid -> [名, 总数, R18 数]」压进脚本，其余详情在线读 data/。"""
+def slim_index(games):
+    """2.x 精简索引：appid -> [名, 补丁数, R18 数]，外加内容指纹（不含时间戳，供判断数据变没变）。"""
+    slim = {}
+    for aid, g in games.items():
+        rows = g.get('p') or []
+        r18 = sum(1 for r in rows if len(r) > 1 and r[1] == 'r18')
+        slim[str(aid)] = [g.get('n') or ('APPID %s' % aid), len(rows), r18]
+    sig = hashlib.sha1(
+        json.dumps(slim, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+    ).hexdigest()[:12]
+    return slim, sig
+
+
+def build_slim(config_dir, out, version='2.0.0', manager_version=None, download_url=None,
+               games=None, counts=None):
+    """2.x：只把「appid -> [名, 总数, R18 数]」压进脚本，其余详情在线读 data/。
+
+    games/counts 可由调用方传入（一键更新.py 已经读过一次），避免重复解析 2700+ 个 json。
+    """
     if not os.path.isdir(config_dir):
         raise FileNotFoundError('找不到补丁库目录：%s' % config_dir)
     if not os.path.isfile(TEMPLATE_V4):
         raise FileNotFoundError('缺少模板文件 userscript.v4.template.js')
 
-    games, counts = load_games(config_dir)
+    if games is None or counts is None:
+        games, counts = load_games(config_dir)
     if not games:
         raise ValueError('%s 里没有读到任何带下载地址的补丁。' % config_dir)
 
@@ -370,11 +388,7 @@ def build_slim(config_dir, out, version='2.0.0', manager_version=None, download_
         except Exception:
             rev = 1
 
-    slim = {}
-    for aid, g in games.items():
-        rows = g.get('p') or []
-        r18 = sum(1 for r in rows if len(r) > 1 and r[1] == 'r18')
-        slim[str(aid)] = [g.get('n') or ('APPID %s' % aid), len(rows), r18]
+    slim, data_sig = slim_index(games)
 
     now = datetime.now().astimezone()
     payload = {
@@ -414,6 +428,7 @@ def build_slim(config_dir, out, version='2.0.0', manager_version=None, download_
         'language': counts['language'], 'r18': counts['r18'],
         'packed_kb': len(packed) / 1024, 'version': version,
         'out': out, 'size_kb': os.path.getsize(out) / 1024, 'rev': rev,
+        'sig': data_sig,
     }
 
 def remember_manager_version(config_dir, version):
