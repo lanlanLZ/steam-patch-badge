@@ -118,7 +118,9 @@
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| 当前 2.1.0 | 2026-12-08 | 提交实测入口、社区页、样式切换 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/31aa3db970/steam-patch-badge.user.js) |
+| 当前 2.2.1 | 2026-12-08 | 修掉站内跳转后角标消失 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/dde0d7cf9a/steam-patch-badge.user.js) |
+| 2.2.0 | 2026-12-08 | 作者实测 / 社区实测分开显示 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/734fdd2a77/steam-patch-badge.user.js) |
+| 2.1.0 | 2026-12-08 | 提交实测入口、社区页、样式切换 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/31aa3db970/steam-patch-badge.user.js) |
 | 2.0.1 | 2026-12-08 | 修掉缓存源显示成 `cache` 的问题 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/9f8ee6a529/steam-patch-badge.user.js) |
 | 2.0.0 | 2026-12-08 | 精简索引内嵌，详情在线拉取 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/2b04a272d3/steam-patch-badge.user.js) |
 | 3.3.0 | 2026-12-01 | 内嵌全量数据，不联网也能看 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/4d64113441/steam-patch-badge.user.js) |
