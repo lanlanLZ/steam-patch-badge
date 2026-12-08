@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230e2038%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2726%27 font-family=%27Segoe UI,Arial%27 font-weight=%27700%27 fill=%27%239fdcff%27 text-anchor=%27middle%27%3ESP%3C/text%3E%3C/svg%3E">
+<title>Steam 汉化补丁角标 · Steam Patch Badge</title>
+<meta name="description" content="在 Steam 商店页右下角显示这款游戏有没有汉化补丁、点开就能拿到下载地址。数据来自 SteamPatchLibrary。">
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111c2e; --panel-2:#0f172a; --line:#1f2d44;
+    --text:#dbe6f3; --dim:#8ba3c0; --accent:#66c0f4; --accent-2:#2a6f97;
+    --ok:#4ade80; --warn:#e6a860; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:
+      radial-gradient(1200px 600px at 80% -10%, #14304d 0%, transparent 60%),
+      radial-gradient(900px 500px at -10% 10%, #10263c 0%, transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font:16px/1.7 "Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  }
+  a{color:var(--accent); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1040px; margin:0 auto; padding:0 22px}
+  header.hero{padding:72px 0 40px}
+  .badge-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  .logo{
+    width:54px;height:54px;border-radius:12px;flex:none;
+    background:linear-gradient(155deg,#1b3b5c,#0e2038);
+    border:1px solid #2b4a6b; display:grid;place-items:center;
+    color:#9fdcff;font-weight:700;font-size:20px;letter-spacing:.5px;
+    box-shadow:0 6px 24px rgba(0,0,0,.35);
+  }
+  h1{font-size:clamp(28px,4vw,40px); line-height:1.2; margin:0}
+  .sub{color:var(--dim); margin:10px 0 0; max-width:640px}
+  .cta{display:flex; gap:12px; flex-wrap:wrap; margin-top:26px}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 20px;border-radius:10px;border:1px solid #2b4a6b;
+    background:#16324e;color:var(--text);font-weight:600;
+    transition:.15s transform,.15s background,.15s border-color;
+  }
+  .btn:hover{transform:translateY(-1px); background:#1b3d5e; text-decoration:none}
+  .btn.primary{background:linear-gradient(180deg,#3d8fbf,#2a6f97); border-color:#4ba3d6; color:#fff}
+  .btn.primary:hover{background:linear-gradient(180deg,#47a3d6,#2f7dab)}
+  .btn.ghost{background:transparent}
+  .meta-line{margin-top:18px;color:var(--dim);font-size:14px}
+  code,kbd{background:#0c1626;border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:.92em}
+  section{padding:34px 0; border-top:1px solid #14203380}
+  h2{font-size:clamp(20px,2.6vw,26px);margin:0 0 6px}
+  .lead{color:var(--dim);margin:0 0 22px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .card{
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line);border-radius:var(--radius);padding:18px 18px 16px;
+  }
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{margin:0;color:var(--dim);font-size:14.5px}
+  .ico{font-size:18px;color:#8fd0f5;display:inline-block;margin-bottom:6px}
+  .shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0a1220}
+  .shot img{display:block;width:100%;height:auto}
+  .shot figcaption{color:var(--dim);font-size:13px;padding:10px 12px}
+  .steps{counter-reset:s; list-style:none; margin:0; padding:0; display:grid; gap:12px}
+  .steps li{
+    counter-increment:s; position:relative; padding:16px 18px 16px 58px;
+    background:linear-gradient(180deg,var(--panel),var(--panel-2));
+    border:1px solid var(--line); border-radius:12px; color:var(--text);
+  }
+  .steps li::before{
+    content:counter(s); position:absolute; left:16px; top:14px;
+    width:28px;height:28px;border-radius:50%;
+    background:#132a44;border:1px solid #2b4a6b;
+    display:grid;place-items:center;color:#9fdcff;font-weight:700;font-size:14px;
+  }
+  .steps b{color:#fff}
+  table{width:100%;border-collapse:collapse;font-size:14.5px;overflow:hidden;border-radius:12px}
+  th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{color:var(--dim);font-weight:600;background:#0f1a2b}
+  tr:last-child td{border-bottom:0}
+  td.num{white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;border:1px solid #2b4a6b;color:#9fdcff}
+  .tag.old{color:#e6a860;border-color:#5a4526}
+  .note{border-left:3px solid var(--warn);background:#1a1509;color:#e9d7b5;padding:12px 14px;border-radius:0 10px 10px 0;font-size:14.5px}
+  footer{padding:34px 0 60px;color:var(--dim);font-size:14px;border-top:1px solid #14203380}
+  .foot-links{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
+  @media (max-width:560px){ header.hero{padding:48px 0 26px} .btn{width:100%;justify-content:center} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badge-row">
+      <div class="logo">SP</div>
+      <div>
+        <h1>Steam 汉化补丁角标</h1>
+        <p class="sub">在 Steam 商店页右下角显示这款游戏有没有汉化补丁、点开就能拿到下载地址。数据来自 SteamPatchLibrary，安装一次，数据自动更新。</p>
+      </div>
+    </div>
+
+    <div class="cta">
+      <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装脚本（2.0.0）</a>
+      <a class="btn" href="#install">安装说明</a>
+      <a class="btn ghost" href="https://github.com/lanlanLZ/steam-patch-badge">GitHub 仓库</a>
+    </div>
+    <p class="meta-line">需要先在浏览器里装好 <a href="https://www.tampermonkey.net/">Tampermonkey（篡改猴）</a>。脚本只读商店页，不碰你的账号。</p>
+  </header>
+
+  <section>
+    <h2>它做什么</h2>
+    <p class="lead">补丁本体不在脚本里，脚本只负责显示有没有补丁、去哪下。</p>
+    <div class="grid g2">
+      <div class="card"><span class="ico">●</span><h3>一眼看到有没有汉化</h3><p>右下角小胶囊直接给出补丁数，绿色表示有汉化，橙色表示只有 R18 / 去码补丁，灰色表示库里没收录。</p></div>
+      <div class="card"><span class="ico">▤</span><h3>两种样式，随时切换</h3><p>默认右下角浮动胶囊；也可以在面板底栏或篡改猴菜单里切换成右侧栏样式，放在「语言」信息下方。</p></div>
+      <div class="card"><span class="ico">⟳</span><h3>数据在线更新</h3><p>2.0 起精简索引内嵌、详情按需拉取。数据更新不用等脚本发版，底栏会显示 <code>数据 1.2.5 · r2</code>。</p></div>
+      <div class="card"><span class="ico">✓</span><h3>标记能打开，帮着维护</h3><p>点「实测」标记下载页能不能开，结果存在本地，下次拉数据时一并上报，由维护者合并进公开数据。</p></div>
+    </div>
+  </section>
+
+  <section id="shots">
+    <h2>长什么样</h2>
+    <div class="grid g2">
+      <figure class="shot" style="margin:0">
+        <img src="docs/screenshot-pill.png" alt="角标样式：右下角浮动面板">
+        <figcaption>角标样式 · 点开看补丁列表</figcaption>
+      </figure>
+      <figure class="shot" style="margin:0">
+        <img src="docs/screenshot-side.png" alt="侧栏样式：位于语言信息下方">
+        <figcaption>侧栏样式 · 放在「语言」信息下方</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2>安装</h2>
+    <ol class="steps">
+      <li><b>装篡改猴</b>：Chrome / Edge 打开 <a href="https://www.tampermonkey.net/">tampermonkey.net</a>，按浏览器装扩展。</li>
+      <li><b>装脚本</b>：点本站顶部的「安装脚本」，篡改猴会弹出安装页，点「安装」。</li>
+      <li><b>打开任意 Steam 商店页</b>：网址形如 <code>store.steampowered.com/app/19900/</code>，右下角就会出现补丁角标。</li>
+    </ol>
+    <p class="meta-line">Steam 客户端内置浏览器不支持篡改猴，必须在 Chrome / Edge 里打开商店页。</p>
+  </section>
+
+  <section id="manager">
+    <h2>补丁管理器（SteamPatchLibrary）</h2>
+    <p class="lead">管理器的职责是「装补丁」和「维护数据」，脚本只是把数据展示到商店页，两者不互相依赖。</p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>下载与管理器</h3>
+        <p>补丁下载、安装、覆盖前备份都由管理器完成；作者也在持续更新补丁索引。</p>
+        <p style="margin-top:12px">
+          <a class="btn ghost" href="https://keylol.com/t1055169-1-1">其乐发布帖</a>
+          <a class="btn ghost" href="https://github.com/winket1688/steampatchlibrary">项目地址</a>
+        </p>
+      </div>
+      <div class="card">
+        <h3>脚本用户要不要装？</h3>
+        <p>只是想在商店页看有没有汉化：<b>不用装</b>。想实际安装补丁、或用最新索引：建议装，并在管理器里更新到最新版。</p>
+        <p style="margin-top:12px">脚本的数据版本显示在面板底栏，形如 <code>数据 1.2.5 · r2</code>。</p>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px">本站不提供补丁文件，也不绕过任何网盘限制；下载与安装以补丁作者和管理器内的说明为准。</p>
+  </section>
+
+  <section id="old">
+    <h2>旧版本安装</h2>
+    <p class="lead">2.0.0 起数据在线更新、体积更小；3.x 是内嵌全量数据的老版本，仅在需要回退时使用。旧版本不会自动升级到 2.0，需手动装一次。</p>
+    <table>
+      <thead><tr><th>版本</th><th>日期</th><th>说明</th><th>安装</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="num"><span class="tag">当前</span> 2.0.0</td>
+          <td class="num">2026-12-08</td>
+          <td>精简索引内嵌 + 详情在线，Pages / raw / jsDelivr 自动回退</td>
+          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/2b04a272d/steam-patch-badge.user.js">安装</a></td>
+        </tr>
+        <tr>
+          <td class="num">3.3.0</td>
+          <td class="num">2026-12-01</td>
+          <td>最后一代内嵌全量数据的版本（617 KB），不联网取数</td>
+          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/4d6411344/steam-patch-badge.user.js">安装</a></td>
+        </tr>
+        <tr>
+          <td class="num">3.0.21</td>
+          <td class="num">2026-12-01</td>
+          <td>角标计数合并汉化 + R18</td>
+          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/b9d296658/steam-patch-badge.user.js">安装</a></td>
+        </tr>
+        <tr>
+          <td class="num">3.0.18</td>
+          <td class="num">2026-12-01</td>
+          <td>R18 单独标签、同时有汉化与 R18 时的展示</td>
+          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/c0ff42638/steam-patch-badge.user.js">安装</a></td>
+        </tr>
+        <tr>
+          <td class="num">3.0.16</td>
+          <td class="num">2026-12-01</td>
+          <td>状态灯改亮灯式、文案改为「补丁信息」</td>
+          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/89b26de11/steam-patch-badge.user.js">安装</a></td>
+        </tr>
+        <tr>
+          <td class="num">3.0.14</td>
+          <td class="num">2026-12-01</td>
+          <td>侧栏锚点改为 Steam 稳定的 #languageTable</td>
+          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/1996e5c76/steam-patch-badge.user.js">安装</a></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="meta-line" style="margin-top:14px">安装旧版后，篡改猴会按脚本里记录的地址检查更新；2.0 的版本号更小，不会自动降级，需要时手动装新版即可。</p>
+  </section>
+
+  <section id="data">
+    <h2>数据与隐私</h2>
+    <div class="grid g2">
+      <div class="card"><h3>数据从哪来</h3><p>补丁索引来自 SteamPatchLibrary（作者 Grandisoft）。脚本内只带精简索引，点开面板才按游戏拉取详情。</p></div>
+      <div class="card"><h3>什么会被上传</h3><p>只有「实测」标记：补丁键、可打开 / 打不开、时间和脚本版本。不含账号、Cookie、浏览记录。</p></div>
+      <div class="card"><h3>断网也能用吗</h3><p>能看「有几条」，详情需要联网；拉取失败会在面板里提示，可点底栏「刷新」重试。</p></div>
+      <div class="card"><h3>不喜欢的部分</h3><p>脚本可随时在篡改猴里禁用/删除；数据缓存可用菜单里的「清除数据缓存」清掉。</p></div>
+    </div>
+  </section>
+
+  <section id="dev">
+    <h2>项目结构</h2>
+    <p class="lead">脚本是一个单文件用户脚本，数据与生成流程都在仓库里。</p>
+    <div class="card">
+      <p><code>steam-patch-badge.user.js</code> 发布产物 · <code>data/</code> 在线数据（索引 + 分桶详情）· <code>pipeline/</code> 数据生成 · <code>生成脚本.py</code> 构建 · <code>docs/</code> 截图 · <code>CHANGELOG.md</code> 变更记录</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-links">
+      <a href="https://github.com/lanlanLZ/steam-patch-badge">GitHub</a>
+      <a href="https://github.com/lanlanLZ/steam-patch-badge/blob/main/README.md">README</a>
+      <a href="https://github.com/lanlanLZ/steam-patch-badge/blob/main/CHANGELOG.md">更新日志</a>
+      <a href="https://keylol.com/t1055169-1-1">SteamPatchLibrary 帖</a>
+    </div>
+    <p>数据来自 SteamPatchLibrary，补丁版权归各汉化组与发布者所有。本页只做索引展示，不存储、不转售补丁文件。</p>
+  </section>
+</div>
+</body>
+</html>
