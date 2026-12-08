@@ -114,20 +114,14 @@
 
 ## 🕰️ 旧版本
 
-2.0 把数据挪到了线上，体积小了很多。3.x 是最后一代把全量数据塞进脚本的版本，留着给需要离线的人装。旧版本不会自动升到 4.0，要手动装。
+当前主线是 4.x：脚本里只带精简索引，补丁详情在线读取，数据更新不用等发版。3.x 是最后一代把全量数据塞进脚本的版本，留给需要离线的人。旧版本不会自动升到 4.0，要手动装一次。
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| 当前 4.0.0 | 2026-12-09 | 版本号并到 4.x，数据跟进补丁管理器 1.2.6 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
-| 2.2.2 | 2026-12-09 | 社区标「打不开」的补丁不再显示成「未实测」 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/a9a1627f/steam-patch-badge.user.js) |
-| 2.2.1 | 2026-12-08 | 修掉站内跳转后角标消失 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/dde0d7cf9a/steam-patch-badge.user.js) |
-| 2.2.0 | 2026-12-08 | 作者实测 / 社区实测分开显示 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/734fdd2a77/steam-patch-badge.user.js) |
-| 2.1.0 | 2026-12-08 | 提交实测入口、社区页、样式切换 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/31aa3db970/steam-patch-badge.user.js) |
-| 2.0.1 | 2026-12-08 | 修掉缓存源显示成 `cache` 的问题 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/9f8ee6a529/steam-patch-badge.user.js) |
-| 2.0.0 | 2026-12-08 | 精简索引内嵌，详情在线拉取 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/2b04a272d3/steam-patch-badge.user.js) |
+| 当前 4.0.0 | 2026-12-09 | 首个稳定版：精简索引 + 在线详情；作者/社区实测分开显示；修掉站内跳转丢角标、社区「打不开」被显示成未实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
 | 3.3.0 | 2026-12-01 | 内嵌全量数据，不联网也能看 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/4d64113441/steam-patch-badge.user.js) |
 
-仓库还没打标签，上面按提交号取文件；要其它历史版本，去 [提交记录](../../commits/main/steam-patch-badge.user.js) 找对应那一版。
+2.x（2.0.0–2.2.2）是过渡版本，功能都并进 4.0.0 了，不再单列；仓库还没打标签，历史版本按提交号取文件，可以在[提交记录](../../commits/main/steam-patch-badge.user.js)里翻。
 
 ## ❓ 常见问题
 
