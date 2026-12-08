@@ -8,6 +8,10 @@
   <a href="../../issues"><img alt="issues" src="https://img.shields.io/github/issues/lanlanLZ/steam-patch-badge?style=for-the-badge&label=issues"></a>
 </p>
 
+<p align="center">
+  <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2787 款游戏、4454 条补丁、8 条作者实测" width="100%">
+</p>
+
 装个油猴脚本，Steam 商店页右下角会多一个小角标：这款游戏在补丁库里有没有汉化、点开能去哪下载。
 
 脚本只做索引。补丁文件不在仓库里，也不经这个项目转发——它告诉你去哪个帖子、哪个网盘，剩下的和手动找补丁一样。

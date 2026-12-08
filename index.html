@@ -89,6 +89,8 @@
   footer{padding:34px 0 60px;color:var(--dim);font-size:14px;border-top:1px solid #14203380}
   .foot-links{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px}
   @media (max-width:560px){ header.hero{padding:48px 0 26px} .btn{width:100%;justify-content:center} }
+  .stats{padding:8px 0 4px}
+  .stats img{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}
 </style>
 </head>
 <body>
@@ -104,7 +106,7 @@
     </div>
 
     <div class="cta">
-      <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装脚本（2.0.0）</a>
+      <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装脚本（2.2.0）</a>
       <a class="btn" href="#install">安装说明</a>
       <a class="btn ghost" href="https://github.com/lanlanLZ/steam-patch-badge">GitHub 仓库</a>
       <a class="btn ghost" href="community.html">提交实测</a>
@@ -112,6 +114,10 @@
     </div>
     <p class="meta-line">需要先在浏览器里装好 <a href="https://www.tampermonkey.net/">Tampermonkey（篡改猴）</a>。脚本只读商店页，不碰你的账号。</p>
   </header>
+
+  <section class="stats">
+    <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2787 款游戏、4454 条补丁、8 条作者实测">
+  </section>
 
   <section>
     <h2>它做什么</h2>
