@@ -1,0 +1,75 @@
+name: 提交补丁
+description: 补一条新汉化补丁，或纠正已有条目的信息
+title: "补丁：<游戏名> · <补丁名>"
+labels: ["补丁提交"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前先看一眼商店页右下角有没有这条，避免重复；只收**公开发布**的补丁，不收付费/私传。
+        也可以直接在 [补丁库](https://github.com/wknet1988/SteamPatchLibrary) 提，那边合并后会进下一次数据更新。
+  - type: input
+    id: game
+    attributes:
+      label: 游戏
+      description: APPID 或商店链接
+      placeholder: 19900 / https://store.steampowered.com/app/19900/
+    validations:
+      required: true
+  - type: input
+    id: patch
+    attributes:
+      label: 补丁名称
+      placeholder: 《孤岛惊魂2》Steam/Uplay版可用汉化补丁
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options:
+        - 汉化补丁
+        - R18 / 去码补丁
+        - 汉化 + R18 都包含
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: 下载页链接
+      description: 帖子、网盘分享页或直链都可以
+      placeholder: https://keylol.com/txxxxxx-1-1
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: 来源 / 发布者
+      placeholder: 其乐 @某人 / 游侠 / 3DM / 个人博客
+  - type: input
+    id: version
+    attributes:
+      label: 版本或日期（可选）
+      placeholder: 2024-11-28 / v2.0
+  - type: dropdown
+    id: pkg
+    attributes:
+      label: 包的类型
+      options:
+        - 压缩包（解压覆盖）
+        - 安装包（exe）
+        - 不确定
+  - type: textarea
+    id: note
+    attributes:
+      label: 说明
+      description: 适用范围、安装注意、已知问题（会显示在面板的「说明」里）
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 这是公开发布的补丁，链接不是付费/私传
+          required: true
+        - label: 我确认商店页里还没有这条（或这是对已有条目的纠错）
+          required: true

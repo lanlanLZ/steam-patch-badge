@@ -1,11 +1,18 @@
 # Steam 汉化补丁角标
 
+<p>
+  <a href="../../issues/new?template=%E5%AE%9E%E6%B5%8B%E5%8F%8D%E9%A6%88.yml"><img alt="提交实测" src="https://img.shields.io/badge/%E6%8F%90%E4%BA%A4-%E5%AE%9E%E6%B5%8B-4ade80?style=flat-square&logo=github"></a>
+  <a href="../../issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml"><img alt="提交补丁" src="https://img.shields.io/badge/%E6%8F%90%E4%BA%A4-%E8%A1%A5%E4%B8%81-66c0f4?style=flat-square&logo=github"></a>
+  <a href="https://lanlanLZ.github.io/steam-patch-badge/"><img alt="在线安装页" src="https://img.shields.io/badge/%E5%AE%89%E8%A3%85%E9%A1%B5-GitHub%20Pages-2a6f97?style=flat-square"></a>
+  <a href="../../issues"><img alt="issues" src="https://img.shields.io/github/issues/lanlanLZ/steam-patch-badge?style=flat-square&label=issues"></a>
+</p>
+
 > 在线安装页：<https://lanlanLZ.github.io/steam-patch-badge/> · 提交实测：<https://lanlanLZ.github.io/steam-patch-badge/community.html>
 
 
 装个油猴脚本，在 Steam 商店页就能看到这款游戏有没有汉化补丁、该去哪下。
 
-数据来自 [SteamPatchLibrary](https://github.com/wknet1988/SteamPatchLibrary) 的补丁索引，我把它整个打包进了脚本，不联网，不读本地文件，也不用另装程序。
+数据来自 [SteamPatchLibrary](https://github.com/wknet1988/SteamPatchLibrary) 的补丁索引。2.0 起脚本只内嵌精简索引，点开面板才按游戏在线拉详情（GitHub Pages / raw / jsDelivr 自动回退），数据更新不用等脚本发版。
 
 ## 能看到什么
 
@@ -20,6 +27,18 @@
 面板底栏那行 `基于 SteamPatchLibrary v1.2.5 · 2026-12-01` 可以对账：数据是哪一版库的、哪天打的包。鼠标停上去能看时分和校验码。
 
 第一次装上后，碰到第一个有补丁的游戏，面板会自动弹一次；之后只留胶囊，不再自己冒出来。
+
+## 提交入口
+
+都在 GitHub 上，点开就是带模板的表单：
+
+| 想做什么 | 入口 |
+| --- | --- |
+| 报某个下载页能不能打开 | [提交实测](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E5%AE%9E%E6%B5%8B%E5%8F%8D%E9%A6%88.yml)（或[网页表单](https://lanlanLZ.github.io/steam-patch-badge/community.html)） |
+| 补一条新补丁 / 纠错 | [提交补丁](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml) |
+| 脚本里直接标 | 面板每条补丁的「实测?」，本地记录，菜单可「复制我的实测结果」 |
+
+也可以直接把补丁提到 [SteamPatchLibrary](https://github.com/wknet1988/SteamPatchLibrary)：它合并后会进下一次数据更新，两个项目都能看到。
 
 ## 两种样式
 

@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 提交实测（网页表单，推荐）
+    url: https://lanlanLZ.github.io/steam-patch-badge/community.html
+    about: 不用想 issue 格式，填完自动生成带模板的提交
+  - name: 配置问题 / 使用讨论
+    url: https://keylol.com/t1055169-1-1
+    about: 脚本怎么装、样式怎么切、数据不对，先在帖子里问
+  - name: 数据来源（SteamPatchLibrary）
+    url: https://github.com/wknet1988/SteamPatchLibrary
+    about: 补丁库本身的问题与更新
