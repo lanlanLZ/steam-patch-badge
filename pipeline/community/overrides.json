@@ -1,7 +1,16 @@
 {
   "schema": 1,
   "note": "社区实测浮层。构建时先读 SteamPatchLibrary 的原始数据，再把这里的记录按 key 盖上去；上游更新不会动这个文件。",
-  "marks": {},
+  "marks": {
+    "1150640|https://keylol.com/t577338-1-1": {
+      "post": "dead",
+      "dl": "dead",
+      "reason": "打不开：百度网盘链接不存在",
+      "checked_at": "2026-12-08",
+      "origin": "issue",
+      "issue": 3
+    }
+  },
   "aliases": {},
   "_example": {
     "<补丁key>": {
