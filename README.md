@@ -1,83 +1,143 @@
 # Steam 汉化补丁角标
 
 <p>
-  <a href="../../issues/new?template=%E5%AE%9E%E6%B5%8B%E5%8F%8D%E9%A6%88.yml"><img alt="提交实测" src="https://img.shields.io/badge/%E6%8F%90%E4%BA%A4-%E5%AE%9E%E6%B5%8B-4ade80?style=flat-square&logo=github"></a>
-  <a href="../../issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml"><img alt="提交补丁" src="https://img.shields.io/badge/%E6%8F%90%E4%BA%A4-%E8%A1%A5%E4%B8%81-66c0f4?style=flat-square&logo=github"></a>
-  <a href="https://lanlanLZ.github.io/steam-patch-badge/"><img alt="在线安装页" src="https://img.shields.io/badge/%E5%AE%89%E8%A3%85%E9%A1%B5-GitHub%20Pages-2a6f97?style=flat-square"></a>
-  <a href="../../issues"><img alt="issues" src="https://img.shields.io/github/issues/lanlanLZ/steam-patch-badge?style=flat-square&label=issues"></a>
+  <a href="https://lanlanLZ.github.io/steam-patch-badge/"><img alt="安装" src="https://img.shields.io/badge/%E5%AE%89%E8%A3%85-%E5%9C%A8%E7%BA%BF%E9%A1%B5-2a6f97?style=for-the-badge"></a>
+  <a href="../../issues/new?template=%E5%AE%9E%E6%B5%8B%E5%8F%8D%E9%A6%88.yml"><img alt="实测反馈" src="https://img.shields.io/badge/%E5%8F%8D%E9%A6%88-%E5%AE%9E%E6%B5%8B-4ade80?style=for-the-badge&logo=github"></a>
+  <a href="../../issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml"><img alt="补丁提交" src="https://img.shields.io/badge/%E6%8F%90%E4%BA%A4-%E8%A1%A5%E4%B8%81-66c0f4?style=for-the-badge&logo=github"></a>
+  <a href="CHANGELOG.md"><img alt="更新日志" src="https://img.shields.io/badge/%E6%9B%B4%E6%96%B0-%E6%97%A5%E5%BF%97-6b7280?style=for-the-badge"></a>
+  <a href="../../issues"><img alt="issues" src="https://img.shields.io/github/issues/lanlanLZ/steam-patch-badge?style=for-the-badge&label=issues"></a>
 </p>
 
-> 在线安装页：<https://lanlanLZ.github.io/steam-patch-badge/> · 提交实测：<https://lanlanLZ.github.io/steam-patch-badge/community.html>
+装个油猴脚本，Steam 商店页右下角会多一个小角标：这款游戏在补丁库里有没有汉化、点开能去哪下载。
 
+脚本只做索引。
 
-装个油猴脚本，在 Steam 商店页就能看到这款游戏有没有汉化补丁、该去哪下。
+补丁文件不在仓库里，也不经这个项目转发——它告诉你去哪个帖子、哪个网盘，剩下的和手动找补丁一样。
 
-数据来自 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary) 的补丁索引。2.0 起脚本只内嵌精简索引，点开面板才按游戏在线拉详情（GitHub Pages / raw / jsDelivr 自动回退），数据更新不用等脚本发版。
+## 装上之后
 
-## 能看到什么
+打开任意商店页，比如 `store.steampowered.com/app/19900/`，右下角浮出胶囊：
 
-打开任意商店页（`store.steampowered.com/app/<appid>/`），右下角会浮出一个小胶囊：
+- 绿点 `补丁 5`：库里有 5 条。数字是补丁条数，不是「有 5 个汉化」。
+- 琥珀色 `仅 R18 补丁 1`：只有成人向补丁时这样显示。汉化和 R18 都有的游戏，胶囊还是绿的，数字相加，旁边挂一个 `R18` 小标，几条 R18 折在面板里。
+- 灰点 `补丁 · 未收录`：库里没有这款。面板里给补丁汇总帖和库内搜索，不至于空手而归。
 
-- 绿点 `补丁 3`：库里有 3 条补丁
-- 琥珀 `仅 R18 补丁 1`：只有成人向补丁时才这么显示。汉化和 R18 都有的游戏，胶囊还是绿的，数字是两者相加（1 条汉化加 1 条 R18 就是 `补丁 2`），旁边多一个 `R18` 小标，那几条折叠在面板里
-- 灰点 `补丁 · 未收录`：库里没有这一款，面板里会给补丁汇总帖和库内搜索的入口
+点开是列表。每条写着来源（其乐帖子、百度网盘、夸克、城通、鲲、Kagura 之类）、压缩包还是安装包、版本号。按钮三个：打开下载页、复制链接、说明。说明是补丁作者的原话，安装注意事项多半在里面。
 
-点开胶囊是完整列表。每一条写着来源（其乐帖子、百度网盘、夸克、城通、鲲、Kagura 之类）、是压缩包还是安装包、版本号，以及补丁库作者有没有实测过。三个按钮：打开下载页、复制链接、说明。「说明」是补丁原文，常见的安装注意事项都在里面。
+底栏那行 `数据 1.2.5 · r2 · Pages` 用来对账：数据是哪一版补丁库、第几次修订、这次从哪个源读到的。鼠标停上去能看到打包时间和校验码。
 
-面板底栏那行 `基于 SteamPatchLibrary v1.2.5 · 2026-12-01` 可以对账：数据是哪一版库的、哪天打的包。鼠标停上去能看时分和校验码。
-
-第一次装上后，碰到第一个有补丁的游戏，面板会自动弹一次；之后只留胶囊，不再自己冒出来。
-
-## 提交入口
-
-> 数据改动只走 Issue：`data/` 与 `overrides.json` 由维护者用管线生成，不接受直接改生成物的 PR。
-
-都在 GitHub 上，点开就是带模板的表单：
-
-| 想做什么 | 入口 |
-| --- | --- |
-| 报某个下载页能不能打开 | [提交实测](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E5%AE%9E%E6%B5%8B%E5%8F%8D%E9%A6%88.yml)（或[网页表单](https://lanlanLZ.github.io/steam-patch-badge/community.html)） |
-| 补一条新补丁 / 纠错 | [提交补丁](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml) |
-| 脚本里直接标 | 面板每条补丁的「实测?」，本地记录，菜单可「复制我的实测结果」 |
-
-也可以直接把补丁提到 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)：它合并后会进下一次数据更新，两个项目都能看到。
+第一次装上后，碰到的第一个有补丁的游戏，面板会自动弹一次。之后就只留胶囊。
 
 ## 两种样式
 
-### 角标（默认）
+默认是角标，挂在右下角，不挡商店页内容：
 
 ![角标样式](docs/screenshot-pill.png)
 
-右下角一个浮动胶囊，绿黄灰三色亮灯。点开是列表，点「×」收起。
-
-### 侧栏
+另一种是侧栏，放在右栏「语言」信息块下面，默认只占一行，点「展开」才出列表：
 
 ![侧栏样式](docs/screenshot-side.png)
 
-挂在「语言」信息块下面的卡片，默认只占一行：`SP 补丁信息 5 条补丁 展开`。点「展开」才出列表。位置跟着语言表走，商店页改版、右栏换顺序，它还在那一块下面。
+切换有两个地方：展开角标面板，底栏右下角有「侧栏样式」；在侧栏里点右上角「角标」切回来。也可以点浏览器工具栏的 Tampermonkey 图标，选「切换显示样式（角标 / 侧栏）」。选过的样式存在本地，刷新、换页都还在。
 
-切换：展开角标面板，底栏右下角有「侧栏样式」；在侧栏里点右上角「角标」切回来。也可以点 Tampermonkey 图标里的「切换显示样式（角标 / 侧栏）」。选过的样式记在本地，刷新和换页都不会丢。
+侧栏的位置是靠「语言」那张表定的。Steam 改版、右栏调顺序，它跟着表走；实在找不到表，会退回角标并打印一行警告。
 
 ## 安装
 
-1. 浏览器装 [Tampermonkey](https://www.tampermonkey.net/)（Chrome、Edge 都行）。
-2. 打开下面这个地址，Tampermonkey 会弹出安装页，点「安装」：
-
-   ```
-   https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
-   ```
-
-   懒得复制链接的话，把仓库里的 `steam-patch-badge.user.js` 拖进浏览器窗口也行。
+1. 浏览器装 [Tampermonkey](https://www.tampermonkey.net/)。Chrome、Edge 都行。
+2. 打开安装页 <https://lanlanLZ.github.io/steam-patch-badge/>，点「安装脚本」。Tampermonkey 会弹确认页，点「安装」。
 3. 打开任意 Steam 商店页，看右下角。
 
-装完没出现就刷新一次。还没有的话，去 Tampermonkey 面板看一眼脚本是不是开着的。
+不想走安装页的话，把仓库里的 `steam-patch-badge.user.js` 拖进浏览器窗口，效果一样。
 
-## 数据口径
+装完没出现，先刷新一次；还没有，去 Tampermonkey 面板确认脚本是开着的。
 
-补丁库里不光有汉化，还有字体 MOD、行距 MOD、R18 补丁这类，脚本里统一叫「补丁」，但条目名保留库里原本的叫法。
+Steam 客户端内置的浏览器不跑油猴，只能看网页。要用这个脚本，得在 Chrome 或 Edge 里开商店页。
 
-按现在的数据：2198 款只有普通补丁，538 款只有 R18，52 款两类都有。最后这一类，胶囊显示的是合计，旁边带 `R18` 标，面板里两类都在。
+## 数据从哪来
 
-## 版本号
+补丁索引来自 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)，作者 Grandisoft。这个管理器负责装补丁、维护索引，脚本只把索引搬到商店页。
 
-`@version` 长这样：`3.3.0`。次版本跟着补丁库版本走——库从 1.2.2 更到 1.2.5，中间跨了 3 个版本，次版本就 +3；修订号是同一份数据下改界面、修 bug 的次数。
+2.0 起，脚本里只带一份精简索引（appid 对应补丁条数）。点开某个游戏，才按需去线上拉这一款的详情。数据从三个地方取，按顺序回退：GitHub Pages、raw.githubusercontent、jsDelivr。哪个通用哪个。
+
+所以补丁库更新以后，不用等脚本发版。你下次打开商店页就会读到新数据；面板底栏的 `r2`、`r3` 会跟着变。
+
+读到的是本地缓存时，底栏会写「缓存」，后台同时在拉新的，拉到就换掉。缓存七天过期。想立刻强制刷新：菜单里的「刷新补丁数据」，或者面板底栏的刷新图标。
+
+## 报错、纠错、补漏
+
+数据改动只走 Issue。`data/` 是脚本生成的，不接受直接改生成物的 PR。
+
+| 想做什么 | 去哪 |
+| --- | --- |
+| 某个下载页打不开、失效了 | [提交实测](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E5%AE%9E%E6%B5%8B%E5%8F%8D%E9%A6%88.yml)，或者用网页表单 <https://lanlanLZ.github.io/steam-patch-badge/community.html> |
+| 补一条新补丁、名字或链接写错了 | [提交补丁](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml) |
+| 只是自己想知道能不能打开 | 面板每条补丁后面的「实测?」，点一下记在本地，不联网 |
+
+脚本里标的实测只存在你自己的浏览器里。想让别人也看到，用菜单「复制我的实测结果」，粘贴到提交实测的页面，维护者合进数据后才会对所有人生效。
+
+补丁本身也可以直接提到 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)。那边合并后会进下一次数据更新，两个项目都能用上。
+
+## 想要补丁本体
+
+脚本不下补丁。要装补丁，用补丁库的管理器：
+
+- 下载：[GitLab Releases](https://gitlab.com/wknet1988/steampatchlibrary/-/releases)
+- 说明：[其乐发布帖](https://keylol.com/t1055169-1-1)
+
+管理器和你装不装这个脚本没有关系。只用脚本也能看到下载地址，只是下载、解压、覆盖文件得自己来。
+
+## 旧版本
+
+2.0 把数据挪到了线上，体积小了很多。3.x 是最后一代把全量数据塞进脚本的版本，留着给需要离线的人回退。旧版本不会自动升到 2.x，要手动装。
+
+| 版本 | 日期 | 说明 | 安装 |
+| --- | --- | --- | --- |
+| 当前 2.1.0 | 2026-12-08 | 提交实测入口、社区页、样式切换 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/31aa3db970/steam-patch-badge.user.js) |
+| 2.0.1 | 2026-12-08 | 修掉缓存源显示成 `cache` 的问题 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/9f8ee6a529/steam-patch-badge.user.js) |
+| 2.0.0 | 2026-12-08 | 精简索引内嵌，详情在线拉取 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/2b04a272d3/steam-patch-badge.user.js) |
+| 3.3.0 | 2026-12-01 | 内嵌全量数据，不联网也能看 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/4d64113441/steam-patch-badge.user.js) |
+
+仓库还没打标签，上面按提交号取文件；要其它历史版本，去 [提交记录](../../commits/main/steam-patch-badge.user.js) 找对应那一版。
+
+## 常见问题
+
+**角标一直不出来。** 先刷新；再看 Tampermonkey 面板里脚本是不是启用状态；最后确认地址是 `store.steampowered.com/app/...`，社区页和主页不加载。
+
+**只有条数，点开没有详情。** 详情是联网拉的。断网、三个源都不通，或者游戏太新、桶文件还没生成，都会这样。底栏的刷新按钮可以重试。
+
+**底栏写着「缓存」。** 命中七天缓存，后台在拉新的。等几秒，或者手动刷新。
+
+**为什么有的游戏明明有汉化却显示「仅 R18」。** 补丁库里 R18 和普通补丁分开统计。只有 R18 时才单独标出来，两类都有会合并显示。
+
+**数据多久更新一次。** 跟补丁库走。库更新后，维护者重建一次数据推到 Pages，用户这边不用动。
+
+**会不会记录我看了哪些游戏。** 不会。除了你自己点的那几个「实测?」标记在本地，没有任何上报，也没有账号、Cookie。
+
+## 仓库里有什么
+
+```
+steam-patch-badge.user.js   构建产物，Tampermonkey 装的就是它
+userscript.v4.template.js   脚本模板（逻辑都在这里）
+生成脚本.py                 把数据塞进模板，产出上面的 user.js
+pipeline/build_data.py      从补丁库生成本仓库要用的数据
+pipeline/apply_feedback.py  把 Issue 里的实测结果合进 overrides.json
+pipeline/community/         社区浮层（实测标记、别名）
+data/                       生成的数据，Pages 直接托管
+docs/                       截图
+```
+
+自己重建：
+
+```bash
+python 生成脚本.py --slim --slim-version 2.1.0
+python pipeline/build_data.py
+```
+
+第一条需要本机装过 SteamPatchLibrary，脚本会自动找它的 `config` 目录；找不到就用 `--config` 指过去，或者设环境变量 `SPL_CONFIG_DIR`。
+
+## 许可与免责
+
+脚本代码 MIT。补丁索引的数据来自 SteamPatchLibrary，版权归原作者；补丁文件、汉化文本归各自的作者和发行商。
+
+这个项目只提供索引和跳转，不存储、不托管、不分发任何补丁文件。链接失效、网盘限速、补丁与游戏版本不匹配，都不是它能解决的。介意的话，去其乐原帖找作者。
