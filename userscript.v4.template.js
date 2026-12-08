@@ -260,7 +260,8 @@
       p.v || '',
       (p.vf ? 1 : 0) | (p.m && p.m.dl === 'ok' ? 2 : 0) | (p.px ? 4 : 0),
       p.d || '',
-      (p.alts || []).map((a) => a.u)
+      (p.alts || []).map((a) => a.u),
+      p.m || null
     ]);
   }
 
@@ -296,8 +297,25 @@
       communityOk: !!(p[5] & 2),
       needsProxy: !!(p[5] & 4),
       desc: p[6] || '',
-      alt: (p[7] || []).filter((u) => /^https?:\/\//i.test(u))
+      alt: (p[7] || []).filter((u) => /^https?:\/\//i.test(u)),
+      mark: p[8] || null
     }));
+  }
+
+  // 社区实测标记（data 里的 m 字段）。压缩成「能打开」一个 bit 会把「打不开」丢掉，
+  // 所以原始标记随行带下来，下面两处渲染分别用社区结论和作者实测。
+  function markText(m) {
+    const reason = String((m && m.reason) || '').trim();
+    const why = reason.replace(/^(打不开|装不上)[：:]\s*/, '');
+    return why ? '社区实测：打不开（' + why + '）' : '社区实测：打不开';
+  }
+
+  function markTitle(m) {
+    const parts = [];
+    if (m && m.reason) parts.push(m.reason);
+    if (m && m.checked_at) parts.push('实测于 ' + m.checked_at);
+    parts.push('来自 GitHub issue 的社区反馈，不是作者实测');
+    return parts.join(' · ');
   }
 
   function newEl(tag, props, kids) {
@@ -701,6 +719,12 @@
       meta.appendChild(newEl('span', { class: 'ok', text: ' · ✓ 作者实测' }));
     } else if (p.communityOk) {
       meta.appendChild(newEl('span', { class: 'ok', text: ' · ✓ 社区实测' }));
+    } else if (p.mark) {
+      meta.appendChild(newEl('span', {
+        class: 'warn',
+        text: ' · ✗ ' + markText(p.mark),
+        title: markTitle(p.mark)
+      }));
     } else {
       meta.appendChild(newEl('span', {
         class: 'warn',
@@ -959,6 +983,13 @@
     } else if (p.communityOk) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       meta.appendChild(newEl('span', { class: 'ok', text: '✓ 社区实测' }));
+    } else if (p.mark) {
+      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+      meta.appendChild(newEl('span', {
+        class: 'warn',
+        text: '✗ ' + markText(p.mark),
+        title: markTitle(p.mark),
+      }));
     } else {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       meta.appendChild(markChip(S.appid, p));

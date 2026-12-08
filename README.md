@@ -118,7 +118,8 @@
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| 当前 2.2.1 | 2026-12-08 | 修掉站内跳转后角标消失 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/dde0d7cf9a/steam-patch-badge.user.js) |
+| 当前 2.2.2 | 2026-12-09 | 社区标「打不开」的补丁不再显示成「未实测」 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
+| 2.2.1 | 2026-12-08 | 修掉站内跳转后角标消失 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/dde0d7cf9a/steam-patch-badge.user.js) |
 | 2.2.0 | 2026-12-08 | 作者实测 / 社区实测分开显示 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/734fdd2a77/steam-patch-badge.user.js) |
 | 2.1.0 | 2026-12-08 | 提交实测入口、社区页、样式切换 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/31aa3db970/steam-patch-badge.user.js) |
 | 2.0.1 | 2026-12-08 | 修掉缓存源显示成 `cache` 的问题 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/9f8ee6a529/steam-patch-badge.user.js) |
