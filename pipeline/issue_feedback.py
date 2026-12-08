@@ -229,7 +229,11 @@ def main():
         for key in removed:
             print('已撤销 ' + key, file=sys.stderr)
         if args.build:
-            rc = subprocess.call([sys.executable, os.path.join(HERE, 'build_data.py')])
+            cmd = [sys.executable, os.path.join(HERE, 'build_data.py')]
+            cfg = os.environ.get('SPL_CONFIG_DIR')
+            if cfg:
+                cmd += ['--config', cfg]
+            rc = subprocess.call(cmd)
             if rc != 0:
                 return rc
         print(json.dumps({'v': 1, 'removed': removed}, ensure_ascii=False))
@@ -243,7 +247,11 @@ def main():
         for key in added + updated:
             print('  ' + key, file=sys.stderr)
         if args.build:
-            rc = subprocess.call([sys.executable, os.path.join(HERE, 'build_data.py')])
+            cmd = [sys.executable, os.path.join(HERE, 'build_data.py')]
+            cfg = os.environ.get('SPL_CONFIG_DIR')
+            if cfg:
+                cmd += ['--config', cfg]
+            rc = subprocess.call(cmd)
             if rc != 0:
                 return rc
 

@@ -106,9 +106,24 @@ jobs:
           gh api "repos/${{ github.repository }}/issues/$NUMBER" --jq .body > "$RUNNER_TEMP/body.md"
           echo "正文 $(wc -c < "$RUNNER_TEMP/body.md") 字节"
 
+      # build_data.py 是从上游补丁库的 config 目录重建的，仓库里的 data/ 只是产物；
+      # 少这一步就会出现「解析成功、重建失败」，最后连 PR 都没有。
+      - name: 拉取上游补丁库
+        if: steps.mode.outputs.mode == 'ingest' || steps.mode.outputs.mode == 'undo'
+        run: |
+          git clone --depth 1 https://gitlab.com/wknet1988/steampatchlibrary "$RUNNER_TEMP/spl"
+          CFG=$(find "$RUNNER_TEMP/spl" -name '*.json' -not -path '*/.git/*' | head -1)
+          if [ -z "$CFG" ]; then
+            echo "::error::上游库里找不到配置文件"
+            exit 1
+          fi
+          echo "SPL_CONFIG_DIR=$(dirname "$CFG")" >> "$GITHUB_ENV"
+          echo "上游配置目录：$(dirname "$CFG")"
+
       - name: 合入浮层并重建数据
         if: steps.mode.outputs.mode == 'ingest'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NUMBER: ${{ steps.mode.outputs.number }}
         run: |
           set +e
@@ -116,19 +131,33 @@ jobs:
             > /dev/null 2> "$RUNNER_TEMP/parse.log"
           code=$?
           cat "$RUNNER_TEMP/parse.log"
+          if [ "$code" -eq 0 ]; then
+            python pipeline/build_data.py --config "$SPL_CONFIG_DIR" > "$RUNNER_TEMP/build.log" 2>&1
+            code=$?
+            cat "$RUNNER_TEMP/build.log"
+          fi
           if [ "$code" -ne 0 ]; then
-            echo "::error::正文里没有能入库的信息，详见上面的日志"
+            {
+              echo '这条实测没能自动入库，问题出在处理环节，日志如下：'
+              echo ''
+              printf '%s\n' '```'
+              tail -n 20 "$RUNNER_TEMP/parse.log"
+              if [ -f "$RUNNER_TEMP/build.log" ]; then tail -n 20 "$RUNNER_TEMP/build.log"; fi
+              printf '%s\n' '```'
+            } > "$RUNNER_TEMP/err.md"
+            gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/err.md" || true
+            echo "::error::入库失败，详见 issue 里的回帖"
             exit 1
           fi
-          python pipeline/build_data.py
 
       - name: 撤销一条实测
         if: steps.mode.outputs.mode == 'undo'
         env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NUMBER: ${{ steps.mode.outputs.number }}
         run: |
           set +e
-          python pipeline/issue_feedback.py "$RUNNER_TEMP/body.md" --remove --build \
+          python pipeline/issue_feedback.py "$RUNNER_TEMP/body.md" --remove \
             > /dev/null 2> "$RUNNER_TEMP/parse.log"
           code=$?
           cat "$RUNNER_TEMP/parse.log"
@@ -136,6 +165,7 @@ jobs:
             echo "::error::这条 issue 没在 overrides 里留下实测，撤销失败"
             exit 1
           fi
+          python pipeline/build_data.py --config "$SPL_CONFIG_DIR"
 
       - name: 生成待审核 PR
         if: steps.mode.outputs.mode == 'ingest' || steps.mode.outputs.mode == 'undo'
