@@ -1,0 +1,46 @@
+name: 实测反馈
+description: 报告某个补丁的下载页能不能打开、能不能装
+title: "实测：<游戏名> · <可打开|打不开>"
+labels: ["实测反馈"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢实测！只需要如实填写**下载页的状态**，不用上传补丁文件，也不要填网盘账号。
+        也可以在 [提交实测](https://lanlanLZ.github.io/steam-patch-badge/community.html) 页面自动生成这条 issue。
+  - type: input
+    id: game
+    attributes:
+      label: 游戏
+      description: APPID 或商店链接
+      placeholder: 19900 / https://store.steampowered.com/app/19900/
+    validations:
+      required: true
+  - type: input
+    id: patch
+    attributes:
+      label: 补丁名称
+      description: 面板里那条补丁的标题（可选，同一个游戏有多条时尽量填）
+      placeholder: Far Cry® 2 汉化补丁
+  - type: dropdown
+    id: result
+    attributes:
+      label: 结果
+      options:
+        - 下载页能打开
+        - 打不开 / 已失效
+        - 能下载但装不上
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 补充说明
+      description: 例如需要登录、提示失效、装完还是英文、卡在哪一步
+      placeholder: 城通网盘需要登录；百度网盘提示已删除……
+  - type: textarea
+    id: export
+    attributes:
+      label: 脚本导出的实测记录（可选）
+      description: 脚本菜单 → 复制我的实测结果 → 粘贴到这里
+      render: json

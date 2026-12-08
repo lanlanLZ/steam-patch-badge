@@ -1,6 +1,6 @@
 # Steam 汉化补丁角标
 
-> 在线安装页：<https://lanlanLZ.github.io/steam-patch-badge/>
+> 在线安装页：<https://lanlanLZ.github.io/steam-patch-badge/> · 提交实测：<https://lanlanLZ.github.io/steam-patch-badge/community.html>
 
 
 装个油猴脚本，在 Steam 商店页就能看到这款游戏有没有汉化补丁、该去哪下。

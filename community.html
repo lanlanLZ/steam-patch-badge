@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>提交实测 · Steam 汉化补丁角标</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e2038'/%3E%3Ctext x='32' y='42' font-size='26' font-family='Segoe UI,Arial' font-weight='700' fill='%239fdcff' text-anchor='middle'%3ESP%3C/text%3E%3C/svg%3E">
+<style>
+  :root{--bg:#0b1220;--panel:#111c2e;--panel2:#0f172a;--line:#1f2d44;--text:#dbe6f3;--dim:#8ba3c0;--accent:#66c0f4;--ok:#4ade80;--bad:#f87171}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1000px 520px at 85% -10%,#14304d 0,transparent 60%),var(--bg);color:var(--text);font:16px/1.7 "Segoe UI","Microsoft YaHei",system-ui,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:0 22px}
+  a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+  header{padding:44px 0 10px}
+  h1{font-size:clamp(24px,3.6vw,32px);margin:0 0 8px}
+  .sub{color:var(--dim);margin:0}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}
+  label{display:block;font-size:14px;color:var(--dim);margin:14px 0 6px}
+  input,select,textarea{width:100%;background:#0c1626;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px 12px;font:inherit;font-size:15px}
+  textarea{min-height:110px;resize:vertical}
+  .row{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .radios{display:flex;gap:10px;flex-wrap:wrap}
+  .radios label{display:flex;align-items:center;gap:8px;margin:0;padding:9px 12px;border:1px solid var(--line);border-radius:9px;color:var(--text);cursor:pointer}
+  .radios input{width:auto}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+  button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;border:1px solid #2b4a6b;background:#16324e;color:var(--text);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+  button.primary,.btn.primary{background:linear-gradient(180deg,#3d8fbf,#2a6f97);border-color:#4ba3d6;color:#fff}
+  button:hover{filter:brightness(1.08)}
+  .hint{color:var(--dim);font-size:13.5px;margin-top:6px}
+  code{background:#0c1626;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.92em}
+  ol.steps{padding-left:20px;color:var(--dim)} ol.steps b{color:var(--text)}
+  .note{border-left:3px solid #e6a860;background:#1a1509;color:#e9d7b5;padding:12px 14px;border-radius:0 10px 10px 0;font-size:14.5px}
+  footer{padding:26px 0 56px;color:var(--dim);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>提交实测结果</h1>
+    <p class="sub">你点过某个补丁的下载页、知道它到底能不能打开？填一条，帮下一个人少踩坑。</p>
+  </header>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <label for="appid">游戏 APPID 或商店链接</label>
+        <input id="appid" placeholder="例如 19900 或 store.steampowered.com/app/19900/">
+      </div>
+      <div>
+        <label for="name">补丁名称（可选）</label>
+        <input id="name" placeholder="面板里那条补丁的名字">
+      </div>
+    </div>
+
+    <label>结果</label>
+    <div class="radios">
+      <label><input type="radio" name="res" value="可打开" checked> 下载页能打开</label>
+      <label><input type="radio" name="res" value="打不开"> 打不开 / 已失效</label>
+      <label><input type="radio" name="res" value="能下载但不能装"> 能下载但装不上</label>
+    </div>
+
+    <label for="note">补充说明（可选）</label>
+    <textarea id="note" placeholder="例如：城通网盘需要登录；百度网盘链接提示已失效；安装后是英文，要改配置文件……"></textarea>
+
+    <label for="script">脚本导出的实测记录（可选）</label>
+    <textarea id="script" placeholder="在脚本菜单里点「复制我的实测结果」，把整段 JSON 粘到这里，维护者能一次合并多条。"></textarea>
+
+    <div class="btns">
+      <button class="primary" id="send">在 GitHub 上提交</button>
+      <button id="copy">复制内容</button>
+      <a class="btn" href="./index.html">返回首页</a>
+    </div>
+    <p class="hint">提交需要 GitHub 账号；没有账号就点「复制内容」，贴到其乐帖或群里，维护者会手动合并。</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin:0 0 8px;font-size:18px">怎么找到这些信息</h2>
+    <ol class="steps">
+      <li><b>APPID</b>：商店页地址里的数字，<code>store.steampowered.com/app/<u>19900</u>/</code>。也可以直接贴整条链接。</li>
+      <li><b>补丁名称</b>：商店页右下角角标 → 展开面板，每条补丁的第一行标题。</li>
+      <li><b>结果</b>：点「打开下载页」后看到的是正常页面、404、还是提示登录/失效。</li>
+      <li>装过之后能不能玩：标注「能下载但装不上」，并写清楚卡在哪一步。</li>
+    </ol>
+    <p class="note" style="margin-top:14px">只需要下载页的实际状态，不用上传补丁文件，也不要提交网盘账号。</p>
+  </div>
+
+  <footer>
+    <p>数据来自 SteamPatchLibrary。你的提交会作为公开 issue 出现在 <a href="https://github.com/lanlanLZ/steam-patch-badge/issues">仓库 issues</a> 里，合并后会体现在下次数据更新中。</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var REPO = 'https://github.com/lanlanLZ/steam-patch-badge';
+  var LABEL = encodeURIComponent('实测反馈');
+
+  function appidOf(v) {
+    v = (v || '').trim();
+    var m = v.match(/app\/(\d+)/i) || v.match(/^(\d{3,9})$/);
+    return m ? m[1] : '';
+  }
+
+  function payload() {
+    var id = appidOf($('appid').value);
+    var res = document.querySelector('input[name=res]:checked').value;
+    return {
+      appid: id,
+      raw: $('appid').value.trim(),
+      name: $('name').value.trim(),
+      result: res,
+      note: $('note').value.trim(),
+      marks: $('script').value.trim(),
+    };
+  }
+
+  function bodyText(p) {
+    var lines = [];
+    lines.push('### 实测反馈');
+    lines.push('');
+    lines.push('- 游戏：' + (p.raw || '（未填）') + (p.appid ? '（APPID ' + p.appid + '）' : ''));
+    lines.push('- 补丁：' + (p.name || '（未填）'));
+    lines.push('- 结果：' + p.result);
+    lines.push('');
+    lines.push('### 说明');
+    lines.push(p.note || '（无）');
+    if (p.marks) {
+      lines.push('');
+      lines.push('<details><summary>脚本导出的实测记录</summary>');
+      lines.push('');
+      lines.push('```json');
+      lines.push(p.marks);
+      lines.push('```');
+      lines.push('</details>');
+    }
+    lines.push('');
+    lines.push('---');
+    lines.push('由 community.html 生成 · ' + new Date().toISOString().slice(0, 16).replace('T', ' '));
+    return lines.join('\n');
+  }
+
+  function titleText(p) {
+    var who = p.name || (p.appid ? 'APPID ' + p.appid : '未填游戏');
+    return '实测：' + who + ' · ' + p.result;
+  }
+
+  $('send').addEventListener('click', function () {
+    var p = payload();
+    if (!p.appid && !p.raw) { $('appid').focus(); alert('先填游戏 APPID 或商店链接'); return; }
+    var url = REPO + '/issues/new?labels=' + LABEL
+      + '&title=' + encodeURIComponent(titleText(p))
+      + '&body=' + encodeURIComponent(bodyText(p));
+    window.open(url, '_blank', 'noopener');
+  });
+
+  $('copy').addEventListener('click', function () {
+    var p = payload();
+    var txt = titleText(p) + '\n\n' + bodyText(p);
+    var done = function () {
+      var b = $('copy');
+      var old = b.textContent;
+      b.textContent = '已复制';
+      setTimeout(function () { b.textContent = old; }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(done, function () {
+        var ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta); done();
+      });
+    } else { done(); }
+  });
+})();
+</script>
+</body>
+</html>
