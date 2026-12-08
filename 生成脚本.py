@@ -25,7 +25,7 @@ OUTPUT = os.path.join(HERE, 'steam-patch-badge.user.js')
 
 
 def detect_slim_version():
-    """--slim-version auto：沿用现有 2.x 版本号，免得双击 bat 又建出 2.0.0。"""
+    """--slim-version auto：沿用现有 4.x 版本号，免得双击 bat 又建出 4.0.0。"""
     candidates = [
         os.path.join(HERE, 'github', 'steam-patch-badge.user.js'),
         OUTPUT,
@@ -33,8 +33,8 @@ def detect_slim_version():
     dist = os.path.join(HERE, 'dist')
     try:
         names = [f for f in os.listdir(dist)
-                 if re.match(r'steam-patch-badge-2\.\d+\.\d+\.user\.js$', f)]
-        names.sort(key=lambda f: tuple(int(x) for x in re.search(r'2\.\d+\.\d+', f).group(0).split('.')),
+                 if re.match(r'steam-patch-badge-4\.\d+\.\d+\.user\.js$', f)]
+        names.sort(key=lambda f: tuple(int(x) for x in re.search(r'4\.\d+\.\d+', f).group(0).split('.')),
                    reverse=True)
         candidates.extend(os.path.join(dist, f) for f in names)
     except OSError:
@@ -42,12 +42,12 @@ def detect_slim_version():
     for path in candidates:
         try:
             with open(path, encoding='utf-8') as f:
-                m = re.search(r'//\s*@version\s+(2\.\d+\.\d+)', f.read(8192))
+                m = re.search(r'//\s*@version\s+(4\.\d+\.\d+)', f.read(8192))
         except OSError:
             continue
         if m:
             return m.group(1), path
-    return '2.0.0', None
+    return '4.0.0', None
 
 
 def _spb_candidates():
@@ -378,7 +378,7 @@ def build(config_dir, out, version=None, manager_version=None, download_url=None
 
 
 def slim_index(games):
-    """2.x 精简索引：appid -> [名, 补丁数, R18 数]，外加内容指纹（不含时间戳，供判断数据变没变）。"""
+    """4.x 精简索引：appid -> [名, 补丁数, R18 数]，外加内容指纹（不含时间戳，供判断数据变没变）。"""
     slim = {}
     for aid, g in games.items():
         rows = g.get('p') or []
@@ -390,9 +390,9 @@ def slim_index(games):
     return slim, sig
 
 
-def build_slim(config_dir, out, version='2.0.0', manager_version=None, download_url=None,
+def build_slim(config_dir, out, version='4.0.0', manager_version=None, download_url=None,
                games=None, counts=None):
-    """2.x：只把「appid -> [名, 总数, R18 数]」压进脚本，其余详情在线读 data/。
+    """4.x：只把「appid -> [名, 总数, R18 数]」压进脚本，其余详情在线读 data/。
 
     games/counts 可由调用方传入（一键更新.py 已经读过一次），避免重复解析 2700+ 个 json。
     """
@@ -447,7 +447,9 @@ def build_slim(config_dir, out, version='2.0.0', manager_version=None, download_
         script = re.sub(r'(//\s*@name\s+[^\n]*\n)', lambda m: m.group(1) + extra, script, count=1)
 
     out = out or os.path.join(HERE, 'dist', 'steam-patch-badge-%s.user.js' % version)
-    os.makedirs(os.path.dirname(out), exist_ok=True)
+    _out_dir = os.path.dirname(out)
+    if _out_dir:
+        os.makedirs(_out_dir, exist_ok=True)
     with open(out, 'w', encoding='utf-8', newline='\n') as f:
         f.write(script)
     return {
@@ -485,9 +487,9 @@ def main():
     ap.add_argument('--manager-version', help='手动指定 SteamPatchLibrary 版本号，例如 1.2.0')
     ap.add_argument('--version', help='手动指定脚本版本号，例如 3.0.5（默认自动进版本号）')
     ap.add_argument('--download-url', help='写入 @downloadURL/@updateURL，例如 GitHub raw 地址')
-    ap.add_argument('--slim', action='store_true', help='构建 2.x 精简索引版（详情在线读 data/）')
-    ap.add_argument('--slim-version', default='2.0.0',
-                    help='2.x 版本号，默认 2.0.0；auto = 沿用现有脚本里的版本')
+    ap.add_argument('--slim', action='store_true', help='构建 4.x 精简索引版（详情在线读 data/）')
+    ap.add_argument('--slim-version', default='4.0.0',
+                    help='4.x 版本号，默认 4.0.0；auto = 沿用现有脚本里的版本')
     args = ap.parse_args()
 
     config_dir = resolve_config(args.config)

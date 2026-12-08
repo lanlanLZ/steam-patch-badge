@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2787 款游戏、4454 条补丁、8 条作者实测" width="100%">
+  <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2792 款游戏、4459 条补丁、9 条作者实测、1 条社区实测" width="100%">
 </p>
 
 装个油猴脚本，Steam 商店页右下角会多一个小角标：这款游戏在补丁库里有没有汉化、点开能去哪下载。
@@ -35,7 +35,7 @@
 
 「说明」是补丁作者的原话，安装注意事项多半在里面。
 
-底栏那行 `数据 1.2.5 · r2 · Pages` 用来说明三件事：数据是哪一版补丁库、第几次修订、这次从哪个源读到的。鼠标停上去能看到打包时间和校验码。
+底栏那行 `数据 1.2.6 · r5 · Pages` 用来说明三件事：数据是哪一版补丁库、第几次修订、这次从哪个源读到的。鼠标停上去能看到打包时间和校验码。
 
 第一次装上后，碰到的第一个有补丁的游戏，面板会自动弹一次。之后就只留角标。
 
@@ -77,17 +77,17 @@
 
 补丁索引来自 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)，作者 Grandisoft。这个管理器负责装补丁、维护索引，脚本只把索引搬到商店页。
 
-2.0 起，脚本里只带一份精简索引（appid 对应补丁条数）。点开某个游戏时，才联网取这一款的详情。数据从三个地方取，一个不通就换下一个：
+脚本里只带一份精简索引（appid 对应补丁条数）。点开某个游戏时，才联网取这一款的详情。数据从三个地方取，一个不通就换下一个：
 
 1. GitHub Pages
 2. raw.githubusercontent
 3. jsDelivr
 
-哪个通用哪个。所以补丁库更新以后，不用等脚本更新——你下次打开商店页就会读到新数据，面板底栏的 `r2`、`r3` 会跟着变。
+哪个通用哪个。所以补丁库更新以后，不用等脚本更新——你下次打开商店页就会读到新数据，面板底栏的 `数据 1.2.6 · r5` 会跟着变。
 
-读到的是本地缓存时，底栏会写「缓存」，后台同时在拉新的，拉到就换掉。缓存七天过期。想立刻强制刷新：菜单里的「刷新补丁数据」，或者面板底栏的刷新图标。
+读到的是本地缓存时，底栏会写「缓存」，后台同时在拉新的，拉到就换掉。索引缓存一天、详情缓存七天。想立刻强制刷新：菜单里的「刷新补丁数据」，或者面板底栏的刷新图标。
 
-统计图由 GitHub Actions 自动重算：数据一推送就跑一次，另外每天 03:17 UTC 兜底一次，有变化才提交回仓库。
+统计图由 GitHub Actions 自动重算：`data/` 或统计脚本一推送就跑一次，另外每天 03:17 UTC 兜底一次，有变化才提交回仓库。
 
 ## 🐞 报错、纠错、补漏
 
@@ -114,11 +114,12 @@
 
 ## 🕰️ 旧版本
 
-2.0 把数据挪到了线上，体积小了很多。3.x 是最后一代把全量数据塞进脚本的版本，留着给需要离线的人装。旧版本不会自动升到 2.x，要手动装。
+2.0 把数据挪到了线上，体积小了很多。3.x 是最后一代把全量数据塞进脚本的版本，留着给需要离线的人装。旧版本不会自动升到 4.0，要手动装。
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| 当前 2.2.2 | 2026-12-09 | 社区标「打不开」的补丁不再显示成「未实测」 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
+| 当前 4.0.0 | 2026-12-09 | 版本号并到 4.x，数据跟进补丁管理器 1.2.6 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
+| 2.2.2 | 2026-12-09 | 社区标「打不开」的补丁不再显示成「未实测」 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/a9a1627f/steam-patch-badge.user.js) |
 | 2.2.1 | 2026-12-08 | 修掉站内跳转后角标消失 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/dde0d7cf9a/steam-patch-badge.user.js) |
 | 2.2.0 | 2026-12-08 | 作者实测 / 社区实测分开显示 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/734fdd2a77/steam-patch-badge.user.js) |
 | 2.1.0 | 2026-12-08 | 提交实测入口、社区页、样式切换 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/31aa3db970/steam-patch-badge.user.js) |
@@ -132,7 +133,7 @@
 
 - **角标一直不出来？** 刷新；看 Tampermonkey 面板里脚本是否启用；确认地址是 `store.steampowered.com/app/...`。
 - **只有条数，点开没有详情？** 详情是联网拉的。断网、三个源都不通，或者游戏太新、对应的数据文件还没生成，都会这样。底栏刷新按钮可以重试。
-- **底栏写着「缓存」？** 读的是七天内的缓存，后台正在拉新的，等几秒或手动刷新。
+- **底栏写着「缓存」？** 读的是本地缓存（索引一天、详情七天），后台正在拉新的，等几秒或手动刷新。
 - **有汉化却显示「仅 R18」？** 补丁库里 R18 和普通补丁分开统计，只有 R18 时才单独标出来。
 - **数据多久更新？** 跟补丁库走。库更新后维护者重建数据推到 Pages，用户这边不用动。
 - **会不会记录我看了哪些游戏？** 不会。只有你手动点的「实测?」标记存在本地，没有上报、账号、Cookie。
@@ -140,27 +141,36 @@
 ## 🗂️ 仓库里有什么
 
 ```
-steam-patch-badge.user.js   构建产物，Tampermonkey 装的就是它
-userscript.v4.template.js   脚本模板（逻辑都在这里）
-生成脚本.py                 把数据塞进模板，产出上面的 user.js
-pipeline/build_data.py      从补丁库生成本仓库要用的数据
-pipeline/apply_feedback.py  把实测记录合进 overrides.json（按 issue 号可追溯）
-pipeline/issue_feedback.py  把一条实测反馈 issue 转成实测记录，也负责撤销
-pipeline/community/         社区浮层（实测标记、别名）
-data/                       生成的数据，Pages 直接托管
-docs/                       截图
+steam-patch-badge.user.js    构建产物，Tampermonkey 装的就是它
+userscript.v4.template.js    4.x 脚本模板，逻辑都在这里
+生成脚本.py                  把精简索引塞进模板，产出 user.js
+pipeline/build_data.py       从补丁库生成本仓库要用的 data/
+pipeline/data_to_config.py   反向：把 data/ 还原成补丁库格式的配置目录（CI 用）
+pipeline/apply_feedback.py   把实测记录合进 overrides.json（按 issue 号可追溯）
+pipeline/issue_feedback.py   把一条实测反馈 issue 转成实测记录，也负责撤销
+pipeline/generate_stats.py   生成 README 的统计图
+pipeline/community/          社区浮层数据（实测标记、别名）
+data/                        生成的数据，Pages 直接托管
+docs/                        样式截图、统计图
+index.html / community.html  安装页、社区提交页
+.github/workflows/           stats.yml（统计图）、feedback.yml（实测入库/撤销）
 ```
 
-自己重建：
+本地工作区里另有几个不进仓库的工具：`一键更新.py`、`一键更新.bat`、`生成脚本.bat`、`update_state.json`。
+
+重建有两条路，都放在仓库根目录跑：
 
 ```bash
-python 生成脚本.py --slim --slim-version auto
-python pipeline/build_data.py
+# 有补丁库（本机装了 SteamPatchLibrary）
+python pipeline/build_data.py --config <补丁库>/config
+python 生成脚本.py --slim --slim-version 4.0.0 --config <补丁库>/config
+
+# 只有这个仓库（CI 同款，不需要补丁库）
+python pipeline/data_to_config.py --data data --out .tmp-cfg
+python 生成脚本.py --slim --slim-version 4.0.0 --config .tmp-cfg
 ```
 
-`--slim-version auto` 会沿用现有脚本里的 2.x 版本号；要发新版本就显式写号（如 `--slim-version 2.2.2`）。
-
-第一条需要本机装过 SteamPatchLibrary，脚本会自动找它的 `config` 目录；找不到就用 `--config` 指过去，或者设环境变量 `SPL_CONFIG_DIR`。
+`--slim-version auto` 沿用现有脚本里的 4.x 版本号；`--manager-version` 不写时默认 1.2.6。
 
 ## ⚖️ 许可与免责
 

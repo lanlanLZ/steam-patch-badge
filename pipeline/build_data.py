@@ -4,7 +4,7 @@
 
 用法：
     python build_data.py                      # 用默认补丁库
-    python build_data.py --config <目录> --version 1.2.5
+    python build_data.py --config <目录> --version 1.2.6
     python build_data.py --check              # 只统计，不写文件
 
 输出（默认在 ../data/）：
@@ -332,7 +332,7 @@ def build(games, ov, version, prev_flags=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', default=os.environ.get('SPL_CONFIG_DIR') or DEFAULT_CONFIG)
-    ap.add_argument('--version', default=os.environ.get('SPL_MANAGER_VERSION') or '1.2.5')
+    ap.add_argument('--version', default=os.environ.get('SPL_MANAGER_VERSION') or '1.2.6')
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--check', action='store_true', help='只统计，不写文件')
     args = ap.parse_args()
@@ -388,10 +388,9 @@ def main():
     digest = hashlib.sha256(body.encode('utf-8')).hexdigest()[:12]
     if prev.get('hash') == digest:
         rev = prev.get('rev', 1)
-    elif prev.get('upstream') == args.version:
-        rev = int(prev.get('rev', 0)) + 1
     else:
-        rev = 1
+        # r 是整个数据集的修订号，跨补丁库版本继续累加，不从 1 重来
+        rev = int(prev.get('rev', 0)) + 1 if prev.get('rev') else 1
     meta['rev'] = rev
     meta['hash'] = digest
     index['rev'] = rev
