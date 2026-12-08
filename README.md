@@ -152,9 +152,11 @@ docs/                       截图
 自己重建：
 
 ```bash
-python 生成脚本.py --slim --slim-version 2.1.0
+python 生成脚本.py --slim --slim-version auto
 python pipeline/build_data.py
 ```
+
+`--slim-version auto` 会沿用现有脚本里的 2.x 版本号；要发新版本就显式写号（如 `--slim-version 2.2.2`）。
 
 第一条需要本机装过 SteamPatchLibrary，脚本会自动找它的 `config` 目录；找不到就用 `--config` 指过去，或者设环境变量 `SPL_CONFIG_DIR`。
 
