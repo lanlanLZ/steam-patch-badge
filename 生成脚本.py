@@ -49,6 +49,67 @@ def detect_slim_version():
             return m.group(1), path
     return '4.0.0', None
 
+STATE_FILE = os.path.join(HERE, 'update_state.json')
+
+
+def template_sig():
+    """脚本本身（模板）的指纹：只有它变了才该跳版本号，补丁数据在线更新，不跳。"""
+    try:
+        with open(TEMPLATE_V4, 'rb') as f:
+            return hashlib.sha1(f.read()).hexdigest()[:16]
+    except OSError:
+        return ''
+
+
+def load_state():
+    try:
+        with open(STATE_FILE, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(patch):
+    state = load_state()
+    state.update(patch)
+    with open(STATE_FILE, 'w', encoding='utf-8') as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+
+
+def _parse_ver(text):
+    if not text:
+        return None
+    m = re.match(r'^\s*v?(\d+)\.(\d+)\.(\d+)\s*$', str(text))
+    if not m:
+        return None
+    return [int(m.group(1)), int(m.group(2)), int(m.group(3))]
+
+
+def _fmt_ver(parts):
+    return '%d.%d.%d' % (parts[0], parts[1], parts[2])
+
+
+def _bump_patch(ver):
+    p = _parse_ver(ver) or [4, 0, 0]
+    return _fmt_ver((p[0], p[1], p[2] + 1))
+
+
+def resolve_slim_version(state, sig, explicit=None):
+    """4.x 版本号规则：脚本本身改了才跳；补丁数据是线上拉取的，数据更新不跳号。"""
+    if explicit:
+        parts = _parse_ver(explicit)
+        if parts is None:
+            raise ValueError('版本号要写成 4.0.0 这种形式：%s' % explicit)
+        return _fmt_ver(parts), '命令行指定'
+    base = state.get('slim_version') or detect_slim_version()[0] or '4.0.0'
+    prev = state.get('slim_template_sig')
+    if prev and sig and prev != sig:
+        return _bump_patch(base), '脚本改动，修订号 +1（功能更新请手动指定版本号）'
+    if not prev:
+        return base, '首次登记脚本指纹，沿用 %s' % base
+    return base, '脚本没变，版本不变（数据更新不跳号）'
+
 
 def _spb_candidates():
     """常见安装位置，按优先级排；找不到就让调用方报错提示。"""
@@ -335,7 +396,7 @@ def build(config_dir, out, version=None, manager_version=None, download_url=None
     raw = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     payload['meta']['hash'] = hashlib.sha256(raw).hexdigest()[:8]
     raw = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-    packed = base64.b64encode(gzip.compress(raw, 9)).decode('ascii')
+    packed = base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode('ascii')
 
     with open(TEMPLATE, encoding='utf-8') as f:
         template = f.read()
@@ -432,7 +493,7 @@ def build_slim(config_dir, out, version='4.0.0', manager_version=None, download_
         'games': slim,
     }
     raw = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-    packed = base64.b64encode(gzip.compress(raw, 9)).decode('ascii')
+    packed = base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode('ascii')
 
     with open(TEMPLATE_V4, encoding='utf-8') as f:
         template = f.read()
@@ -500,9 +561,10 @@ def main():
         return 2
     try:
         if getattr(args, 'slim', False):
-            slim_version, auto_src = args.slim_version, None
+            ver_why = ''
+            slim_version = args.slim_version
             if slim_version == 'auto':
-                slim_version, auto_src = detect_slim_version()
+                slim_version, ver_why = resolve_slim_version(load_state(), template_sig())
             info = build_slim(config_dir, args.out if args.out != OUTPUT else None,
                               version=slim_version,
                               manager_version=args.manager_version,
@@ -512,7 +574,9 @@ def main():
             print('游戏数量   : %d 款' % info['games'])
             print('补丁条目   : %d 条（汉化 %d / R18 %d）' % (info['patches'], info['language'], info['r18']))
             print('索引体积   : %.0f KB（gzip base64）' % info['packed_kb'])
-            note = ('（沿用 %s）' % os.path.relpath(auto_src, HERE)) if auto_src else ''
+            save_state({'slim_version': info['version'],
+                        'slim_template_sig': template_sig()})
+            note = ('（%s）' % ver_why) if ver_why else ''
             print('脚本版本   : %s（数据 r%d）%s' % (info['version'], info['rev'], note))
             print('已生成     : %s（%.0f KB）' % (info['out'], info['size_kb']))
             return 0
