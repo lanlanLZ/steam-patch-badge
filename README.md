@@ -99,7 +99,7 @@
 | 补一条新补丁、名字或链接写错了 | [提交补丁](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml) |
 | 只是自己想知道能不能打开 | 面板每条补丁后面的「实测?」，点一下记在本地，不联网 |
 
-脚本里标的实测只存在你自己的浏览器里。想让别人也看到，用菜单「复制我的实测结果」，粘贴到提交实测的页面，维护者合进数据后才会对所有人生效。
+脚本里标的实测只存在你自己的浏览器里。想让别人也看到，用菜单「复制我的实测结果」，或者在提交实测的页面如实填那几个字段，提交后由维护者审核：维护者加上 `已审核` 标签，才会自动生成一条数据改动 PR，合并后对所有人生效。**关闭 issue 本身不会改动数据**；加错过的数据可以再加 `撤销入库` 标签撤回。
 
 补丁本身也可以直接提到 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)。那边合并后会进下一次数据更新，两个项目都能用上。
 
@@ -143,7 +143,8 @@ steam-patch-badge.user.js   构建产物，Tampermonkey 装的就是它
 userscript.v4.template.js   脚本模板（逻辑都在这里）
 生成脚本.py                 把数据塞进模板，产出上面的 user.js
 pipeline/build_data.py      从补丁库生成本仓库要用的数据
-pipeline/apply_feedback.py  把 Issue 里的实测结果合进 overrides.json
+pipeline/apply_feedback.py  把实测记录合进 overrides.json（按 issue 号可追溯）
+pipeline/issue_feedback.py  把一条实测反馈 issue 转成实测记录，也负责撤销
 pipeline/community/         社区浮层（实测标记、别名）
 data/                       生成的数据，Pages 直接托管
 docs/                       截图
