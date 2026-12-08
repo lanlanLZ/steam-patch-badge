@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steam 汉化补丁角标
 // @namespace    steam-patch-badge
-// @version      2.1.0
+// @version      2.2.0
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -33,9 +33,9 @@
    * 只含「appid -> [游戏名, 补丁数, R18 数]」，由 生成脚本.py --v4 写入。
    * 补丁名、链接这些详情在线读取（GitHub Pages 优先），带本地缓存，断网时角标和数量仍然可用。
    */
-  const INDEX_B64 = 'H4sIAG4JGGsC/5S9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXCBC7wVhNMeEVKSfW8uBgGBmCUhZjEPGpgkJCCY1qrz'
-    + 'T0ph7h5P+RfO3ja4WyBlnXNzaZESZm5ubrZtj9/e9t/fdWkZ9buK//4u253OmJra9V3Fd74f/D+Evvv+O1N7/F2F//vvHmT1ZAZ+'
-    + '7y/3h8t8/rLyaKvfVxEMVPjK/1IerSgvh74dapeWht6RaOT777rVTFsn/jMYDAW//y6ppjqyaof2XUUg4od/m77odxURf+z/cx/7'
+  const INDEX_B64 = 'H4sIAIwVGGsC/5S9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXCBC7wVhNMeEVKSfW8uBgGBmCUhZjEPGpgkJCCY1qrz'
+    + 'T0ph7h5P+RfO3ja4WyBlnXNzaZESZm5ubrZtj9/e9t/fdWkZ9buK//4u253OmJra9V3Fd74f/D+Evvv+O1N7/F1F4PvvHmT1ZAZ+'
+    + '7y/3h8t8/rLyaKvfXxEIVoT8fymPVpSXQ98OtUtLf1fhj0Qj33/XrWbaOvGfwWAo+P13STXVkVU7NBgs4od/m77odxURf+z/cx/7'
     + '7+985eWhAIxU8T++a+3UlJ/UtkcPjF+UZtXM9MDPtkfffe/7vvx/fo8dY8EQ7Vhcfm7Nbf2vWbJ1SbaG7cXTwsWxvfC0cDri7Dy3'
     + '+kbt3NF33/u/94mnwvSpWi2ZNL5XbhtG+4MeDYdlHXzlYfb+4vCEM3JQOJ2wF4bJ1kf4i/Wpz/r01h57VzgbJdcD330f4FPx+QIx'
     + '+swtXUu2K8ZD5XbSMHsqlJqubt2EL4PXi56xIO1Jhj7Yb/tgmtbTSXI9K73fF2Nj2Vuvrd7n8Cprdkv5/fI12Vxy9q/tN9cklyeD'
@@ -801,8 +801,8 @@
     + 'xWnLlr7KHr1r2O7nZGq9dnUuuDxJayctB7ASRTuZEZWxX7HFQlfml8r4rxij41NG788mTCLFhQGo3jmOhKr1XS6bGcygViZq9lKR'
     + '2hyofT0wWoXjLsUk2qfzxaJIdnb3uVmjxp56kPuTTMo1cPMX//0YoiW0Rkxdp1mNyP3LWQyGG8/9d0+xjcgobEQea8eYbgBfGFzu'
     + 'O8Gd3WD5ff3ZI8GjMCkCZdcq5V8q5RkI54xdF3Q8ZD00BMrI8k6CKVdGK6A9K6saKuPLCHjhvd2ojO2I0KRxVDKSQj0ZazrRIjA5'
-    + '689oqynFm+1QpuBmdeU0v56UyhqkB8EmIKSmhJB7uCOmMHVj8gqHPvOx0nn6z5JT5J9/5wPdjcegq8RSMkxgBoHkY/zXf/0vQL5A'
-    + 'FbbmAQA=';
+    + '689oqynFm+1QpuBmdeU0v56UyhqkB8EmIKSmhJB7uCOmMHVj8gqHPvOx0nn6z5JT5J9/5wPdjcegq8RSMkxgBoHkY/zXf/0vwdFH'
+    + 'arbmAQA=';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -1027,7 +1027,7 @@
       p.y || 'archive',
       p.u || '',
       p.v || '',
-      (p.m && p.m.dl === 'dead' ? 0 : 0) | (p.m && p.m.dl === 'ok' ? 1 : 0),
+      (p.vf ? 1 : 0) | (p.m && p.m.dl === 'ok' ? 2 : 0) | (p.px ? 4 : 0),
       p.d || '',
       (p.alts || []).map((a) => a.u)
     ]);
@@ -1062,7 +1062,8 @@
       url: p[3] || '',
       version: p[4] || '',
       verified: !!(p[5] & 1),
-      needsProxy: !!(p[5] & 2),
+      communityOk: !!(p[5] & 2),
+      needsProxy: !!(p[5] & 4),
       desc: p[6] || '',
       alt: (p[7] || []).filter((u) => /^https?:\/\//i.test(u))
     }));
@@ -1465,11 +1466,15 @@
     meta.appendChild(newEl('span', { text: sourceLabel(p.url) }));
     meta.appendChild(newEl('span', { text: ' · ' + (p.type === 'installer' ? '安装包' : '压缩包') }));
     if (p.version) meta.appendChild(newEl('span', { text: ' · ' + p.version }));
-    if (!p.verified) {
+    if (p.verified) {
+      meta.appendChild(newEl('span', { class: 'ok', text: ' · ✓ 作者实测' }));
+    } else if (p.communityOk) {
+      meta.appendChild(newEl('span', { class: 'ok', text: ' · ✓ 社区实测' }));
+    } else {
       meta.appendChild(newEl('span', {
         class: 'warn',
         text: ' · 未实测',
-        title: '补丁库作者没有下载实测过这条，链接能不能用要自己试'
+        title: '作者和社区都还没实测过这条，链接能不能用要自己试'
       }));
     }
     if (p.needsProxy) meta.appendChild(newEl('span', { text: ' · 可能需代理' }));
@@ -1717,12 +1722,15 @@
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       meta.appendChild(newEl('span', { text: p.version }));
     }
-    if (!p.verified) {
-      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
-      meta.appendChild(markChip(S.appid, p));
-    } else {
+    if (p.verified) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       meta.appendChild(newEl('span', { class: 'ok', text: '✓ 作者实测' }));
+    } else if (p.communityOk) {
+      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+      meta.appendChild(newEl('span', { class: 'ok', text: '✓ 社区实测' }));
+    } else {
+      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+      meta.appendChild(markChip(S.appid, p));
     }
     if (p.needsProxy) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
