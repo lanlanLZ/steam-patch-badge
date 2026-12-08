@@ -198,10 +198,18 @@ def apply_overrides(games, ov):
     stat = {'applied': 0, 'rematched': 0, 'missed': 0, 'partial': 0}
 
     # 建立 key -> (appid, patch) 索引
+    # 注意 overrides 里的 key 是 "<appid>|<url>"（见 apply_feedback.py），
+    # 而补丁自身的 p['key'] 是 appid|规范化url 的哈希，两者都要能命中。
     idx = {}
     for appid, g in games.items():
         for p in g['p']:
-            idx[p['key']] = (appid, p)
+            hit = (appid, p)
+            idx[p['key']] = hit
+            for link in [p['url']] + [a['url'] for a in p['alts']]:
+                if not isinstance(link, str) or not link.startswith('http'):
+                    continue
+                idx.setdefault(f'{appid}|{link}', hit)
+                idx.setdefault(f'{appid}|{normalize(link)}', hit)
 
     def apply_mark(target, rec):
         # 只覆盖实测相关字段，其余保持上游
@@ -211,6 +219,11 @@ def apply_overrides(games, ov):
     for key, rec in marks.items():
         real_key = aliases.get(key, key)
         hit = idx.get(real_key)
+        if not hit and '|' in real_key:
+            # 社区提交的链接可能带末尾斜杠 / 查询串，规范化后再试一次
+            head, _, tail = real_key.partition('|')
+            if head.strip().isdigit() and tail.startswith('http'):
+                hit = idx.get(f'{head.strip()}|{normalize(tail)}')
         if not hit:
             stat['missed'] += 1
             continue
