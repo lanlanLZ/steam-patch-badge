@@ -22,6 +22,34 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_V4 = os.path.join(HERE, 'userscript.v4.template.js')
 TEMPLATE = os.path.join(HERE, 'userscript.template.js')
 OUTPUT = os.path.join(HERE, 'steam-patch-badge.user.js')
+
+
+def detect_slim_version():
+    """--slim-version auto：沿用现有 2.x 版本号，免得双击 bat 又建出 2.0.0。"""
+    candidates = [
+        os.path.join(HERE, 'github', 'steam-patch-badge.user.js'),
+        OUTPUT,
+    ]
+    dist = os.path.join(HERE, 'dist')
+    try:
+        names = [f for f in os.listdir(dist)
+                 if re.match(r'steam-patch-badge-2\.\d+\.\d+\.user\.js$', f)]
+        names.sort(key=lambda f: tuple(int(x) for x in re.search(r'2\.\d+\.\d+', f).group(0).split('.')),
+                   reverse=True)
+        candidates.extend(os.path.join(dist, f) for f in names)
+    except OSError:
+        pass
+    for path in candidates:
+        try:
+            with open(path, encoding='utf-8') as f:
+                m = re.search(r'//\s*@version\s+(2\.\d+\.\d+)', f.read(8192))
+        except OSError:
+            continue
+        if m:
+            return m.group(1), path
+    return '2.0.0', None
+
+
 def _spb_candidates():
     """常见安装位置，按优先级排；找不到就让调用方报错提示。"""
     home = os.path.expanduser('~')
@@ -458,7 +486,8 @@ def main():
     ap.add_argument('--version', help='手动指定脚本版本号，例如 3.0.5（默认自动进版本号）')
     ap.add_argument('--download-url', help='写入 @downloadURL/@updateURL，例如 GitHub raw 地址')
     ap.add_argument('--slim', action='store_true', help='构建 2.x 精简索引版（详情在线读 data/）')
-    ap.add_argument('--slim-version', default='2.0.0', help='2.x 版本号，默认 2.0.0')
+    ap.add_argument('--slim-version', default='2.0.0',
+                    help='2.x 版本号，默认 2.0.0；auto = 沿用现有脚本里的版本')
     args = ap.parse_args()
 
     config_dir = resolve_config(args.config)
@@ -469,8 +498,11 @@ def main():
         return 2
     try:
         if getattr(args, 'slim', False):
+            slim_version, auto_src = args.slim_version, None
+            if slim_version == 'auto':
+                slim_version, auto_src = detect_slim_version()
             info = build_slim(config_dir, args.out if args.out != OUTPUT else None,
-                              version=args.slim_version,
+                              version=slim_version,
                               manager_version=args.manager_version,
                               download_url=args.download_url)
             print('补丁库目录 : %s' % info['config_dir'])
@@ -478,7 +510,8 @@ def main():
             print('游戏数量   : %d 款' % info['games'])
             print('补丁条目   : %d 条（汉化 %d / R18 %d）' % (info['patches'], info['language'], info['r18']))
             print('索引体积   : %.0f KB（gzip base64）' % info['packed_kb'])
-            print('脚本版本   : %s（数据 r%d）' % (info['version'], info['rev']))
+            note = ('（沿用 %s）' % os.path.relpath(auto_src, HERE)) if auto_src else ''
+            print('脚本版本   : %s（数据 r%d）%s' % (info['version'], info['rev'], note))
             print('已生成     : %s（%.0f KB）' % (info['out'], info['size_kb']))
             return 0
         info = build(config_dir, args.out, version=args.version,
