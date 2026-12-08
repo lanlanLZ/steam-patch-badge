@@ -343,6 +343,10 @@ def main():
         return 1
 
     games, up = load_upstream(args.config)
+    if not games:
+        print(f'配置目录里没有可用的游戏配置：{args.config}', file=sys.stderr)
+        print('  每份配置要有 appid 字段和非空的 patches[].url', file=sys.stderr)
+        return 1
     ov = load_json(OVERRIDES, {}) or {}
     stat = apply_overrides(games, ov)
     prev_flags = load_prev_flags(args.out)
@@ -396,7 +400,7 @@ def main():
 
     raw = os.path.getsize(idx_path)
     gz = len(gzip.compress(json.dumps(index, ensure_ascii=False).encode('utf-8'), 9))
-    sample = details[sorted(details)[0]]
+    sample = details[sorted(details)[0]] if details else None
     print(f'数据版本：{args.version} · r{rev}（schema {SCHEMA}）')
     print(f'index.json {human(raw)}（gzip {human(gz)}），详情 {len(buckets)} 个桶，'
           f'桶均值 {human(sum(os.path.getsize(os.path.join(args.out, "g", f)) for f in os.listdir(os.path.join(args.out, "g"))) / max(1, len(buckets)))}')

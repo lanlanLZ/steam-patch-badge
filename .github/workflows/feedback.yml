@@ -106,19 +106,14 @@ jobs:
           gh api "repos/${{ github.repository }}/issues/$NUMBER" --jq .body > "$RUNNER_TEMP/body.md"
           echo "正文 $(wc -c < "$RUNNER_TEMP/body.md") 字节"
 
-      # build_data.py 是从上游补丁库的 config 目录重建的，仓库里的 data/ 只是产物；
-      # 少这一步就会出现「解析成功、重建失败」，最后连 PR 都没有。
-      - name: 拉取上游补丁库
+      # 重建筑据要从「配置目录」出发，但上游只在安装包里带配置，git 仓库的
+      # config/ 只有 _template.json。所以这里把仓库里的 data/ 反向还原成配置目录，
+      # 不依赖上游下载，往返无损（见 pipeline/data_to_config.py 的说明）。
+      - name: 从仓库数据还原配置目录
         if: steps.mode.outputs.mode == 'ingest' || steps.mode.outputs.mode == 'undo'
         run: |
-          git clone --depth 1 https://gitlab.com/wknet1988/steampatchlibrary "$RUNNER_TEMP/spl"
-          CFG=$(find "$RUNNER_TEMP/spl" -name '*.json' -not -path '*/.git/*' | head -1)
-          if [ -z "$CFG" ]; then
-            echo "::error::上游库里找不到配置文件"
-            exit 1
-          fi
-          echo "SPL_CONFIG_DIR=$(dirname "$CFG")" >> "$GITHUB_ENV"
-          echo "上游配置目录：$(dirname "$CFG")"
+          python pipeline/data_to_config.py --data data --out "$RUNNER_TEMP/cfg"
+          echo "SPL_CONFIG_DIR=$RUNNER_TEMP/cfg" >> "$GITHUB_ENV"
 
       - name: 合入浮层并重建数据
         if: steps.mode.outputs.mode == 'ingest'
