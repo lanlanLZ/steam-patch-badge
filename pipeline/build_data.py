@@ -28,7 +28,35 @@ from urllib.parse import urlsplit, parse_qs
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)               # steam-patch-badge/
-DEFAULT_CONFIG = r'C:\Users\90310\OneDrive\Desktop\SteamPatchLibrary\config'
+def _spb_candidates():
+    """常见安装位置，按优先级排；找不到就让调用方报错提示。"""
+    home = os.path.expanduser('~')
+    here = HERE
+    return [
+        os.path.join(home, 'OneDrive', 'Desktop', 'SteamPatchLibrary', 'config'),
+        os.path.join(home, 'Desktop', 'SteamPatchLibrary', 'config'),
+        os.path.join(home, 'SteamPatchLibrary', 'config'),
+        os.path.join(here, 'SteamPatchLibrary', 'config'),
+        os.path.join(os.path.dirname(here), 'SteamPatchLibrary', 'config'),
+        r'D:\SteamPatchLibrary\config',
+        r'E:\SteamPatchLibrary\config',
+    ]
+
+
+def _spb_looks_like_config(path):
+    try:
+        return os.path.isdir(path) and any(f.endswith('.json') for f in os.listdir(path))
+    except OSError:
+        return False
+
+
+def _spb_find_config():
+    for p in _spb_candidates():
+        if _spb_looks_like_config(p):
+            return p
+    return ''
+
+DEFAULT_CONFIG = _spb_find_config()
 DEFAULT_OUT = os.path.join(ROOT, 'data')
 OVERRIDES = os.path.join(HERE, 'community', 'overrides.json')
 REPORT_DIR = os.path.join(HERE, 'report')
@@ -266,8 +294,9 @@ def main():
     ap.add_argument('--check', action='store_true', help='只统计，不写文件')
     args = ap.parse_args()
 
-    if not os.path.isdir(args.config):
-        print(f'找不到补丁库目录：{args.config}', file=sys.stderr)
+    if not _spb_looks_like_config(args.config):
+        print(f'找不到补丁库目录：{args.config or "（未找到）"}', file=sys.stderr)
+        print('  用 --config 指定，或设置 SPL_CONFIG_DIR', file=sys.stderr)
         return 1
 
     games, up = load_upstream(args.config)
