@@ -190,6 +190,30 @@ def load_upstream(config_dir):
     return games, stats
 
 
+def load_prev_flags(out_dir):
+    """上一版数据里手工补的 vf（作者实测）/ px（需要代理）要保住，重建时别丢。"""
+    flags = {}
+    gdir = os.path.join(out_dir, 'g')
+    if not os.path.isdir(gdir):
+        return flags
+    for name in os.listdir(gdir):
+        if not name.endswith('.json'):
+            continue
+        try:
+            with open(os.path.join(gdir, name), encoding='utf-8') as f:
+                bucket = json.load(f)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(bucket, dict):
+            continue
+        for entry in bucket.values():
+            for p in (entry or {}).get('p') or []:
+                if not isinstance(p, dict) or not (p.get('vf') or p.get('px')):
+                    continue
+                flags[p.get('k')] = {'vf': bool(p.get('vf')), 'px': bool(p.get('px'))}
+    return flags
+
+
 def apply_overrides(games, ov):
     """把实测浮层盖到上游数据上。返回匹配统计。"""
     marks = ov.get('marks') or {}
@@ -249,7 +273,8 @@ def split_links(patch):
     return post, dl
 
 
-def build(games, ov, version):
+def build(games, ov, version, prev_flags=None):
+    prev_flags = prev_flags or {}
     meta = {
         'schema': SCHEMA,
         'upstream': version,
@@ -284,6 +309,11 @@ def build(games, ov, version):
             }
             if post:
                 row['pu'] = post['url']
+            prev = prev_flags.get(p['key']) or {}
+            if p.get('verified') or prev.get('vf'):
+                row['vf'] = 1
+            if p.get('proxy') or prev.get('px'):
+                row['px'] = 1
             if len(dl) > 1:
                 row['alts'] = [{'u': x['url'], 'c': x['code']} for x in dl[1:]]
             if m:
@@ -315,7 +345,8 @@ def main():
     games, up = load_upstream(args.config)
     ov = load_json(OVERRIDES, {}) or {}
     stat = apply_overrides(games, ov)
-    index, details, meta, marks = build(games, ov, args.version)
+    prev_flags = load_prev_flags(args.out)
+    index, details, meta, marks = build(games, ov, args.version, prev_flags)
 
     # 分类统计（用于判断域名表够不够）
     unknown_hosts = {}

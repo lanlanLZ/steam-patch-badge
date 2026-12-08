@@ -79,7 +79,7 @@ def normalize_marks(payload, single_key=None):
     return marks, skipped
 
 
-def merge(data, marks):
+def merge(data, marks, issue=None):
     today = datetime.date.today().isoformat()
     current = data.setdefault('marks', {})
     added, updated = [], []
@@ -92,7 +92,20 @@ def merge(data, marks):
             added.append(key)
         current[key]['checked_at'] = today
         current[key]['origin'] = 'issue'
+        if issue is not None:
+            current[key]['issue'] = issue
     return added, updated
+
+
+def delete(data, keys):
+    """从 overrides 里删掉这些实测，返回真正删掉的 key。"""
+    current = data.setdefault('marks', {})
+    removed = []
+    for key in keys:
+        if key in current:
+            del current[key]
+            removed.append(key)
+    return removed
 
 
 def main():
@@ -102,7 +115,28 @@ def main():
     ap.add_argument('--key', help='当输入是单个 mark 对象时，对应的 "<appid>|<url>"')
     ap.add_argument('--build', action='store_true', help='合并后运行 pipeline/build_data.py')
     ap.add_argument('--dry-run', action='store_true', help='只打印将要写入的内容')
+    ap.add_argument('--issue', type=int, help='来源 issue 编号，写进 overrides 便于追溯')
+    ap.add_argument('--remove-keys', help='逗号分隔的 key，从 overrides 删掉这些实测（撤销用）')
     args = ap.parse_args()
+
+    if args.remove_keys:
+        keys = [k.strip() for k in args.remove_keys.split(',') if k.strip()]
+        data = load_overrides()
+        removed = delete(data, keys)
+        if args.dry_run:
+            print('[dry-run] 将删除：' + (', '.join(removed) or '（无匹配）'))
+            return 0
+        if not removed:
+            print('overrides 里没有这些 key，未改动。', file=sys.stderr)
+            return 2
+        save_overrides(data)
+        for key in removed:
+            print('已删除 ' + key, file=sys.stderr)
+        if args.build:
+            rc = subprocess.call([sys.executable, os.path.join(HERE, 'build_data.py')])
+            if rc != 0:
+                return rc
+        return 0
 
     if args.text:
         raw = args.text
@@ -128,7 +162,7 @@ def main():
         return 2
 
     data = load_overrides()
-    added, updated = merge(data, marks)
+    added, updated = merge(data, marks, args.issue)
     for key in added:
         print('新增 ' + key)
     for key in updated:

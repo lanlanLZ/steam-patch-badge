@@ -10,7 +10,8 @@
 
 用法：
     python pipeline/issue_feedback.py issue.md
-    python pipeline/issue_feedback.py issue.md --apply
+    python pipeline/issue_feedback.py issue.md --apply --issue 12
+    python pipeline/issue_feedback.py issue.md --remove      # 撤销：删掉这条 issue 写入的实测
     python pipeline/issue_feedback.py issue.md --data data --apply
 
 退出码：0 成功；1 正文里没有可用信息；2 对不上具体补丁。
@@ -20,6 +21,7 @@ import difflib
 import json
 import os
 import re
+import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -157,53 +159,93 @@ def result_to_mark(result, detail):
     return None
 
 
-def mark_from_sections(sections, data_dir):
+def patch_keys(appid, patch):
+    """主链接 + 备用链接，撤销时这些 key 一起删。"""
+    keys = [f'{appid}|{patch["u"]}']
+    for alt in patch.get('alts') or []:
+        if isinstance(alt, str) and alt.startswith('http'):
+            keys.append(f'{appid}|{alt}')
+    return keys
+
+
+def resolve_sections(sections, data_dir):
+    """只用模板字段拼：返回 (keys_all, {主链接: mark}, 说明)。"""
     appid = appid_from(field(sections, '游戏'))
     if not appid:
-        return None, '正文里没认出 appid / 商店链接'
+        return [], None, '正文里没认出 appid / 商店链接'
     wanted = field(sections, '补丁名称', '补丁')
     patches = load_patches(data_dir, appid)
     patch, why = pick_patch(patches, wanted)
     if patch is None:
-        return None, why
+        return [], None, why
     mark = result_to_mark(field(sections, '结果'), field(sections, '补充说明'))
     if mark is None:
-        return None, '正文里没认出「结果」（能打开 / 打不开 / 能下载但装不上）'
-    return {f'{appid}|{patch["u"]}': mark}, ''
+        return [], None, '正文里没认出「结果」（能打开 / 打不开 / 能下载但装不上）'
+    return patch_keys(appid, patch), {f'{appid}|{patch["u"]}': mark}, ''
 
 
-def main():
-    ap = argparse.ArgumentParser(description='从 issue 正文提取或拼出实测记录')
-    ap.add_argument('source', help='issue 正文文件，或 - 表示标准输入')
-    ap.add_argument('--apply', action='store_true', help='提取后直接合并进 overrides.json')
-    ap.add_argument('--data', default=os.path.join(REPO, 'data'), help='数据目录，默认仓库里的 data/')
-    args = ap.parse_args()
+def mark_from_sections(sections, data_dir):
+    """兼容旧调用：返回 ({key: mark}, 说明)。"""
+    _, marks, why = resolve_sections(sections, data_dir)
+    return marks, why
 
-    text = sys.stdin.read() if args.source == '-' else open(args.source, encoding='utf-8').read()
 
+def resolve(text, data_dir):
+    """返回 (keys_all, {主链接: mark}, 说明)。keys_all 供撤销时删干净。"""
     payload = extract_json_payload(text)
     if payload is not None:
         marks, skipped = apply_feedback.normalize_marks(payload)
         for s in skipped:
             print('跳过：' + s, file=sys.stderr)
         if not marks:
-            print('导出的 JSON 里没有合法条目。', file=sys.stderr)
+            return [], None, '导出的 JSON 里没有合法条目'
+        return list(marks), marks, ''
+    return resolve_sections(split_sections(text), data_dir)
+
+
+def main():
+    ap = argparse.ArgumentParser(description='从 issue 正文提取或拼出实测记录')
+    ap.add_argument('source', help='issue 正文文件，或 - 表示标准输入')
+    ap.add_argument('--apply', action='store_true', help='提取后直接合并进 overrides.json')
+    ap.add_argument('--remove', action='store_true', help='撤销：把这条 issue 对应的实测从 overrides 删掉')
+    ap.add_argument('--issue', type=int, help='来源 issue 编号，写进 overrides 便于追溯')
+    ap.add_argument('--build', action='store_true', help='改动后重建 data/')
+    ap.add_argument('--data', default=os.path.join(REPO, 'data'), help='数据目录，默认仓库里的 data/')
+    args = ap.parse_args()
+
+    text = sys.stdin.read() if args.source == '-' else open(args.source, encoding='utf-8').read()
+    keys, marks, why = resolve(text, args.data)
+    if marks is None:
+        print(why, file=sys.stderr)
+        return 2
+
+    if args.remove:
+        data = apply_feedback.load_overrides()
+        removed = apply_feedback.delete(data, keys)
+        if not removed:
+            print('overrides 里没有这条实测，未改动。', file=sys.stderr)
             return 2
-    else:
-        sections = split_sections(text)
-        marks, why = mark_from_sections(sections, args.data)
-        if marks is None:
-            print(why, file=sys.stderr)
-            return 2
-        print('按模板字段拼出一条实测：' + list(marks)[0], file=sys.stderr)
+        apply_feedback.save_overrides(data)
+        for key in removed:
+            print('已撤销 ' + key, file=sys.stderr)
+        if args.build:
+            rc = subprocess.call([sys.executable, os.path.join(HERE, 'build_data.py')])
+            if rc != 0:
+                return rc
+        print(json.dumps({'v': 1, 'removed': removed}, ensure_ascii=False))
+        return 0
 
     if args.apply:
         data = apply_feedback.load_overrides()
-        added, updated = apply_feedback.merge(data, marks)
+        added, updated = apply_feedback.merge(data, marks, args.issue)
         apply_feedback.save_overrides(data)
         print(f'已合并：新增 {len(added)} 条，更新 {len(updated)} 条', file=sys.stderr)
         for key in added + updated:
             print('  ' + key, file=sys.stderr)
+        if args.build:
+            rc = subprocess.call([sys.executable, os.path.join(HERE, 'build_data.py')])
+            if rc != 0:
+                return rc
 
     print(json.dumps({'v': 1, 'marks': marks}, ensure_ascii=False))
     return 0
