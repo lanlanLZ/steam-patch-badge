@@ -207,12 +207,34 @@ jobs:
             echo "改动文件：$(git show --stat --oneline HEAD | tail -n +2 | tr '\n' ' ')"
           } > "$RUNNER_TEMP/pr.md"
 
-          if gh pr view "$BRANCH" --json url -q .url > /dev/null 2>&1; then
-            gh pr edit "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/pr.md"
-            URL=$(gh pr view "$BRANCH" --json url -q .url)
+          CMP="https://github.com/${{ github.repository }}/compare/main...$BRANCH?expand=1"
+          if URL=$(gh pr view "$BRANCH" --json url -q .url 2>/dev/null); then
+            # 之前已经建过 PR（比如重跑），更新正文即可，别再建一个。
+            gh pr edit "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/pr.md" || true
+            echo "url=$URL" >> "$GITHUB_OUTPUT"
+            gh issue comment "$NUMBER" --body "这个 issue 的改动 PR 早就建过，已更新：$URL"
+          elif URL=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" \
+              --body-file "$RUNNER_TEMP/pr.md" 2> "$RUNNER_TEMP/pr.err"); then
+            echo "url=$URL" >> "$GITHUB_OUTPUT"
+            gh issue comment "$NUMBER" --body "已生成待审核改动的 PR：$URL"
           else
-            URL=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" \
-              --body-file "$RUNNER_TEMP/pr.md")
+            # 仓库没开「Allow GitHub Actions to create and approve pull requests」时
+            # gh pr create 会被拒；这时退化成给一条对比链接，改动本身已经在分支上了。
+            {
+              echo "改动已经推到分支 \`$BRANCH\`，但这个仓库不允许 Actions 创建 PR。"
+              echo ''
+              echo "两种走法："
+              echo ''
+              echo "- 去 Settings → Actions → General → Workflow permissions，勾上 **Allow GitHub Actions to create and approve pull requests**，然后重跑一次，PR 会自动建好；"
+              echo "- 或者现在点这个链接，手动建 PR：$CMP"
+              echo ''
+              echo "原始报错："
+              echo ''
+              printf '%s\n' '```'
+              tail -n 5 "$RUNNER_TEMP/pr.err"
+              printf '%s\n' '```'
+            } > "$RUNNER_TEMP/fb.md"
+            gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/fb.md" || true
+            echo "url=$CMP" >> "$GITHUB_OUTPUT"
+            echo "::warning::PR 未自动创建（仓库设置限制），已在 issue 回帖对比链接"
           fi
-          echo "url=$URL" >> "$GITHUB_OUTPUT"
-          gh issue comment "$NUMBER" --body "已生成待审核改动的 PR：$URL"
