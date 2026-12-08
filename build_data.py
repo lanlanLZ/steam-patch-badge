@@ -1,0 +1,364 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""把 SteamPatchLibrary 的补丁数据整理成「在线数据层」，并叠加社区实测浮层。
+
+用法：
+    python build_data.py                      # 用默认补丁库
+    python build_data.py --config <目录> --version 1.2.5
+    python build_data.py --check              # 只统计，不写文件
+
+输出（默认在 ../data/）：
+    index.json        全量索引：appid -> 名字、条数、是否有 R18
+    g/<appid>.json    单游戏详情
+    meta.json         版本、构建时间、统计
+另在 pipeline/report/ 下生成：
+    orphans.json        浮层对不上上游的条目
+    pending_review.json 疑似同源、等人工确认的条目
+"""
+import argparse
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+from datetime import datetime, timezone
+from urllib.parse import urlsplit, parse_qs
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)               # steam-patch-badge/
+def _spb_candidates():
+    """常见安装位置，按优先级排；找不到就让调用方报错提示。"""
+    home = os.path.expanduser('~')
+    here = HERE
+    return [
+        os.path.join(home, 'OneDrive', 'Desktop', 'SteamPatchLibrary', 'config'),
+        os.path.join(home, 'Desktop', 'SteamPatchLibrary', 'config'),
+        os.path.join(home, 'SteamPatchLibrary', 'config'),
+        os.path.join(here, 'SteamPatchLibrary', 'config'),
+        os.path.join(os.path.dirname(here), 'SteamPatchLibrary', 'config'),
+        r'D:\SteamPatchLibrary\config',
+        r'E:\SteamPatchLibrary\config',
+    ]
+
+
+def _spb_looks_like_config(path):
+    try:
+        return os.path.isdir(path) and any(f.endswith('.json') for f in os.listdir(path))
+    except OSError:
+        return False
+
+
+def _spb_find_config():
+    for p in _spb_candidates():
+        if _spb_looks_like_config(p):
+            return p
+    return ''
+
+DEFAULT_CONFIG = _spb_find_config()
+DEFAULT_OUT = os.path.join(ROOT, 'data')
+OVERRIDES = os.path.join(HERE, 'community', 'overrides.json')
+REPORT_DIR = os.path.join(HERE, 'report')
+SCHEMA = 1
+MAX_PATCHES = 12
+DESC_LIMIT = 200
+
+# 原帖类域名（来源页，不是文件）
+POST_DOMAINS = (
+    'keylol.com', 'steamcommunity.com', 'steamcommunity.com', 'itch.io',
+    'patreon.com', 'afdian.net', 'gamemodding.com', 'nexusmods.com',
+)
+# 下载 / 网盘类域名
+DL_DOMAINS = (
+    'pan.baidu.com', 'yun.baidu.com', 'ctfile.com', 'url61.ctfile.com',
+    'pan.quark.cn', 'quark.cn', '123pan.com', 'aliyundrive.com',
+    'alipan.com', 'drive.google.com', 'mega.nz', 'mediafire.com',
+    'dropbox.com', 'onedrive.live.com', '1drv.ms', 'lanzou.com',
+    'ventacorius.com', 'moyu.moe', 'kaguragamespatch.com', 'kaguraserver.com',
+    'patch.moe', 'usercontent.google.com', 'kagurachan.com', 'saikeystudios.com',
+    'lanzoux.com', 'cowtransfer.com', 'weiyun.com', '115.com',
+)
+
+TRACKING_PARAMS = {
+    'p', 'pwd', 'password', 'code', 'extract', 'from', 'spm', 'share_token',
+    'utm_source', 'utm_medium', 'utm_campaign', 'ref', 'refer',
+}
+
+
+def human(n):
+    return f'{n/1024/1024:.1f} MB' if n > 1024 * 1024 else f'{n/1024:.0f} KB'
+
+
+def load_json(path, default=None):
+    try:
+        with io.open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+
+def save_json(path, obj, indent=None):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with io.open(path, 'w', encoding='utf-8', newline='\n') as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(',', ':')) if indent is None \
+            else json.dump(obj, f, ensure_ascii=False, indent=indent)
+        f.write('\n')
+
+
+def host_of(url):
+    try:
+        return (urlsplit(url).hostname or '').lower()
+    except Exception:
+        return ''
+
+
+def classify(url):
+    h = host_of(url)
+    if not h:
+        return 'unknown'
+    for d in POST_DOMAINS:
+        if h == d or h.endswith('.' + d):
+            return 'post'
+    for d in DL_DOMAINS:
+        if h == d or h.endswith('.' + d):
+            return 'dl'
+    return 'unknown'
+
+
+def extract_code(url):
+    q = parse_qs(urlsplit(url).query)
+    for k in ('pwd', 'p', 'password', 'code'):
+        if k in q and q[k]:
+            return q[k][0]
+    return ''
+
+
+def normalize(url):
+    """去掉 tracking 参数和末尾斜杠，用来做稳定指纹。"""
+    s = urlsplit(url)
+    path = (s.path or '/').rstrip('/') or '/'
+    return f'{s.scheme.lower()}://{(s.hostname or "").lower()}{path}'
+
+
+def key_of(appid, url):
+    return hashlib.sha256(f'{appid}|{normalize(url)}'.encode('utf-8')).hexdigest()[:16]
+
+
+def load_upstream(config_dir):
+    games = {}
+    stats = {'games': 0, 'patches': 0, 'zh': 0, 'r18': 0, 'skipped': 0, 'dropped': 0}
+    for name in sorted(os.listdir(config_dir)):
+        if not name.lower().endswith('.json') or name.startswith('_'):
+            continue  # _template.json 之类是管理器的示例文件，不能当数据
+        data = load_json(os.path.join(config_dir, name))
+        if not isinstance(data, dict):
+            stats['skipped'] += 1
+            continue
+        appid = str(data.get('appid') or os.path.splitext(name)[0]).strip()
+        patches = [p for p in (data.get('patches') or []) if isinstance(p, dict) and p.get('url')]
+        if not appid or not patches:
+            continue
+        if appid in games and len(games[appid]['p']) >= len(patches):
+            continue  # 同一 appid 的多份配置，保留补丁更多的那份
+        rows = []
+        for p in patches:
+            if len(rows) >= MAX_PATCHES:
+                stats['dropped'] += 1
+                continue
+            cat = p.get('category') or 'language'
+            url = p.get('url')
+            alts = [u for u in (p.get('altUrls') or []) if isinstance(u, str) and u.startswith('http')]
+            rows.append({
+                'key': key_of(appid, url),
+                'name': p.get('name') or '汉化补丁',
+                'cat': cat,
+                'type': p.get('type') or 'archive',
+                'url': url,
+                'post': classify(url),
+                'alts': [{'url': u, 'post': classify(u), 'code': extract_code(u)} for u in alts],
+                'code': extract_code(url),
+                'ver': p.get('version') or '',
+                'desc': (p.get('description') or '')[:DESC_LIMIT],
+                'verified': bool(p.get('verified')),
+                'proxy': bool(p.get('needsProxy')),
+            })
+            stats['patches'] += 1
+            stats['zh' if cat == 'language' else 'r18'] += 1
+        games[appid] = {'n': data.get('name') or appid, 'p': rows}
+        stats['games'] += 1
+    return games, stats
+
+
+def apply_overrides(games, ov):
+    """把实测浮层盖到上游数据上。返回匹配统计。"""
+    marks = ov.get('marks') or {}
+    aliases = ov.get('aliases') or {}
+    used = set()
+    stat = {'applied': 0, 'rematched': 0, 'missed': 0, 'partial': 0}
+
+    # 建立 key -> (appid, patch) 索引
+    idx = {}
+    for appid, g in games.items():
+        for p in g['p']:
+            idx[p['key']] = (appid, p)
+
+    def apply_mark(target, rec):
+        # 只覆盖实测相关字段，其余保持上游
+        target['m'] = {k: rec[k] for k in ('post', 'dl', 'reason', 'checked_at', 'origin')
+                       if k in rec}
+
+    for key, rec in marks.items():
+        real_key = aliases.get(key, key)
+        hit = idx.get(real_key)
+        if not hit:
+            stat['missed'] += 1
+            continue
+        appid, patch = hit
+        apply_mark(patch, rec)
+        used.add(real_key)
+        stat['applied'] += 1
+        if real_key != key:
+            stat['rematched'] += 1
+        if rec.get('origin') == 'inherited':
+            stat['partial'] += 1
+    return stat
+
+
+def split_links(patch):
+    """把 url / alts 拆成 原帖 + 下载 两组，供脚本直接渲染。"""
+    post, dl = None, []
+    for item in [{'url': patch['url'], 'post': patch['post'], 'code': patch['code']}] + patch['alts']:
+        if item['post'] == 'post' and not post:
+            post = item
+        else:
+            dl.append(item)
+    return post, dl
+
+
+def build(games, ov, version):
+    meta = {
+        'schema': SCHEMA,
+        'upstream': version,
+        'built': datetime.now(timezone.utc).astimezone().strftime('%Y-%m-%d'),
+        'counts': {
+            'games': len(games),
+            'patches': sum(len(g['p']) for g in games.values()),
+        },
+    }
+    index = {'schema': SCHEMA, 'upstream': version, 'built': meta['built'],
+             'counts': meta['counts'], 'games': {}}
+    details = {}
+    mark_stat = {'unknown': 0, 'ok': 0, 'open_only': 0, 'dead': 0}
+    for appid, g in games.items():
+        index['games'][appid] = {
+            'n': g['n'],
+            'c': len(g['p']),
+            'r': sum(1 for p in g['p'] if p['cat'] == 'r18'),
+        }
+        rows = []
+        for p in g['p']:
+            post, dl = split_links(p)
+            m = p.get('m') or {}
+            row = {
+                'k': p['key'],
+                't': p['name'],
+                'c': p['cat'],
+                'y': p['type'],
+                'u': p['url'],
+                'd': p['desc'],
+                'v': p['ver'],
+            }
+            if post:
+                row['pu'] = post['url']
+            if len(dl) > 1:
+                row['alts'] = [{'u': x['url'], 'c': x['code']} for x in dl[1:]]
+            if m:
+                row['m'] = m
+                for f in ('post', 'dl'):
+                    v = m.get(f)
+                    if v in mark_stat:
+                        mark_stat[v] += 1
+            else:
+                mark_stat['unknown'] += 1
+            rows.append(row)
+        details[appid] = {'n': g['n'], 'p': rows}
+    return index, details, meta, mark_stat
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--config', default=os.environ.get('SPL_CONFIG_DIR') or DEFAULT_CONFIG)
+    ap.add_argument('--version', default=os.environ.get('SPL_MANAGER_VERSION') or '1.2.5')
+    ap.add_argument('--out', default=DEFAULT_OUT)
+    ap.add_argument('--check', action='store_true', help='只统计，不写文件')
+    args = ap.parse_args()
+
+    if not _spb_looks_like_config(args.config):
+        print(f'找不到补丁库目录：{args.config or "（未找到）"}', file=sys.stderr)
+        print('  用 --config 指定，或设置 SPL_CONFIG_DIR', file=sys.stderr)
+        return 1
+
+    games, up = load_upstream(args.config)
+    ov = load_json(OVERRIDES, {}) or {}
+    stat = apply_overrides(games, ov)
+    index, details, meta, marks = build(games, ov, args.version)
+
+    # 分类统计（用于判断域名表够不够）
+    unknown_hosts = {}
+    for g in games.values():
+        for p in g['p']:
+            for u in [p['url']] + [a['url'] for a in p['alts']]:
+                if classify(u) == 'unknown':
+                    h = host_of(u) or '(空)'
+                    unknown_hosts[h] = unknown_hosts.get(h, 0) + 1
+
+    print(f'上游 {args.version}：{up["games"]} 款 / {up["patches"]} 条'
+          f'（汉化 {up["zh"]} / R18 {up["r18"]}，超 {MAX_PATCHES} 条丢弃 {up["dropped"]}）')
+    print(f'浮层：标记 {len(ov.get("marks") or {})} 条 → 应用 {stat["applied"]}'
+          f'（别名重连 {stat["rematched"]}、继承 {stat["partial"]}），失配 {stat["missed"]}')
+    print(f'标记分布：未实测 {marks["unknown"]}，ok {marks["ok"]}，open_only {marks["open_only"]}，dead {marks["dead"]}')
+    if unknown_hosts:
+        top = sorted(unknown_hosts.items(), key=lambda kv: -kv[1])[:8]
+        print('未收录域名 Top：' + '，'.join(f'{h}×{c}' for h, c in top))
+
+    if args.check:
+        return 0
+
+    idx_path = os.path.join(args.out, 'index.json')
+    buckets = {}
+    for appid, d in details.items():
+        try:
+            b = int(appid) % 256
+        except ValueError:
+            b = 0
+        buckets.setdefault(b, {})[appid] = d
+    for b, payload in buckets.items():
+        save_json(os.path.join(args.out, 'g', f'{b}.json'), payload)
+    prev = load_json(os.path.join(args.out, 'meta.json'), {}) or {}
+    body = json.dumps({'index': index, 'details': details}, ensure_ascii=False, sort_keys=True)
+    digest = hashlib.sha256(body.encode('utf-8')).hexdigest()[:12]
+    if prev.get('hash') == digest:
+        rev = prev.get('rev', 1)
+    elif prev.get('upstream') == args.version:
+        rev = int(prev.get('rev', 0)) + 1
+    else:
+        rev = 1
+    meta['rev'] = rev
+    meta['hash'] = digest
+    index['rev'] = rev
+    save_json(idx_path, index)
+    save_json(os.path.join(args.out, 'meta.json'), meta, indent=2)
+
+    raw = os.path.getsize(idx_path)
+    gz = len(gzip.compress(json.dumps(index, ensure_ascii=False).encode('utf-8'), 9))
+    sample = details[sorted(details)[0]]
+    print(f'数据版本：{args.version} · r{rev}（schema {SCHEMA}）')
+    print(f'index.json {human(raw)}（gzip {human(gz)}），详情 {len(buckets)} 个桶，'
+          f'桶均值 {human(sum(os.path.getsize(os.path.join(args.out, "g", f)) for f in os.listdir(os.path.join(args.out, "g"))) / max(1, len(buckets)))}')
+    print(f'输出目录：{args.out}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
