@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "note": "社区实测浮层。构建时先读 SteamPatchLibrary 的原始数据，再把这里的记录按 key 盖上去；上游更新不会动这个文件。",
+  "marks": {},
+  "aliases": {},
+  "_example": {
+    "<补丁key>": {
+      "post": "ok",
+      "dl": "open_only",
+      "reason": "需提取码",
+      "checked_at": "2026-12-08",
+      "origin": "manual"
+    }
+  }
+}
