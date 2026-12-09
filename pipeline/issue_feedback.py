@@ -43,6 +43,7 @@ RESULT_RULES = (
     ('失效', {'post': 'dead', 'dl': 'dead'}, '打不开/已失效'),
     ('能打开', {'post': 'ok', 'dl': 'ok'}, ''),
     ('可以打开', {'post': 'ok', 'dl': 'ok'}, ''),
+    ('可打开', {'post': 'ok', 'dl': 'ok'}, ''),
 )
 
 
@@ -58,6 +59,48 @@ def extract_json_payload(text):
             continue
         if isinstance(payload, dict) and (payload.get('marks') or payload.get('v') or payload.get('post')):
             return payload
+    return None
+
+
+BULLET_RE = re.compile(r'^\s*[-*]\s*([^：:\n]{1,20})[：:]\s*(.*)$', re.M)
+
+
+def bullets_of(text):
+    """issue 正文里的「- 字段：值」列表。community.html 生成的就是这种。"""
+    out = {}
+    for m in BULLET_RE.finditer(text or ''):
+        out.setdefault(m.group(1).strip(), m.group(2).strip())
+    return out
+
+
+def field_any(sections, bullets, *prefixes):
+    for prefix in prefixes:
+        for key, value in bullets.items():
+            if key.startswith(prefix) and value:
+                return value
+    return field(sections, *prefixes)
+
+
+def load_index(data_dir):
+    try:
+        with open(os.path.join(data_dir, 'index.json'), encoding='utf-8') as f:
+            return (json.load(f) or {}).get('games') or {}
+    except (OSError, ValueError):
+        return {}
+
+
+def appid_by_name(name, data_dir):
+    """模板里只填了游戏名时，回索引里按名字找 appid。"""
+    wanted = norm_title(name)
+    if not wanted:
+        return None
+    games = load_index(data_dir)
+    exact = [a for a, g in games.items() if norm_title(g.get('n', '')) == wanted]
+    if len(exact) == 1:
+        return exact[0]
+    scored = sorted(((score(g.get('n', ''), name), a) for a, g in games.items()), key=lambda x: -x[0])[:2]
+    if scored and scored[0][0] >= 0.86 and (len(scored) < 2 or scored[0][0] - scored[1][0] >= 0.05):
+        return scored[0][1]
     return None
 
 
@@ -143,11 +186,30 @@ def pick_patch(patches, wanted):
     return patch, ''
 
 
+URL_RE = re.compile(r'https?://[^\s)<>\]"\'，。；]+')
+
+
+def patch_from_url(text, patches):
+    """正文/说明里直接出现了某个补丁链接，就按链接选，省得同名补丁打架。"""
+    urls = URL_RE.findall(text or '')
+    for patch in patches:
+        cands = [patch.get('u')] + list(patch.get('alts') or [])
+        for cand in cands:
+            if not isinstance(cand, str) or not cand.startswith('http'):
+                continue
+            for url in urls:
+                if url.rstrip('/.') == cand.rstrip('/.') or url.startswith(cand):
+                    return patch
+    return None
+
+
 def result_to_mark(result, detail):
     text = (result or '').strip()
     detail = (detail or '').strip()
     if detail.startswith('```'):
         detail = ''
+    if re.fullmatch(r'https?://\S+', detail):
+        detail = ''  # 说明里只贴了个链接，不当成原因
     for keyword, mark, label in RESULT_RULES:
         if keyword in text:
             mark = dict(mark)
@@ -168,17 +230,24 @@ def patch_keys(appid, patch):
     return keys
 
 
-def resolve_sections(sections, data_dir):
+def resolve_sections(text, data_dir):
     """只用模板字段拼：返回 (keys_all, {主链接: mark}, 说明)。"""
-    appid = appid_from(field(sections, '游戏'))
+    sections = split_sections(text)
+    bullets = bullets_of(text)
+    raw_game = field_any(sections, bullets, '游戏', 'APPID')
+    appid = appid_from(raw_game) or appid_by_name(raw_game, data_dir)
     if not appid:
-        return [], None, '正文里没认出 appid / 商店链接'
-    wanted = field(sections, '补丁名称', '补丁')
+        return [], None, '正文里没认出 appid / 商店链接 / 游戏名'
+    wanted = field_any(sections, bullets, '补丁名称', '补丁')
     patches = load_patches(data_dir, appid)
-    patch, why = pick_patch(patches, wanted)
+    patch = patch_from_url(text, patches)
+    if patch is None:
+        patch, why = pick_patch(patches, wanted)
+    else:
+        why = ''
     if patch is None:
         return [], None, why
-    mark = result_to_mark(field(sections, '结果'), field(sections, '补充说明'))
+    mark = result_to_mark(field_any(sections, bullets, '结果'), field_any(sections, bullets, '补充说明', '说明'))
     if mark is None:
         return [], None, '正文里没认出「结果」（能打开 / 打不开 / 能下载但装不上）'
     return patch_keys(appid, patch), {f'{appid}|{patch["u"]}': mark}, ''
@@ -197,10 +266,10 @@ def resolve(text, data_dir):
         marks, skipped = apply_feedback.normalize_marks(payload)
         for s in skipped:
             print('跳过：' + s, file=sys.stderr)
-        if not marks:
-            return [], None, '导出的 JSON 里没有合法条目'
-        return list(marks), marks, ''
-    return resolve_sections(split_sections(text), data_dir)
+        if marks:
+            return list(marks), marks, ''
+        print('导出的 JSON 里没有合法条目，改按模板字段拼', file=sys.stderr)
+    return resolve_sections(text, data_dir)
 
 
 def main():

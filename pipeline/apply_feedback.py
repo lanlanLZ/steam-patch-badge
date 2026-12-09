@@ -68,6 +68,9 @@ def normalize_marks(payload, single_key=None):
             val = mark.get(field)
             if val in ALLOWED:
                 clean[field] = val
+        # 脚本旧版导出的是本地存储格式 {ok: 1|0, ts}：ok 表示下载页能打开
+        if not clean and 'ok' in mark:
+            clean['dl'] = 'ok' if mark.get('ok') else 'dead'
         if not clean:
             skipped.append(f'{key}（post/dl 都没有合法值）')
             continue

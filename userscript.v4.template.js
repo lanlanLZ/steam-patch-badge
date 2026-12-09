@@ -1228,7 +1228,15 @@
       GM_registerMenuCommand('复制我的实测结果', () => {
         const all = ovAll(); const n = Object.keys(all).length;
         if (!n) { toast('本地还没有实测记录：先在面板里点「实测?」标记'); return; }
-        const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: all }, null, 1);
+        const exportMarks = {};
+        Object.keys(all).forEach((k) => {
+          const m = all[k] || {};
+          exportMarks[k] = {
+            dl: m.ok ? 'ok' : 'dead',
+            checked_at: new Date(m.ts || Date.now()).toISOString().slice(0, 10),
+          };
+        });
+        const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: exportMarks }, null, 1);
         copyText(txt).then((ok) => {
           toast(ok ? ('已复制 ' + n + ' 条实测结果，粘贴到社区页即可') : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
         });

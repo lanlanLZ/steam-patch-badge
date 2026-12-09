@@ -141,8 +141,12 @@ jobs:
               printf '%s\n' '```'
             } > "$RUNNER_TEMP/err.md"
             gh issue comment "$NUMBER" --body-file "$RUNNER_TEMP/err.md" || true
-            echo "::error::入库失败，详见 issue 里的回帖"
-            exit 1
+            if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+              echo "::error::入库失败，详见 issue 里的回帖"
+              exit 1
+            fi
+            echo "::warning::入库失败，已在 issue 回帖说明"
+            exit 0
           fi
 
       - name: 撤销一条实测
