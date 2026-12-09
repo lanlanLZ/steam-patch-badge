@@ -7,8 +7,8 @@
   <a href="CHANGELOG.md"><img alt="更新日志" src="https://img.shields.io/badge/%E6%9B%B4%E6%96%B0-%E6%97%A5%E5%BF%97-6b7280?style=for-the-badge"></a>
   <a href="../../issues"><img alt="issues" src="https://img.shields.io/github/issues/lanlanLZ/steam-patch-badge?style=for-the-badge&label=issues"></a>
   <br>
-  <a href="https://keylol.com/t1056822-1-1"><img alt="其乐 · Steam 汉化补丁角标" src="https://img.shields.io/badge/%E5%85%B6%E4%B9%90-Steam_%E6%B1%89%E5%8C%96%E8%A1%A5%E4%B8%81%E8%A7%92%E6%A0%87-2a6f97?style=for-the-badge"></a>
-  <a href="https://keylol.com/t1055169-1-1"><img alt="其乐 · SteamPatchLibrary 补丁管理器" src="https://img.shields.io/badge/%E5%85%B6%E4%B9%90-SteamPatchLibrary_%E8%A1%A5%E4%B8%81%E7%AE%A1%E7%90%86%E5%99%A8-6b7280?style=for-the-badge"></a>
+  <a href="https://keylol.com/t1056822-1-1"><img alt="其乐 · Steam 汉化补丁角标" src="https://img.shields.io/badge/%E5%85%B6%E4%B9%90-Steam_%E6%B1%89%E5%8C%96%E8%A1%A5%E4%B8%81%E8%A7%92%E6%A0%87-2b65b7?style=for-the-badge&labelColor=2b65b7"></a>
+  <a href="https://keylol.com/t1055169-1-1"><img alt="其乐 · SteamPatchLibrary 补丁管理器" src="https://img.shields.io/badge/%E5%85%B6%E4%B9%90-SteamPatchLibrary_%E8%A1%A5%E4%B8%81%E7%AE%A1%E7%90%86%E5%99%A8-2b65b7?style=for-the-badge&labelColor=2b65b7"></a>
 </p>
 
 <p align="center">
