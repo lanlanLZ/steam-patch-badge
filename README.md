@@ -114,12 +114,12 @@
 
 ## 🕰️ 旧版本
 
-当前主线是 4.x：脚本里只带精简索引，补丁详情在线读取，数据更新不用等发版。3.x 是最后一代把全量数据塞进脚本的版本，留给需要离线的人。旧版本不会自动升到 4.0，要手动装一次。
+想联网、数据自动更新，装 **4.0.0（首个联网发布版）**；想完全离线、不连网查数据，装 **3.3.0（最新离线版）**。区别在数据怎么来：联网版数据实时更新，还带作者/社区实测标记；离线版数据停在发版那天，没有实测标记，但完全不用联网。旧版本不会自动升到 4.0，要手动装一次。
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| 当前 4.0.0 | 2026-12-09 | 首个稳定版：精简索引 + 在线详情；作者/社区实测分开显示；修掉站内跳转丢角标、社区「打不开」被显示成未实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
-| 3.3.0 | 2026-12-01 | 内嵌全量数据，不联网也能看 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/4d64113441/steam-patch-badge.user.js) |
+| 当前 4.0.0（联网版） | 2026-12-09 | 首个联网发布版：数据在线更新，装一次就不用再管；作者/社区实测分开显示，社区标「打不开」的会直接标出来 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
+| 3.3.0（离线版） | 2026-12-01 | 最新离线版：全量数据内嵌（617 KB），不联网也能查 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/4d64113441/steam-patch-badge.user.js) |
 
 2.x（2.0.0–2.2.2）是过渡版本，功能都并进 4.0.0 了，不再单列；仓库还没打标签，历史版本按提交号取文件，可以在[提交记录](../../commits/main/steam-patch-badge.user.js)里翻。
 
