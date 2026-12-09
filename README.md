@@ -16,6 +16,8 @@
 
 脚本只做索引，补丁不存仓库也不经本项目转发。
 
+相关帖子：[Steam 汉化补丁角标（其乐）](https://keylol.com/t1056822-1-1) · [SteamPatchLibrary 补丁管理器（其乐）](https://keylol.com/t1055169-1-1)
+
 ## 🔍 使用效果
 
 打开任意商店页，比如 `store.steampowered.com/app/19900/`，右下角浮出一个小角标：
