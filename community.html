@@ -27,6 +27,12 @@
   button.primary,.btn.primary{background:linear-gradient(180deg,#3d8fbf,#2a6f97);border-color:#4ba3d6;color:#fff}
   button:hover{filter:brightness(1.08)}
   .hint{color:var(--dim);font-size:13.5px;margin-top:6px}
+  .hidden{display:none!important}
+  .mode{display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 18px}
+  .mode-opt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0;background:#0c1626;font-size:14.5px;color:var(--text);cursor:pointer}
+  .mode-opt input{width:auto;margin:0;accent-color:#4ade80}
+  .mode-opt:has(input:checked){border-color:#3d8fbf;background:#122740}
+  .mode-tip{color:var(--dim);font-size:13.5px;margin:-8px 0 14px}
   code{background:#0c1626;border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.92em}
   ol.steps{padding-left:20px;color:var(--dim)} ol.steps b{color:var(--text)}
   .note{border-left:3px solid #e6a860;background:#1a1509;color:#e9d7b5;padding:12px 14px;border-radius:0 10px 10px 0;font-size:14.5px}
@@ -41,29 +47,39 @@
   </header>
 
   <div class="card">
-    <div class="row">
-      <div>
-        <label for="appid">游戏 APPID 或商店链接</label>
-        <input id="appid" placeholder="例如 19900 或 store.steampowered.com/app/19900/">
+    <div class="mode">
+      <label class="mode-opt"><input type="radio" name="mode" value="one" checked> 单条补丁</label>
+      <label class="mode-opt"><input type="radio" name="mode" value="many"> 多条补丁 · 粘贴 JSON</label>
+    </div>
+
+    <div id="single">
+      <div class="row">
+        <div>
+          <label for="appid">游戏 APPID 或商店链接</label>
+          <input id="appid" placeholder="例如 19900 或 store.steampowered.com/app/19900/">
+        </div>
+        <div>
+          <label for="name">补丁名称（可选）</label>
+          <input id="name" placeholder="面板里那条补丁的名字">
+        </div>
       </div>
-      <div>
-        <label for="name">补丁名称（可选）</label>
-        <input id="name" placeholder="面板里那条补丁的名字">
+
+      <label>结果</label>
+      <div class="radios">
+        <label><input type="radio" name="res" value="可打开" checked> 下载页能打开</label>
+        <label><input type="radio" name="res" value="打不开"> 打不开 / 已失效</label>
+        <label><input type="radio" name="res" value="能下载但不能装"> 能下载但装不上</label>
       </div>
     </div>
 
-    <label>结果</label>
-    <div class="radios">
-      <label><input type="radio" name="res" value="可打开" checked> 下载页能打开</label>
-      <label><input type="radio" name="res" value="打不开"> 打不开 / 已失效</label>
-      <label><input type="radio" name="res" value="能下载但不能装"> 能下载但装不上</label>
+    <div id="batch" class="hidden">
+      <label for="script">脚本导出的实测记录</label>
+      <textarea id="script" placeholder="在脚本菜单里点「复制我的实测结果」，把整段 JSON 粘到这里。游戏、补丁、结果都不用再填。"></textarea>
+      <p class="hint" id="batch-hint">还没粘 JSON。粘好后这里会显示识别到几条记录、覆盖哪些游戏。</p>
     </div>
 
     <label for="note">补充说明（可选）</label>
     <textarea id="note" placeholder="例如：城通网盘需要登录；百度网盘链接提示已失效；安装后是英文，要改配置文件……"></textarea>
-
-    <label for="script">脚本导出的实测记录（可选）</label>
-    <textarea id="script" placeholder="在脚本菜单里点「复制我的实测结果」，把整段 JSON 粘到这里，维护者能一次合并多条。"></textarea>
 
     <div class="btns">
       <button class="primary" id="send">在 GitHub 上提交</button>
@@ -80,6 +96,7 @@
       <li><b>补丁名称</b>：商店页右下角角标 → 展开面板，每条补丁的第一行标题。</li>
       <li><b>结果</b>：点「打开下载页」后看到的是正常页面、404、还是提示登录/失效。</li>
       <li>装过之后能不能玩：标注「能下载但装不上」，并写清楚卡在哪一步。</li>
+      <li><b>一次标了好几条</b>：脚本里逐条点「实测?」标完，菜单「复制我的实测结果」，切到上面的「多条补丁」粘贴即可，下面的游戏和结果都不用填。</li>
     </ol>
     <p class="note" style="margin-top:14px">只需要下载页的实际状态，不用上传补丁文件，也不要提交网盘账号。</p>
   </div>
@@ -102,65 +119,102 @@
     return m ? m[1] : '';
   }
 
-  function importedCount(txt) {
+  function importedMarks(txt) {
     try {
       var obj = JSON.parse(txt || '');
       var marks = obj && obj.marks;
-      return (marks && typeof marks === 'object') ? Object.keys(marks).length : 0;
-    } catch (e) { return 0; }
+      return (marks && typeof marks === 'object') ? marks : {};
+    } catch (e) { return {}; }
+  }
+  function importedCount(txt) { return Object.keys(importedMarks(txt)).length; }
+
+  function mode() {
+    var el = document.querySelector('input[name=mode]:checked');
+    return el ? el.value : 'one';
   }
 
   function payload() {
-    var id = appidOf($('appid').value);
-    var res = document.querySelector('input[name=res]:checked').value;
+    var many = mode() === 'many';
+    var resEl = document.querySelector('input[name=res]:checked');
     return {
-      appid: id,
+      mode: mode(),
+      appid: appidOf($('appid').value),
       raw: $('appid').value.trim(),
       name: $('name').value.trim(),
-      result: res,
+      result: resEl ? resEl.value : '',
       note: $('note').value.trim(),
-      marks: $('script').value.trim(),
+      marks: many ? $('script').value.trim() : '',
     };
   }
 
   function bodyText(p) {
-    var lines = [];
-    lines.push('### 实测反馈');
-    lines.push('');
+    var lines = ['### 实测反馈', ''];
     var n = importedCount(p.marks);
-    if (p.raw) lines.push('- 游戏：' + p.raw + (p.appid ? '（APPID ' + p.appid + '）' : ''));
-    else if (n) lines.push('- 游戏：（脚本导出 ' + n + ' 条，按 JSON 里的 appid 逐条入库）');
-    else lines.push('- 游戏：（未填）');
-    lines.push('- 补丁：' + (p.name || '（未填）'));
-    lines.push('- 结果：' + p.result);
-    lines.push('');
-    lines.push('### 说明');
-    lines.push(p.note || '（无）');
-    if (p.marks) {
-      lines.push('');
-      lines.push('<details><summary>脚本导出的实测记录</summary>');
-      lines.push('');
-      lines.push('```json');
-      lines.push(p.marks);
-      lines.push('```');
-      lines.push('</details>');
+    if (p.mode === 'many') {
+      lines.push('- 游戏：（脚本导出 ' + n + ' 条，按 JSON 里的 appid 逐条入库）');
+    } else {
+      if (p.raw) lines.push('- 游戏：' + p.raw + (p.appid ? '（APPID ' + p.appid + '）' : ''));
+      else lines.push('- 游戏：（未填）');
+      lines.push('- 补丁：' + (p.name || '（未填）'));
+      lines.push('- 结果：' + p.result);
     }
-    lines.push('');
-    lines.push('---');
-    lines.push('由 community.html 生成 · ' + new Date().toISOString().slice(0, 16).replace('T', ' '));
+    lines.push('', '### 说明', p.note || '（无）');
+    if (p.marks) {
+      lines.push('', '<details><summary>脚本导出的实测记录</summary>', '', '```json', p.marks, '```', '</details>');
+    }
+    lines.push('', '---', '由 community.html 生成 · ' + new Date().toISOString().slice(0, 16).replace('T', ' '));
     return lines.join('\n');
   }
 
   function titleText(p) {
     var n = importedCount(p.marks);
-    if (n && !p.raw) return '实测：脚本导出 ' + n + ' 条';
+    if (p.mode === 'many') return n ? ('实测：脚本导出 ' + n + ' 条') : '实测：脚本导出';
     var who = p.name || (p.appid ? 'APPID ' + p.appid : '未填游戏');
     return '实测：' + who + ' · ' + p.result;
   }
 
+  function check(p) {
+    if (p.mode === 'many') {
+      if (!importedCount(p.marks)) { $('script').focus(); alert('先粘贴脚本导出的 JSON 实测记录'); return false; }
+      return true;
+    }
+    if (!p.appid && !p.raw) { $('appid').focus(); alert('先填游戏 APPID 或商店链接'); return false; }
+    return true;
+  }
+
+  function syncBatchHint() {
+    var marks = importedMarks($('script').value);
+    var ids = [], seen = {};
+    Object.keys(marks).forEach(function (k) {
+      var id = String(k).split('|')[0];
+      if (id && !seen[id]) { seen[id] = 1; ids.push(id); }
+    });
+    var n = Object.keys(marks).length;
+    var hint = $('batch-hint');
+    if (!n) {
+      hint.textContent = '还没粘 JSON。粘好后这里会显示识别到几条记录、覆盖哪些游戏。';
+      return;
+    }
+    hint.textContent = '识别到 ' + n + ' 条记录，覆盖 ' + ids.length + ' 个游戏'
+      + (ids.length ? '（APPID ' + ids.slice(0, 6).join('、') + (ids.length > 6 ? ' 等' : '') + '）' : '')
+      + '。JSON 里有几条就入库几条。';
+  }
+
+  function syncMode() {
+    var many = mode() === 'many';
+    $('single').classList.toggle('hidden', many);
+    $('batch').classList.toggle('hidden', !many);
+    if (many) { syncBatchHint(); $('script').focus(); }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function (r) {
+    r.addEventListener('change', syncMode);
+  });
+  $('script').addEventListener('input', syncBatchHint);
+
   $('send').addEventListener('click', function () {
     var p = payload();
-    if (!p.appid && !p.raw && !importedCount(p.marks)) { $('appid').focus(); alert('先填游戏 APPID 或商店链接，或在下面粘贴脚本导出的实测记录'); return; }
+    if (!check(p)) return;
     var url = REPO + '/issues/new?labels=' + LABEL
       + '&title=' + encodeURIComponent(titleText(p))
       + '&body=' + encodeURIComponent(bodyText(p));
@@ -169,6 +223,7 @@
 
   $('copy').addEventListener('click', function () {
     var p = payload();
+    if (!check(p)) return;
     var txt = titleText(p) + '\n\n' + bodyText(p);
     var done = function () {
       var b = $('copy');
@@ -185,6 +240,8 @@
       });
     } else { done(); }
   });
+
+  syncMode();
 })();
 </script>
 </body>
