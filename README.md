@@ -105,8 +105,8 @@
 
 1. 打开任意 Steam 商店页，角标出现后点浏览器右上角的篡改猴图标；
 2. 在脚本菜单里点 **复制我的实测结果**，提示「已复制 N 条实测结果」；
-3. 打开[网页表单](https://lanlanLZ.github.io/steam-patch-badge/community.html)，把整段 JSON 粘进「脚本导出的实测记录（可选）」；
-4. 填好游戏和结果，点「在 GitHub 上提交」。
+3. 打开[网页表单](https://lanlanLZ.github.io/steam-patch-badge/community.html)，把整段 JSON 粘进「脚本导出的实测记录（可选）」；一次可以标记多条，能打开的打不开的会分别入库；
+4. 游戏和结果可以留空，直接点「在 GitHub 上提交」。
 
 补丁本身也可以直接提到 [SteamPatchLibrary](https://gitlab.com/wknet1988/steampatchlibrary)。那边合并后会进下一次数据更新，两个项目都能用上。
 
