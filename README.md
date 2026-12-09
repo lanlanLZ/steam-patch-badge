@@ -16,7 +16,11 @@
 
 脚本只做索引，补丁不存仓库也不经本项目转发。
 
-相关帖子：[Steam 汉化补丁角标（其乐）](https://keylol.com/t1056822-1-1) · [SteamPatchLibrary 补丁管理器（其乐）](https://keylol.com/t1055169-1-1)
+<p align="center">
+  <a href="https://keylol.com/t1056822-1-1">Steam 汉化补丁角标</a>
+  &nbsp;·&nbsp;
+  <a href="https://keylol.com/t1055169-1-1">SteamPatchLibrary 补丁管理器</a>
+</p>
 
 ## 🔍 使用效果
 
