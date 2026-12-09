@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2792 款游戏、4459 条补丁、9 条作者实测、1 条社区实测" width="100%">
+  <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2792 款游戏、4459 条补丁、9 条作者实测、5 条社区实测" width="100%">
 </p>
 
 本项目为油猴脚本，使用后 Steam 商店页右下角会多一个小角标，可显示该游戏在补丁库有无汉化、R18 等补丁。
@@ -38,7 +38,7 @@
 
 「说明」是补丁作者的原话，安装注意事项多半在里面。
 
-底栏那行 `数据 1.2.6 · r5 · Pages` 用来说明三件事：数据是哪一版补丁库、第几次修订、这次从哪个源读到的。鼠标停上去能看到打包时间和校验码。
+底栏那行 `数据 1.2.6 · r7 · Pages` 用来说明三件事：数据是哪一版补丁库、第几次修订、这次从哪个源读到的。鼠标停上去能看到打包时间和校验码。
 
 第一次装上后，碰到的第一个有补丁的游戏，面板会自动弹一次。之后就只留角标。
 
@@ -86,7 +86,7 @@
 2. raw.githubusercontent
 3. jsDelivr
 
-哪个通用哪个。所以补丁库更新以后，不用等脚本更新——你下次打开商店页就会读到新数据，面板底栏的 `数据 1.2.6 · r5` 会跟着变。
+哪个通用哪个。所以补丁库更新以后，不用等脚本更新——你下次打开商店页就会读到新数据，面板底栏的 `数据 1.2.6 · r7` 会跟着变。
 
 读到的是本地缓存时，底栏会写「缓存」，后台同时在拉新的，拉到就换掉。索引缓存一天、详情缓存七天。想立刻强制刷新：菜单里的「刷新补丁数据」，或者面板底栏的刷新图标。
 
@@ -129,14 +129,14 @@
 | 线路 | 版本 | 数据来源 | 什么时候升版本 |
 | --- | --- | --- | --- |
 | 联网版（主线） | 4.x | 脚本内嵌精简索引，补丁详情在线读取 | 补丁库更新即时生效，不用重装；只有脚本功能改动才升版本 |
-| 离线版 | 3.x | 补丁管理器全量数据打包进脚本（约 620 KB） | 跟着补丁库版本走；补丁库更新后会自动升到新的离线包（用 README 里的安装链接装的才行） |
+| 离线版 | 3.x | 补丁管理器全量数据打包进脚本（约 621 KB） | 跟着补丁库版本走；补丁库更新后会自动升到新的离线包（用 README 里的安装链接装的才行） |
 
 离线版是纯补丁数据：数据就打包在脚本里，断网也能查；没有社区实测标记，只有补丁库自带的「作者实测 / 未实测」说明；想数据自动更新、想看社区实测，装联网版。两条线互不影响，离线版不会被自动升级成联网版。但两条线脚本同名，只能装一条：装另一条会替换掉当前这条。
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
 | **4.0.2（联网版）** | 2026-12-09 | 数据在线更新，装一次就够，不用等发版；作者/社区实测分开显示，社区标「打不开」的直接标出原因。本版修：菜单「复制我的实测结果」假成功（改 `GM_setClipboard`，失败如实提示）；issue 入库认不出「可打开」、只填游戏名的、同名补丁选错的、旧格式导出记录 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
-| **3.4.0（离线版）** | 2026-12-09 | 纯数据版：补丁库全量内嵌（约 636 KB），1.2.6（2792 款 / 4459 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
+| **3.4.0（离线版）** | 2026-12-09 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.6（2792 款 / 4459 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 2.x（2.0.0–2.2.2）是过渡版本，功能都并进 4.x 了，不再单列；仓库还没打标签，历史版本按提交号取文件，可以在[提交记录](../../commits/main/steam-patch-badge.user.js)里翻。
 
@@ -152,7 +152,10 @@
 ## 🗂️ 仓库里有什么
 
 ```
-steam-patch-badge.user.js    构建产物，Tampermonkey 装的就是它
+steam-patch-badge.user.js    构建产物（4.x 联网版），Tampermonkey 装的就是它
+userscript.template.js       3.x 离线版模板（全量数据内嵌）
+offline/
+  steam-patch-badge.user.js  3.x 离线版构建产物
 userscript.v4.template.js    4.x 脚本模板，逻辑都在这里
 生成脚本.py                  把精简索引塞进模板，产出 user.js
 pipeline/build_data.py       从补丁库生成本仓库要用的 data/
@@ -162,7 +165,7 @@ pipeline/issue_feedback.py   把一条实测反馈 issue 转成实测记录，�
 pipeline/generate_stats.py   生成 README 的统计图
 pipeline/community/          社区浮层数据（实测标记、别名）
 data/                        生成的数据，Pages 直接托管
-docs/                        样式截图、统计图
+docs/                        样式截图、统计图、角标小图标（开发用）
 index.html / community.html  安装页、社区提交页
 .github/workflows/           stats.yml（统计图）、feedback.yml（实测入库/撤销）
 ```
@@ -181,7 +184,7 @@ python pipeline/data_to_config.py --data data --out .tmp-cfg
 python 生成脚本.py --slim --slim-version 4.0.2 --config .tmp-cfg
 ```
 
-`--slim-version auto` 沿用现有脚本里的 4.x 版本号；`--manager-version` 不写时默认 1.2.6。
+`--slim-version auto` 沿用现有脚本里的 4.x 版本号；`--manager-version` 不写时自动识别（读补丁库里的版本文件，识别不出再读缓存）。
 
 ## ⚖️ 许可与免责
 
