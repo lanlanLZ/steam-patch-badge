@@ -14,7 +14,25 @@
       "dl": "ok",
       "checked_at": "2026-12-09",
       "origin": "issue",
-      "issue": 5
+      "issue": 7
+    },
+    "1030300|https://patch1.ventacorius.com/2025/ali213-sizhigemofang-296567.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-09",
+      "origin": "issue",
+      "issue": 7
+    },
+    "1030300|https://pan.quark.cn/s/149a8873cfcf": {
+      "dl": "dead",
+      "checked_at": "2026-12-09",
+      "origin": "issue",
+      "issue": 7
+    },
+    "1030300|https://keylol.com/t1015408-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-09",
+      "origin": "issue",
+      "issue": 7
     }
   },
   "aliases": {},
