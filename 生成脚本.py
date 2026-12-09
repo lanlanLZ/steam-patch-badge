@@ -357,9 +357,9 @@ def next_script_version(data_hash, explicit=None, manager_version=None):
         major, minor, _ = _parse_ver(prev)
         ver = _fmt_ver((major, minor + delta, 0))
     elif prev_hash and prev_hash != data_hash:
-        ver = _bump(prev, 1)
+        ver = _bump(prev, 1)   # 同版本补丁库内容变了：修订号 +1
     else:
-        ver = _bump(prev, 2)
+        ver = prev             # 数据和脚本都没变：版本不动
     state['script_version'] = ver
     state['data_hash'] = data_hash
     if manager_version:
@@ -393,8 +393,11 @@ def build(config_dir, out, version=None, manager_version=None, download_url=None
         },
         'games': games,
     }
-    raw = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
-    payload['meta']['hash'] = hashlib.sha256(raw).hexdigest()[:8]
+    # 指纹不包含构建时间：同样的补丁库数据，重复构建 hash 也一致，版本号不会乱跳
+    sig_src = json.dumps({'meta': {k: v for k, v in payload['meta'].items() if k != 'built'},
+                          'games': games}, ensure_ascii=False, sort_keys=True,
+                         separators=(',', ':')).encode('utf-8')
+    payload['meta']['hash'] = hashlib.sha256(sig_src).hexdigest()[:8]
     raw = json.dumps(payload, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     packed = base64.b64encode(gzip.compress(raw, 9, mtime=0)).decode('ascii')
 
@@ -406,7 +409,7 @@ def build(config_dir, out, version=None, manager_version=None, download_url=None
     wrapped = "'\n    + '".join(packed[i:i + 100] for i in range(0, len(packed), 100))
     script = template.replace('__SPB_DATA__', wrapped, 1)
 
-    ver = next_script_version(payload['meta']['hash'], version, manager_version)
+    ver = next_script_version(payload['meta']['hash'], version, manager)  # 用识别到的管理器版本
     script = re.sub(r'(//\s*@version\s+).*', lambda m: m.group(1) + ver, script, count=1)
     if download_url and '@downloadURL' not in script:
         url = download_url.strip()
