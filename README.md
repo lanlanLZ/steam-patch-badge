@@ -89,15 +89,15 @@
 
 统计图由 GitHub Actions 自动重算：`data/` 或统计脚本一推送就跑一次，另外每天 03:17 UTC 兜底一次，有变化才提交回仓库。
 
-## 🐞 报错、纠错、补漏
+## 💬 社区反馈
 
 数据改动只走 Issue。`data/` 是脚本生成的，不接受直接改生成物的 PR。
 
-| 想做什么 | 去哪 |
+| 你的需求 | 使用方式 |
 | --- | --- |
-| 某个下载页打不开、失效了 | [提交实测](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E5%AE%9E%E6%B5%8B%E5%8F%8D%E9%A6%88.yml)，或者用网页表单 <https://lanlanLZ.github.io/steam-patch-badge/community.html> |
-| 补一条新补丁、名字或链接写错了 | [提交补丁](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml) |
-| 只是自己想知道能不能打开 | 面板每条补丁后面的「实测?」，点一下记在本地，不联网 |
+| 提交补丁实测反馈 | [提交实测](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E5%AE%9E%E6%B5%8B%E5%8F%8D%E9%A6%88.yml)，或者用网页表单 <https://lanlanLZ.github.io/steam-patch-badge/community.html> |
+| 提交新补丁 | [提交补丁](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml) |
+| 本地补丁实测记录 | 面板每条补丁后面的「实测?」，点一下记在本地，不联网 |
 
 脚本里标的实测只存在你自己的浏览器里。想让别人也看到，用菜单「复制我的实测结果」，或者在提交实测的页面如实填那几个字段，提交后由维护者审核：维护者加上 `已审核` 标签，才会自动生成一条数据改动 PR，合并后对所有人生效。**关闭 issue 本身不会改动数据**；加错过的数据可以再加 `撤销入库` 标签撤回。
 
