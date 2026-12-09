@@ -28,7 +28,7 @@
 
 点开是列表，每条写着：
 
-- 来源：其乐帖子、百度网盘、夸克网盘、城通网盘、鲲Galgame（moyu.moe）、Kagura 之类
+- 来源：[其乐帖子](https://keylol.com/)、百度网盘、夸克网盘、城通网盘、[鲲Galgame](https://www.moyu.moe/)、[Kagura](https://kaguraserver.com/) 之类
 - 类型：压缩包还是安装包
 - 版本号，以及补丁库作者有没有实测过
 - 三个按钮：打开下载页、复制链接、说明
