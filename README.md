@@ -126,7 +126,7 @@
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
 | 当前 4.0.0（联网版） | 2026-12-09 | 首个联网发布版：数据在线更新，装一次就不用再管；作者/社区实测分开显示，社区标「打不开」的会直接标出来 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
-| 3.4.0（离线版） | 2026-12-09 | 最新离线版：全量数据内嵌（621 KB），补丁库 1.2.6（2792 款 / 4459 条）；纯数据、不联网、不含社区实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
+| 3.4.0（离线版） | 2026-12-09 | 最新离线版：全量数据内嵌（621 KB），补丁库 1.2.6（2792 款 / 4459 条）；纯数据、断网也能查、不含社区实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 2.x（2.0.0–2.2.2）是过渡版本，功能都并进 4.0.0 了，不再单列；仓库还没打标签，历史版本按提交号取文件，可以在[提交记录](../../commits/main/steam-patch-badge.user.js)里翻。
 
