@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="灰点：库内未收录">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="18%" stop-color="#ffffff"/>
+      <stop offset="45%" stop-color="#e9f0f7"/>
+      <stop offset="100%" stop-color="#8fa3b8"/>
+    </radialGradient>
+    <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+      <feGaussianBlur stdDeviation="2.6"/>
+    </filter>
+    <filter id="halo" x="-120%" y="-120%" width="340%" height="340%">
+      <feGaussianBlur stdDeviation="3.4"/>
+    </filter>
+  </defs>
+  <circle cx="12" cy="12" r="9" fill="#e9f0f7" opacity=".22" filter="url(#halo)"/>
+  <circle cx="12" cy="12" r="6.4" fill="#e9f0f7" opacity=".6" filter="url(#glow)"/>
+  <circle cx="12" cy="12" r="5" fill="url(#g)"/>
+  <circle cx="12" cy="12" r="5" fill="none" stroke="#ffffff" stroke-opacity=".5" stroke-width=".9"/>
+</svg>
