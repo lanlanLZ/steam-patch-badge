@@ -64,7 +64,7 @@
 ## 📦 安装
 
 1. 浏览器装 [Tampermonkey](https://www.tampermonkey.net/)。Chrome、Edge 都行。
-2. 打开安装页 <https://lanlanLZ.github.io/steam-patch-badge/>，点「安装脚本」。Tampermonkey 会弹确认页，点「安装」。
+2. 打开安装页 <https://lanlanLZ.github.io/steam-patch-badge/>，点「安装联网版」或「安装离线版」（二选一，两版脚本同名，装另一条会替换当前这条）。Tampermonkey 会弹确认页，点「安装」。
 3. 打开任意 Steam 商店页，看右下角。
 
 不想走安装页的话，把仓库里的 `steam-patch-badge.user.js` 拖进浏览器窗口，效果一样。
