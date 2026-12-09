@@ -3,7 +3,7 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.0.0
+// @version      4.0.1
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -35,9 +35,9 @@
    * 只含「appid -> [游戏名, 补丁数, R18 数]」，由 生成脚本.py --slim 写入。
    * 补丁名、链接这些详情在线读取（GitHub Pages 优先），带本地缓存，断网时角标和数量仍然可用。
    */
-  const INDEX_B64 = 'H4sIABs8GGsC/5S9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXDABd4KwmmPCCnJvjcXg4BAzBKIWQxi0MQkIQHBtFad'
+  const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXDABd4KwmmPCCnJvjcXg4BAzBKIWQxi0MQkIQHBtFad'
     + 'f1IKc/d4yr9w9rbB3QIp65ybS4uUMHNzc7Nte/z2tv/+rlvLqN9V/Pd32Z50xtTU7u8qvvP94P8h/N3335nao+8qQt9/15bVkxn4'
-    + 'vb/cHy7z+cvKY63lvgpfrMIf+Et5tKK8HPp2qt1a+rsKfyTm//67HjXT3oX/DAZDse+/S6qpzqzaqX1XEYj4YTzTF/2uIhII/H/u'
+    + 'vb/cHy7z+cvKY60+X0UwWhEo/0t5tKK8HPp2qt1a+rsKfyTm//67HjXT3oX/DAZDse+/S6qpzqzaqX1XEYj4YTzTF/2uIhII/H/u'
     + 'Y//9na+8PBSAkSr+x3etXZryk9r+sM34RWlWzUwv/Gx/+N33vu/L/+f32DEWDNGOxdVn1sL2/5on25dke8RePi1cHNtLTwqno87u'
     + 'M6t/zM4dffe9/3ufeCpMn6rVkknje+W2YXS09Wo4LOvgKw+z9xdHJp3Rg8LppL00QrY/wl+sT/3Wp7f2+LvC2Ri5Hvzu+wCfis8X'
     + 'iNFnbulaskMxHii3k4bZW6HUdPfoJnwZvF70jAVpTzL8wX7bD9O0nkyR63np/b4YG8vefmn1PYNXWfPbyu+XL8nWirN/bb+5Jrk8'
@@ -805,7 +805,7 @@
     + 'VCzIbX6tlH/DGi1PGaO/mGUSSW4MQPfOCSRUrXPZTHo4jV6ZsDlKRWqzQAF2gWgVrLsk422fyRUKItnZO+BkjB57GkHuTyIhZeDW'
     + 'r96HCURLSEZM3aRdjcj9qzkshpkX3vtnUCMyChuS58YiDDeALwzY913/7p6/8qH+/LHAUZgUgbIbldKvldIs2Hsmbgo4HrIeGgJl'
     + 'ZHknAKoroxWgyZVdDZXyCgJemLeZysSuCE0aZyVCSfSTMbEUCYHJOW9WW01JVrYj6byT0Z3TPD1JlTVIDQNNQPBdCZr6QCMmsXUj'
-    + '8g5HPvPx4gX6z5Jb5F9/50PDjdegu0SSMkxgBoHka/zHf/x/Q44ETpTnAQA=';
+    + '8g5HPvPx4gX6z5Jb5F9/50PDjdegu0SSMkxgBoHka/zHf/x/Aw8yBZTnAQA=';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -904,6 +904,36 @@
       el._t = setTimeout(() => { el.style.opacity = '0'; }, 2400);
       S.toast = toast;
     } catch (e) { /* ignore */ }
+  }
+
+  // 复制到剪贴板：篡改猴菜单回调里没有页面焦点，navigator.clipboard 常被拒，
+  // 所以优先用 GM_setClipboard，再退到 execCommand，并如实返回成败
+  function copyText(txt) {
+    return new Promise((resolve) => {
+      try {
+        if (typeof GM_setClipboard === 'function') { GM_setClipboard(txt, 'text'); resolve(true); return; }
+      } catch (e) { /* 继续后退 */ }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => resolve(true), () => resolve(execCopy(txt)));
+          return;
+        }
+      } catch (e) { /* 继续后退 */ }
+      resolve(execCopy(txt));
+    });
+  }
+  function execCopy(txt) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
   }
 
   function gmGet(k, def) {
@@ -1961,31 +1991,45 @@
 
   try {
     if (typeof GM_registerMenuCommand === 'function') {
+      const needPage = (fn) => () => {
+        if (!appid()) { toast('先打开一个 Steam 游戏页再用这个功能'); return; }
+        try { fn(); } catch (e) { toast('操作失败：' + (e && e.message || e)); }
+      };
+
       GM_registerMenuCommand('提交实测反馈（打开社区页）', () => window.open(SITE + 'community.html', '_blank'));
       GM_registerMenuCommand('复制我的实测结果', () => {
         const all = ovAll(); const n = Object.keys(all).length;
+        if (!n) { toast('本地还没有实测记录：先在面板里点「实测?」标记'); return; }
         const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: all }, null, 1);
-        const done = () => toast('已复制 ' + n + ' 条实测结果，粘贴到社区页即可');
-        try { navigator.clipboard.writeText(txt).then(done, done); } catch (e) { done(); }
+        copyText(txt).then((ok) => {
+          toast(ok ? ('已复制 ' + n + ' 条实测结果，粘贴到社区页即可') : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
+        });
       });
       GM_registerMenuCommand('打开其乐汉化汇总帖', () => window.open(DIGEST, '_blank'));
-      GM_registerMenuCommand('重新渲染角标', () => { detach(); S.appid = null; boot(); });
-      GM_registerMenuCommand('切换显示样式（角标 / 侧栏）', () => {
-        setStyle((localStorage.getItem(STYLE_KEY) === 'side') ? 'pill' : 'side');
-      });
-      GM_registerMenuCommand('刷新补丁数据', () => {
+      GM_registerMenuCommand('重新渲染角标', needPage(() => {
+        detach(); S.appid = null; boot(); toast('已重新渲染');
+      }));
+      GM_registerMenuCommand('切换显示样式（角标 / 侧栏）', needPage(() => {
+        const next = (S.style === 'side') ? 'pill' : 'side';
+        setStyle(next); toast(next === 'side' ? '已切换到侧栏样式' : '已切换到角标样式');
+      }));
+      GM_registerMenuCommand('刷新补丁数据', needPage(() => {
         try { gmSet(CACHE_INDEX, null); } catch (e) {}
         S.games = {}; S.src = null;
-        refreshIndex().then((rec) => { if (rec && rec.data && rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta); render(); });
+        refreshIndex().then((rec) => {
+          if (rec && rec.data && rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
+          render(); toast('已刷新补丁数据');
+        }).catch(() => toast('刷新失败：网络或数据源不可用'));
         if (S.appid) ensureDetailFlow(S.appid, true);
-      });
-      GM_registerMenuCommand('清除数据缓存', () => {
+      }));
+      GM_registerMenuCommand('清除数据缓存', needPage(() => {
         try {
           for (let i = 0; i < 256; i++) gmSet('spb:d:b' + i, null);
           gmSet(CACHE_INDEX, null); gmSet(CACHE_META, null);
         } catch (e) {}
         S.games = {}; S.src = null; render();
-      });
+        toast('已清除缓存，下拉详情会重新读取');
+      }));
     }
   } catch (e) { /* ignore */ }
 

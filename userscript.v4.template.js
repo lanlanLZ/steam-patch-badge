@@ -134,6 +134,36 @@
     } catch (e) { /* ignore */ }
   }
 
+  // 复制到剪贴板：篡改猴菜单回调里没有页面焦点，navigator.clipboard 常被拒，
+  // 所以优先用 GM_setClipboard，再退到 execCommand，并如实返回成败
+  function copyText(txt) {
+    return new Promise((resolve) => {
+      try {
+        if (typeof GM_setClipboard === 'function') { GM_setClipboard(txt, 'text'); resolve(true); return; }
+      } catch (e) { /* 继续后退 */ }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => resolve(true), () => resolve(execCopy(txt)));
+          return;
+        }
+      } catch (e) { /* 继续后退 */ }
+      resolve(execCopy(txt));
+    });
+  }
+  function execCopy(txt) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
   function gmGet(k, def) {
     try { return typeof GM_getValue === 'function' ? GM_getValue(k, def) : JSON.parse(localStorage.getItem(k) || 'null') ?? def; }
     catch (e) { return def; }
@@ -1189,31 +1219,45 @@
 
   try {
     if (typeof GM_registerMenuCommand === 'function') {
+      const needPage = (fn) => () => {
+        if (!appid()) { toast('先打开一个 Steam 游戏页再用这个功能'); return; }
+        try { fn(); } catch (e) { toast('操作失败：' + (e && e.message || e)); }
+      };
+
       GM_registerMenuCommand('提交实测反馈（打开社区页）', () => window.open(SITE + 'community.html', '_blank'));
       GM_registerMenuCommand('复制我的实测结果', () => {
         const all = ovAll(); const n = Object.keys(all).length;
+        if (!n) { toast('本地还没有实测记录：先在面板里点「实测?」标记'); return; }
         const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: all }, null, 1);
-        const done = () => toast('已复制 ' + n + ' 条实测结果，粘贴到社区页即可');
-        try { navigator.clipboard.writeText(txt).then(done, done); } catch (e) { done(); }
+        copyText(txt).then((ok) => {
+          toast(ok ? ('已复制 ' + n + ' 条实测结果，粘贴到社区页即可') : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
+        });
       });
       GM_registerMenuCommand('打开其乐汉化汇总帖', () => window.open(DIGEST, '_blank'));
-      GM_registerMenuCommand('重新渲染角标', () => { detach(); S.appid = null; boot(); });
-      GM_registerMenuCommand('切换显示样式（角标 / 侧栏）', () => {
-        setStyle((localStorage.getItem(STYLE_KEY) === 'side') ? 'pill' : 'side');
-      });
-      GM_registerMenuCommand('刷新补丁数据', () => {
+      GM_registerMenuCommand('重新渲染角标', needPage(() => {
+        detach(); S.appid = null; boot(); toast('已重新渲染');
+      }));
+      GM_registerMenuCommand('切换显示样式（角标 / 侧栏）', needPage(() => {
+        const next = (S.style === 'side') ? 'pill' : 'side';
+        setStyle(next); toast(next === 'side' ? '已切换到侧栏样式' : '已切换到角标样式');
+      }));
+      GM_registerMenuCommand('刷新补丁数据', needPage(() => {
         try { gmSet(CACHE_INDEX, null); } catch (e) {}
         S.games = {}; S.src = null;
-        refreshIndex().then((rec) => { if (rec && rec.data && rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta); render(); });
+        refreshIndex().then((rec) => {
+          if (rec && rec.data && rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
+          render(); toast('已刷新补丁数据');
+        }).catch(() => toast('刷新失败：网络或数据源不可用'));
         if (S.appid) ensureDetailFlow(S.appid, true);
-      });
-      GM_registerMenuCommand('清除数据缓存', () => {
+      }));
+      GM_registerMenuCommand('清除数据缓存', needPage(() => {
         try {
           for (let i = 0; i < 256; i++) gmSet('spb:d:b' + i, null);
           gmSet(CACHE_INDEX, null); gmSet(CACHE_META, null);
         } catch (e) {}
         S.games = {}; S.src = null; render();
-      });
+        toast('已清除缓存，下拉详情会重新读取');
+      }));
     }
   } catch (e) { /* ignore */ }
 
