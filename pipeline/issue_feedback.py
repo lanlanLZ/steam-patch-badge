@@ -38,6 +38,10 @@ TAIL_WORDS = ('汉化补丁', '汉化包', '汉化版', '中文补丁', '简体�
 
 # 顺序有讲究：先判「装不上」，再判「打不开」，最后才是「能打开」
 RESULT_RULES = (
+    # 「打不开但原帖里有别的可用链接」要先于「打不开」匹配
+    ('另链', {'post': 'ok', 'dl': 'alt'}, '下载页打不开，原帖里另有可用链接'),
+    ('原帖里', {'post': 'ok', 'dl': 'alt'}, '下载页打不开，原帖里另有可用链接'),
+    ('别的链接', {'post': 'ok', 'dl': 'alt'}, '下载页打不开，原帖里另有可用链接'),
     ('装不上', {'post': 'ok', 'dl': 'open_only'}, '能下载但装不上'),
     ('打不开', {'post': 'dead', 'dl': 'dead'}, '打不开'),
     ('失效', {'post': 'dead', 'dl': 'dead'}, '打不开/已失效'),
@@ -249,7 +253,7 @@ def resolve_sections(text, data_dir):
         return [], None, why
     mark = result_to_mark(field_any(sections, bullets, '结果'), field_any(sections, bullets, '补充说明', '说明'))
     if mark is None:
-        return [], None, '正文里没认出「结果」（能打开 / 打不开 / 能下载但装不上）'
+        return [], None, '正文里没认出「结果」（能打开 / 打不开 / 原帖里有另链 / 能下载但装不上）'
     return patch_keys(appid, patch), {f'{appid}|{patch["u"]}': mark}, ''
 
 

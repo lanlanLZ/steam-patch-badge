@@ -28,7 +28,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OVERRIDES = os.path.join(HERE, 'community', 'overrides.json')
-ALLOWED = {'ok', 'open_only', 'dead'}
+ALLOWED = {'ok', 'open_only', 'dead', 'alt'}
 KEY_RE = re.compile(r'^(\d+)\|(https?://\S+)$')
 
 
@@ -69,6 +69,8 @@ def normalize_marks(payload, single_key=None):
             if val in ALLOWED:
                 clean[field] = val
         # 脚本旧版导出的是本地存储格式 {ok: 1|0, ts}：ok 表示下载页能打开
+        if not clean and mark.get('alt'):
+            clean['dl'] = 'alt'
         if not clean and 'ok' in mark:
             clean['dl'] = 'ok' if mark.get('ok') else 'dead'
         if not clean:

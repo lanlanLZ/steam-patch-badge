@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steam 汉化补丁角标
 // @namespace    steam-patch-badge
-// @version      4.0.6
+// @version      4.0.7
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -35,7 +35,7 @@
    */
   const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXDABd4KwmmPCCnJvjcXg4BAzBKIWQxi0MQkIQHBtFad'
     + 'f1IKc/d4yr9w9rbB3QIp65ybS4uUMHNzc7Nte/z2tv/+rlvLqN9V/Pd32Z50xtTU7u8qvvP94P8h/N3335nao+8qot9/15bVkxn4'
-    + 'vb/cHy7z+ct85a2+QEUwXBHy/6U8WlFeDn071W4t/V2FPxLzf/9dj5pp78J/BoOh2PffJdVUZ1bt1L6rCET8IRjXF/2uIhII/H/u'
+    + 'vb/cHy7z+ct85a2+QEUoWuEP/KU8WlFeDn071W4t/V2FPxLzf/9dj5pp78J/BoOh2PffJdVUZ1bt1L6rCET8IRjXF/2uIhII/H/u'
     + 'Y//9na+8PBSAkSr+x3etXZryk9r+sM34RWlWzUwv/Gx/+N33vu/L/+f32DEWDNGOxdVn1sL2/5on25dke8RePi1cHNtLTwqno87u'
     + 'M6t/zM4dffe9/3ufeCpMn6rVkknje+W2YXS09Wo4LOvgKw+z9xdHJp3Rg8LppL00QrY/wl+sT/3Wp7f2+LvC2Ri5Hvzu+wCfis8X'
     + 'iNFnbulaskMxHii3k4bZW6HUdPfoJnwZvF70jAVpTzL8wX7bD9O0nkyR63np/b4YG8vefmn1PYNXWfPbyu+XL8nWirN/bb+5Jrk8'
@@ -803,7 +803,7 @@
     + 'VCzIbX6tlH/DGi1PGaO/mGUSSW4MQPfOCSRUrXPZTHo4jV6ZsDlKRWqzQAF2gWgVrLsk422fyRUKItnZO+BkjB57GkHuTyIhZeDW'
     + 'r96HCURLSEZM3aRdjcj9qzkshpkX3vtnUCMyChuS58YiDDeALwzY913/7p6/8qH+/LHAUZgUgbIbldKvldIs2Hsmbgo4HrIeGgJl'
     + 'ZHknAKoroxWgyZVdDZXyCgJemLeZysSuCE0aZyVCSfSTMbEUCYHJOW9WW01JVrYj6byT0Z3TPD1JlTVIDQNNQPBdCZr6QCMmsXUj'
-    + '8g5HPvPx4gX6z5Jb5F9/50PDjdegu0SSMkxgBoHka/zHf/x/6mb10JTnAQA=';
+    + '8g5HPvPx4gX6z5Jb5F9/50PDjdegu0SSMkxgBoHka/zHf/x/EWIlbJTnAQA=';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -1107,6 +1107,9 @@
   // 所以原始标记随行带下来，下面两处渲染分别用社区结论和作者实测。
   function markText(m) {
     const reason = String((m && m.reason) || '').trim();
+    if (m && m.dl === 'alt') {
+      return reason ? '社区实测：原帖里另有可用链接（' + reason + '）' : '社区实测：原帖里另有可用链接';
+    }
     const why = reason.replace(/^(打不开|装不上)[：:]\s*/, '');
     return why ? '社区实测：打不开（' + why + '）' : '社区实测：打不开';
   }
@@ -1221,6 +1224,7 @@
     .mark.mk-none { color: #e6a860; }
     .mark.mk-ok { color: #4ade80; }
     .mark.mk-bad { color: #f87171; }
+    .mark.mk-alt { color: #7dd3fc; }
     .ok { color: #4ade80; }
     .chip.r18 { background: rgba(251, 191, 36, .15); color: #fcd34d; border-color: rgba(251, 191, 36, .3); }
     .chip.tag { font-size: 9.5px; padding: 1px 5px; letter-spacing: .3px; }
@@ -1527,7 +1531,7 @@
     } else if (p.mark) {
       const cm = newEl('span', {
         class: 'warn',
-        text: ' · ✗ ' + markText(p.mark),
+        text: ' · ' + (p.mark.dl === 'alt' ? '↗ ' : '✗ ') + markText(p.mark),
         title: markTitle(p.mark)
       });
       cm.appendChild(editMarkBtn(S.appid, p));
@@ -1748,6 +1752,9 @@
   function ovAll() { return gmGet(OV_KEY, {}) || {}; }
   function ovKey(appid, p) { return String(appid || '') + '|' + String(p.url || ''); }
   function ovGet(k) { return ovAll()[k] || null; }
+  // 本地标记三种：ok 可打开 / dead 打不开 / alt 打不开但原帖里有别的能用的链接
+  function markKind(m) { return m ? (m.alt ? 'alt' : (m.ok ? 'ok' : 'dead')) : ''; }
+  function cmKind(cm) { return cm && cm.dl === 'alt' ? 'alt' : (cm && cm.dl === 'ok' ? 'ok' : 'dead'); }
   const SUB_KEY = 'spb:ov-sub';
   function subAll() { return gmGet(SUB_KEY, {}) || {}; }
   function subDrop(k) {
@@ -1791,7 +1798,7 @@
       const mine = all[k] || {};
       const cm = communityMark(rows, k.slice(kId.length + 1));
       if (!cm) return;
-      const same = String(cm.dl || '') === (mine.ok ? 'ok' : 'dead');
+      const same = cmKind(cm) === markKind(mine);
       // 提交过纠错：数据在提交之后重新核对过，就以社区数据为准，本地标记可以清
       const sub = subs[k];
       const subAt = sub && String(sub.at || '').slice(0, 10);
@@ -1805,21 +1812,31 @@
     return n;
   }
 
-  // 「实测?」一个链接循环：未标 → 可打开 → 打不开 → 未标
+  // 「实测?」一个链接循环：未标 → 可打开 → 打不开 → 原帖里有另链 → 未标
+  const CHIP = {
+    ok: { cls: 'mk-ok', text: '✓ 可打开', name: '可打开' },
+    dead: { cls: 'mk-bad', text: '✗ 打不开', name: '打不开' },
+    alt: { cls: 'mk-alt', text: '↗ 原帖有另链', name: '原帖里有别的能用的链接' },
+  };
   function markChip(id, p) {
     const key = ovKey(id, p);
     const mark = ovGet(key);
+    const kind = markKind(mark);
+    const c = CHIP[kind];
     const el = newEl('span', {
-      class: 'mark ' + (mark ? (mark.ok ? 'mk-ok' : 'mk-bad') : 'mk-none'),
-      text: mark ? (mark.ok ? '✓ 可打开' : '✗ 打不开') : '实测?',
-      title: mark
-        ? '你的标记：' + (mark.ok ? '可打开' : '打不开') + '（' + new Date(mark.ts).toLocaleDateString() + '）· 点一下切换'
-        : '试过这个下载页？点一下标记「可打开」，再点一下标「打不开」',
+      class: 'mark ' + (c ? c.cls : 'mk-none'),
+      text: c ? c.text : '实测?',
+      title: c
+        ? '你的标记：' + c.name + '（' + new Date(mark.ts).toLocaleDateString() + '）· 点一下切换'
+        : '试过这个下载页？点一下「可打开」，再点「打不开」，再点「原帖里有另链」',
     });
     el.addEventListener('click', (e) => {
       e.stopPropagation();
-      const cur = ovGet(key);
-      const next = !cur ? { ok: 1, ts: Date.now() } : (cur.ok ? { ok: 0, ts: Date.now() } : null);
+      const cur = markKind(ovGet(key));
+      const next = !cur ? { ok: 1, ts: Date.now() }
+        : cur === 'ok' ? { ok: 0, ts: Date.now() }
+        : cur === 'dead' ? { alt: 1, ts: Date.now() }
+        : null;
       ovSet(key, next);
       const fresh = markChip(id, p);
       el.replaceWith(fresh);
@@ -1852,10 +1869,10 @@
     const mine = ovGet(ovKey(id, p));
     const cm = p && p.mark;
     if (!mine || !cm) return null;
-    if (!!mine.ok === (cm.dl === 'ok')) return null;
+    if (markKind(mine) === cmKind(cm)) return null;
     return newEl('span', {
       class: 'warn',
-      text: '（你的结论：' + (mine.ok ? '可打开' : '打不开') + '）',
+      text: '（你的结论：' + CHIP[markKind(mine)].name + '）',
       title: '和社区实测不一致。提交纠错用菜单「复制我的实测结果」',
     });
   }
@@ -1886,7 +1903,7 @@
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       const cm = newEl('span', {
         class: 'warn',
-        text: '✗ ' + markText(p.mark),
+        text: (p.mark.dl === 'alt' ? '↗ ' : '✗ ') + markText(p.mark),
         title: markTitle(p.mark),
       });
       cm.appendChild(editMarkBtn(S.appid, p));
@@ -2123,9 +2140,9 @@
               const mine = all[k] || {};
               const cm = communityMark(rowsBy[id], url);
               // 已经作为社区实测入库、且结论一致：不再导出
-              if (cm && String(cm.dl || '') === (mine.ok ? 'ok' : 'dead')) { skipped++; return; }
+              if (cm && cmKind(cm) === markKind(mine)) { skipped++; return; }
               picked[k] = {
-                dl: mine.ok ? 'ok' : 'dead',
+                dl: markKind(mine),
                 checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10),
               };
             });

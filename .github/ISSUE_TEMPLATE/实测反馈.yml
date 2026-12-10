@@ -31,6 +31,7 @@ body:
       options:
         - 下载页能打开
         - 打不开 / 已失效
+        - 打不开，但原帖里有别的能用的链接
         - 能下载但装不上
     validations:
       required: true
