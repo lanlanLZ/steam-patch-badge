@@ -20,6 +20,7 @@ from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_V4 = os.path.join(HERE, 'userscript.v4.template.js')
+ONLINE_RAW = 'https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js'
 TEMPLATE = os.path.join(HERE, 'userscript.template.js')
 OUTPUT = os.path.join(HERE, 'steam-patch-badge.user.js')
 
@@ -505,8 +506,8 @@ def build_slim(config_dir, out, version='4.0.0', manager_version=None, download_
     wrapped = "'\n    + '".join(packed[i:i + 100] for i in range(0, len(packed), 100))
     script = template.replace('__SPB_DATA__', wrapped, 1)
     script = re.sub(r'(//\s*@version\s+).*', lambda m: m.group(1) + version, script, count=1)
-    if download_url:
-        url = download_url.strip()
+    url = (download_url or ONLINE_RAW).strip()
+    if url:
         extra = '// @downloadURL  %s\n// @updateURL    %s\n' % (url, url)
         script = re.sub(r'(//\s*@name\s+[^\n]*\n)', lambda m: m.group(1) + extra, script, count=1)
 
