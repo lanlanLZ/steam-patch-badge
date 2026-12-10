@@ -462,7 +462,8 @@
     .mark.mk-none { color: #e6a860; }
     .mark.mk-ok { color: #4ade80; }
     .mark.mk-bad { color: #f87171; }
-    .mark.mk-alt { color: #7dd3fc; }
+    .mark.mk-bak { color: #fbbf24; }
+    .mark.mk-alt { color: #60a5fa; }
     .ok { color: #4ade80; }
     .chip.r18 { background: rgba(251, 191, 36, .15); color: #fcd34d; border-color: rgba(251, 191, 36, .3); }
     .chip.tag { font-size: 9.5px; padding: 1px 5px; letter-spacing: .3px; }
@@ -768,7 +769,7 @@
       meta.appendChild(cm);
     } else if (p.mark) {
       const cm = newEl('span', {
-        class: 'warn',
+        class: 'mark ' + (p.mark.dl === 'bak' ? 'mk-bak' : (p.mark.dl === 'alt' ? 'mk-alt' : 'mk-bad')),
         text: ' · ' + ((p.mark.dl === 'alt' || p.mark.dl === 'bak') ? '↗ ' : '✗ ') + markText(p.mark),
         title: markTitle(p.mark)
       });
@@ -1054,7 +1055,7 @@
   const CHIP = {
     ok: { cls: 'mk-ok', text: '✓ 可打开', name: '可打开' },
     dead: { cls: 'mk-bad', text: '✗ 打不开', name: '打不开' },
-    bak: { cls: 'mk-alt', text: '↗ 备用可用', name: '主链接打不开，备用能打开' },
+    bak: { cls: 'mk-bak', text: '↗ 备用可用', name: '主链接打不开，备用能打开' },
     alt: { cls: 'mk-alt', text: '↗ 原帖有另链', name: '原帖里有别的能用的链接' },
   };
   function markChip(id, p) {
@@ -1142,7 +1143,7 @@
     } else if (p.mark) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       const cm = newEl('span', {
-        class: 'warn',
+        class: 'mark ' + (p.mark.dl === 'bak' ? 'mk-bak' : (p.mark.dl === 'alt' ? 'mk-alt' : 'mk-bad')),
         text: ((p.mark.dl === 'alt' || p.mark.dl === 'bak') ? '↗ ' : '✗ ') + markText(p.mark),
         title: markTitle(p.mark),
       });
