@@ -1014,13 +1014,18 @@
   function communityMark(rows, url) {
     const n = normUrl(url);
     const list = (rows && rows.p) || [];
+    // rows.p 既可能是 data/ 里的原始补丁对象（u / m / alts），也可能是 toRows() 出来的数组行
+    const pickUrl = (p) => (Array.isArray(p) ? p[3] : (p && p.u)) || '';
+    const pickMark = (p) => (Array.isArray(p) ? p[8] : (p && p.m)) || null;
+    const pickAlts = (p) => (Array.isArray(p) ? (p[7] || []) : ((p && p.alts) || []));
     for (let i = 0; i < list.length; i++) {
       const p = list[i];
       if (!p) continue;
-      if (normUrl(p.url) === n) return p.m || null;
-      const alts = p.alts || [];
+      if (normUrl(pickUrl(p)) === n) return pickMark(p);
+      const alts = pickAlts(p);
       for (let j = 0; j < alts.length; j++) {
-        if (normUrl(alts[j] && alts[j].u) === n) return p.m || null;
+        const a = alts[j];
+        if (normUrl(Array.isArray(a) ? a : (a && a.u)) === n) return pickMark(p);
       }
     }
     return null;
