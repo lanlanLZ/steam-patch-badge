@@ -749,13 +749,21 @@
     if (p.verified) {
       meta.appendChild(newEl('span', { class: 'ok', text: ' · ✓ 作者实测' }));
     } else if (p.communityOk) {
-      meta.appendChild(newEl('span', { class: 'ok', text: ' · ✓ 社区实测' }));
+      const cm = newEl('span', { class: 'ok', text: ' · ✓ 社区实测', title: markTitle(p.mark) });
+      cm.appendChild(editMarkBtn(S.appid, p));
+      const mm = myMismatch(S.appid, p);
+      if (mm) cm.appendChild(mm);
+      meta.appendChild(cm);
     } else if (p.mark) {
-      meta.appendChild(newEl('span', {
+      const cm = newEl('span', {
         class: 'warn',
         text: ' · ✗ ' + markText(p.mark),
         title: markTitle(p.mark)
-      }));
+      });
+      cm.appendChild(editMarkBtn(S.appid, p));
+      const mm = myMismatch(S.appid, p);
+      if (mm) cm.appendChild(mm);
+      meta.appendChild(cm);
     } else {
       meta.appendChild(newEl('span', {
         class: 'warn',
@@ -1032,6 +1040,39 @@
     return el;
   }
 
+  // 社区实测后面挂一个「？」：点了按相反结论重建本地标记，方便纠错
+  function editMarkBtn(id, p) {
+    const q = newEl('span', {
+      class: 'qedit',
+      text: '？',
+      title: '不一致？点击修改',
+      style: 'cursor:pointer;font-weight:700;margin-left:1px;color:#ffcb3d',
+    });
+    q.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const m = p && p.mark;
+      const wantOk = !(m && m.dl === 'ok');
+      ovSet(ovKey(id, p), { ok: wantOk ? 1 : 0, ts: Date.now() });
+      const chip = markChip(id, p);
+      q.replaceWith(chip);
+      toast('已记下你的结论：' + (wantOk ? '可打开' : '打不开') + '（点一下可切换）。提交纠错用菜单「复制我的实测结果」');
+    });
+    return q;
+  }
+
+  // 本机结论和社区不一致时，在标记旁边标出来，提醒可以用「复制我的实测结果」提交纠错
+  function myMismatch(id, p) {
+    const mine = ovGet(ovKey(id, p));
+    const cm = p && p.mark;
+    if (!mine || !cm) return null;
+    if (!!mine.ok === (cm.dl === 'ok')) return null;
+    return newEl('span', {
+      class: 'warn',
+      text: '（你的结论：' + (mine.ok ? '可打开' : '打不开') + '）',
+      title: '和社区实测不一致。提交纠错用菜单「复制我的实测结果」',
+    });
+  }
+
   function card(p) {
     const box = newEl('div', { class: 'patch' });
     box.appendChild(newEl('div', { class: 'name', text: p.name }));
@@ -1049,14 +1090,22 @@
       meta.appendChild(newEl('span', { class: 'ok', text: '✓ 作者实测' }));
     } else if (p.communityOk) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
-      meta.appendChild(newEl('span', { class: 'ok', text: '✓ 社区实测' }));
+      const cm = newEl('span', { class: 'ok', text: '✓ 社区实测', title: markTitle(p.mark) });
+      cm.appendChild(editMarkBtn(S.appid, p));
+      const mm = myMismatch(S.appid, p);
+      if (mm) cm.appendChild(mm);
+      meta.appendChild(cm);
     } else if (p.mark) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
-      meta.appendChild(newEl('span', {
+      const cm = newEl('span', {
         class: 'warn',
         text: '✗ ' + markText(p.mark),
         title: markTitle(p.mark),
-      }));
+      });
+      cm.appendChild(editMarkBtn(S.appid, p));
+      const mm = myMismatch(S.appid, p);
+      if (mm) cm.appendChild(mm);
+      meta.appendChild(cm);
     } else {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       meta.appendChild(markChip(S.appid, p));
