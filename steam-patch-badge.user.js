@@ -3,7 +3,7 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.1.4
+// @version      4.1.5
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -37,7 +37,7 @@
    */
   const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXDABd4KwmmPCCnJvjcXg4BAzBKIWQxi0MQkIQHBtFad'
     + 'f1IKc/d4yr9w9rbB3QIp65ybS4uUMHNzc7Nte/z2tv/+rlvLqN9V/Pd32Z50xtTU7u8qvvP94P8h/N3335nao+8qot9/15bVkxn4'
-    + 'vb/cHy7z+ct85a2+YEUgVuEL/KU8WlFeDn071W4t/V2FPxLzf/9dj5pp78J/BoOh2PffJdVUZ1bt1L6rCET8IRjXF/2uIhII/H/u'
+    + 'vb/cHy7z+ct85a2+YEUwUOEP/KU8WlFeDn071W4t/V2FPxLzf/9dj5pp78J/BoOh2PffJdVUZ1bt1L6rCET8IRjXF/2uIhII/H/u'
     + 'Y//9na+8PBSAkSr+x3etXZryk9r+sM34RWlWzUwv/Gx/+N33vu/L/+f32DEWDNGOxdVn1sL2/5on25dke8RePi1cHNtLTwqno87u'
     + 'M6t/zM4dffe9/3ufeCpMn6rVkknje+W2YXS09Wo4LOvgKw+z9xdHJp3Rg8LppL00QrY/wl+sT/3Wp7f2+LvC2Ri5Hvzu+wCfis8X'
     + 'iNFnbulaskMxHii3k4bZW6HUdPfoJnwZvF70jAVpTzL8wX7bD9O0nkyR63np/b4YG8vefmn1PYNXWfPbyu+XL8nWirN/bb+5Jrk8'
@@ -805,7 +805,7 @@
     + 'VCzIbX6tlH/DGi1PGaO/mGUSSW4MQPfOCSRUrXPZTHo4jV6ZsDlKRWqzQAF2gWgVrLsk422fyRUKItnZO+BkjB57GkHuTyIhZeDW'
     + 'r96HCURLSEZM3aRdjcj9qzkshpkX3vtnUCMyChuS58YiDDeALwzY913/7p6/8qH+/LHAUZgUgbIbldKvldIs2Hsmbgo4HrIeGgJl'
     + 'ZHknAKoroxWgyZVdDZXyCgJemLeZysSuCE0aZyVCSfSTMbEUCYHJOW9WW01JVrYj6byT0Z3TPD1JlTVIDQNNQPBdCZr6QCMmsXUj'
-    + '8g5HPvPx4gX6z5Jb5F9/50PDjdegu0SSMkxgBoHka/zHf/x/33MChZTnAQA=';
+    + '8g5HPvPx4gX6z5Jb5F9/50PDjdegu0SSMkxgBoHka/zHf/x/y8glJZTnAQA=';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -1162,13 +1162,6 @@
     const t = Date.parse(iso);
     if (isNaN(t)) return 0;
     return Math.floor((Date.now() - t) / 86400000);
-  }
-
-  function copyText(text) {
-    try {
-      if (typeof GM_setClipboard === 'function') { GM_setClipboard(text, 'text'); return true; }
-    } catch (e) { /* ignore */ }
-    try { navigator.clipboard.writeText(text); return true; } catch (e) { return false; }
   }
 
   /* =========================== 样式 =========================== */
@@ -1947,9 +1940,10 @@
 
     const copy = newEl('button', { class: 'btn', text: '复制链接' });
     copy.addEventListener('click', () => {
-      const ok = copyText(p.url);
-      copy.textContent = ok ? '已复制' : '复制失败';
-      setTimeout(() => { copy.textContent = '复制链接'; }, 1400);
+      copyText(p.url).then((ok) => {
+        copy.textContent = ok ? '已复制' : '复制失败';
+        setTimeout(() => { copy.textContent = '复制链接'; }, 1400);
+      });
     });
     btns.appendChild(copy);
 

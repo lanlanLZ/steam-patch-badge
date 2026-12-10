@@ -392,13 +392,6 @@
     return Math.floor((Date.now() - t) / 86400000);
   }
 
-  function copyText(text) {
-    try {
-      if (typeof GM_setClipboard === 'function') { GM_setClipboard(text, 'text'); return true; }
-    } catch (e) { /* ignore */ }
-    try { navigator.clipboard.writeText(text); return true; } catch (e) { return false; }
-  }
-
   /* =========================== 样式 =========================== */
   const CSS = `
     :host { all: initial; }
@@ -1175,9 +1168,10 @@
 
     const copy = newEl('button', { class: 'btn', text: '复制链接' });
     copy.addEventListener('click', () => {
-      const ok = copyText(p.url);
-      copy.textContent = ok ? '已复制' : '复制失败';
-      setTimeout(() => { copy.textContent = '复制链接'; }, 1400);
+      copyText(p.url).then((ok) => {
+        copy.textContent = ok ? '已复制' : '复制失败';
+        setTimeout(() => { copy.textContent = '复制链接'; }, 1400);
+      });
     });
     btns.appendChild(copy);
 
