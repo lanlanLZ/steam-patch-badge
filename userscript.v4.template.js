@@ -1227,6 +1227,21 @@
     ui.body.appendChild(newEl('div', { class: 'sub', text: '补丁库里暂时没有这款游戏。' }));
     if (pageName) ui.body.appendChild(newEl('div', { class: 'sub', text: pageName }));
 
+    // 未收录：直接把游戏名和 APPID 带进反馈页，省得用户再填一遍
+    const qs = '?game=' + encodeURIComponent(pageName || '') + '&appid=' + encodeURIComponent(String(id)) + '&mode=one';
+    const ask = newEl('div', { class: 'empty' });
+    ask.appendChild(newEl('div', { text: '这款游戏其实有汉化？' }));
+    ask.appendChild(newEl('div', {}, [
+      newEl('a', { href: SITE + 'community.html' + qs, target: '_blank', rel: 'noopener noreferrer', text: '提交实测反馈（已带上游戏名和 APPID）' }),
+      newEl('span', { text: '　·　' }),
+      newEl('a', {
+        href: 'https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=' + encodeURIComponent('补丁提交.yml')
+          + '&title=' + encodeURIComponent('补丁：' + (pageName || id)),
+        target: '_blank', rel: 'noopener noreferrer', text: '提交补丁（GitHub 模板）',
+      }),
+    ]));
+    ui.body.appendChild(ask);
+
     const tip = newEl('div', { class: 'empty' });
     tip.appendChild(newEl('div', { text: '可以先去这两个地方找：' }));
     const mk = (href, text) => {

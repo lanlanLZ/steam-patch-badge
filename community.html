@@ -157,7 +157,8 @@
     if (p.mode === 'many') {
       lines.push('- 游戏：（脚本导出 ' + n + ' 条，按 JSON 里的 appid 逐条入库）');
     } else {
-      if (p.raw) lines.push('- 游戏：' + p.raw + (p.appid ? '（APPID ' + p.appid + '）' : ''));
+      var rawHasId = p.appid && (p.raw.indexOf('APPID') >= 0 || p.raw.indexOf(p.appid) >= 0);
+      if (p.raw) lines.push('- 游戏：' + p.raw + (p.appid && !rawHasId ? '（APPID ' + p.appid + '）' : ''));
       else lines.push('- 游戏：（未填）');
       lines.push('- 补丁：' + (p.name || '（未填）'));
       lines.push('- 结果：' + p.result);
@@ -244,6 +245,28 @@
       });
     } else { done(); }
   });
+
+  // 从面板带参进入：?game=巫师2&appid=20920&mode=one
+  (function prefillFromQuery() {
+    var q = new URLSearchParams(location.search);
+    var game = (q.get('game') || '').trim();
+    var id = (q.get('appid') || '').trim();
+    if (game || id) {
+      $('appid').value = game ? (id ? game + '（APPID ' + id + '）' : game) : id;
+      $('note').focus();
+    }
+    var res = (q.get('result') || '').trim();
+    if (res) {
+      Array.prototype.forEach.call(document.querySelectorAll('input[name=res]'), function (r) {
+        if (r.value === res) r.checked = true;
+      });
+    }
+    if (q.get('mode') === 'many') {
+      Array.prototype.forEach.call(document.querySelectorAll('input[name=mode]'), function (r) {
+        if (r.value === 'many') r.checked = true;
+      });
+    }
+  })();
 
   syncMode();
 })();
