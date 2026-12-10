@@ -973,6 +973,25 @@
     gmSet(OV_KEY, all);
   }
 
+  // 导出本地实测时，判断某条链接是否已经作为社区实测入库（data 行里的 m）
+  function normUrl(u) {
+    return String(u || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+  }
+  function communityMark(rows, url) {
+    const n = normUrl(url);
+    const list = (rows && rows.p) || [];
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (!p) continue;
+      if (normUrl(p.url) === n) return p.m || null;
+      const alts = p.alts || [];
+      for (let j = 0; j < alts.length; j++) {
+        if (normUrl(alts[j] && alts[j].u) === n) return p.m || null;
+      }
+    }
+    return null;
+  }
+
   // 「实测?」一个链接循环：未标 → 可打开 → 打不开 → 未标
   function markChip(id, p) {
     const key = ovKey(id, p);
@@ -1226,20 +1245,48 @@
 
       GM_registerMenuCommand('提交实测反馈（打开社区页）', () => window.open(SITE + 'community.html', '_blank'));
       GM_registerMenuCommand('复制我的实测结果', () => {
-        const all = ovAll(); const n = Object.keys(all).length;
-        if (!n) { toast('本地还没有实测记录：先在面板里点「实测?」标记'); return; }
-        const exportMarks = {};
-        Object.keys(all).forEach((k) => {
-          const m = all[k] || {};
-          exportMarks[k] = {
-            dl: m.ok ? 'ok' : 'dead',
-            checked_at: new Date(m.ts || Date.now()).toISOString().slice(0, 10),
-          };
+        const all = ovAll();
+        const keys = Object.keys(all);
+        if (!keys.length) { toast('本地还没有实测记录：先在面板里点「实测?」标记'); return; }
+        const byApp = {};
+        keys.forEach((k) => {
+          const id = k.slice(0, k.indexOf('|'));
+          (byApp[id] = byApp[id] || []).push(k);
         });
-        const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: exportMarks }, null, 1);
-        copyText(txt).then((ok) => {
-          toast(ok ? ('已复制 ' + n + ' 条实测结果，粘贴到社区页即可') : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
-        });
+        const apps = Object.keys(byApp);
+        toast('正在核对哪些已经入库…');
+        Promise.all(apps.map((id) => ensureDetail(id)
+          .then((r) => [id, (r && r.rows) || null])
+          .catch(() => [id, null])))
+          .then((pairs) => {
+            const rowsBy = {};
+            pairs.forEach((x) => { rowsBy[x[0]] = x[1]; });
+            const picked = {};
+            let skipped = 0;
+            keys.forEach((k) => {
+              const id = k.slice(0, k.indexOf('|'));
+              const url = k.slice(id.length + 1);
+              const mine = all[k] || {};
+              const cm = communityMark(rowsBy[id], url);
+              // 已经作为社区实测入库、且结论一致：不再导出
+              if (cm && String(cm.dl || '') === (mine.ok ? 'ok' : 'dead')) { skipped++; return; }
+              picked[k] = {
+                dl: mine.ok ? 'ok' : 'dead',
+                checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10),
+              };
+            });
+            const n = Object.keys(picked).length;
+            if (!n) {
+              toast(skipped ? ('本地 ' + skipped + ' 条标记都已经入库，不用再提交') : '没有可提交的实测结果');
+              return;
+            }
+            const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: picked }, null, 1);
+            copyText(txt).then((ok) => {
+              toast(ok
+                ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + '，粘贴到社区页即可')
+                : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
+            });
+          });
       });
       GM_registerMenuCommand('打开其乐汉化汇总帖', () => window.open(DIGEST, '_blank'));
       GM_registerMenuCommand('重新渲染角标', needPage(() => {
