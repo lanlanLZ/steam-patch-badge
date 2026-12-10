@@ -117,19 +117,32 @@
     return out;
   }
 
-  function toast(msg) {
+  // 弹窗：琥珀色；opts.sticky 表示一直挂着（长任务用），opts.ms 自定义停留时长
+  function toast(msg, opts) {
+    opts = opts || {};
     try {
+      if (!document.getElementById('spb-toast-style')) {
+        const st = document.createElement('style');
+        st.id = 'spb-toast-style';
+        st.textContent = '@keyframes spb-busy{0%,100%{opacity:1}50%{opacity:.82}}';
+        document.documentElement.appendChild(st);
+      }
       let el = document.getElementById('spb-toast');
       if (!el) {
         el = document.createElement('div');
         el.id = 'spb-toast';
-        el.style.cssText = 'position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#16324e;color:#dbe6f3;border:1px solid #2b4a6b;border-radius:10px;padding:9px 14px;font:13px/1.5 "Microsoft YaHei",sans-serif;z-index:2147483647;box-shadow:0 8px 28px rgba(0,0,0,.45);transition:opacity .2s';
+        el.style.cssText = 'position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2a1c07;color:#ffd27a;border:1px solid #a9741f;border-radius:10px;padding:9px 14px;font:13px/1.5 "Microsoft YaHei",sans-serif;z-index:2147483647;box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 1px rgba(255,210,122,.08);transition:opacity .2s';
         document.body.appendChild(el);
       }
       el.textContent = msg;
       el.style.opacity = '1';
       clearTimeout(el._t);
-      el._t = setTimeout(() => { el.style.opacity = '0'; }, 2400);
+      if (opts.sticky) {
+        el.style.animation = 'spb-busy 1.4s ease-in-out infinite';
+        return;
+      }
+      el.style.animation = 'none';
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, opts.ms || 2800);
       S.toast = toast;
     } catch (e) { /* ignore */ }
   }
@@ -1383,14 +1396,14 @@
           (byApp[id] = byApp[id] || []).push(k);
         });
         const apps = Object.keys(byApp);
-        toast('正在联网核对哪些已经入库…');
+        toast('正在联网核对哪些已经入库…', { sticky: true });
         // 必须强制刷新：缓存里可能是入库前的旧细节，没有 m 字段，会导致重复导出
         const items = await Promise.all(apps.map((id) => ensureDetail(id, true)
           .then((r) => ({ id, rows: (r && r.rows) || null, fresh: !!(r && r.source !== 'cache') }))
           .catch(() => ({ id, rows: null, fresh: false }))));
         const stale = items.filter((x) => !x.fresh).map((x) => x.id);
         if (stale.length) {
-          toast('联网核对失败（' + stale.length + ' 个游戏没刷新到最新数据），这次不导出。换个网络再试，或去社区页手动填。');
+          toast('联网核对失败（' + stale.length + ' 个游戏没刷新到最新数据），这次不导出。换个网络再试，或去社区页手动填。', { ms: 4200 });
           return;
         }
         const rowsBy = {};
@@ -1424,9 +1437,9 @@
         const orphanTip = orphan ? ('，跳过 ' + orphan + ' 条（游戏没收录，先去「提交补丁」）') : '';
         const n = Object.keys(picked).length;
         if (!n) {
-          if (pruned) toast('已清理 ' + pruned + ' 条已入库的本地标记，没有需要再提交的');
-          else if (orphan) toast('这 ' + orphan + ' 条的游戏补丁库还没收录，没法作为实测入库；想补游戏请走「提交补丁」');
-          else toast(skipped ? '本地 ' + skipped + ' 条标记都已经入库，不用再提交' : '没有可提交的实测结果');
+          if (pruned) toast('已清理 ' + pruned + ' 条已入库的本地标记，没有需要再提交的', { ms: 3600 });
+          else if (orphan) toast('这 ' + orphan + ' 条的游戏补丁库还没收录，没法作为实测入库；想补游戏请走「提交补丁」', { ms: 4200 });
+          else toast(skipped ? '本地 ' + skipped + ' 条标记都已经入库，不用再提交' : '没有可提交的实测结果', { ms: 3600 });
           return;
         }
         const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: picked }, null, 1);
@@ -1439,7 +1452,7 @@
           }
           toast(ok
             ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + extra + orphanTip + '，粘贴到社区页即可')
-            : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
+            : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写', { ms: 3600 });
         });
       });
 
