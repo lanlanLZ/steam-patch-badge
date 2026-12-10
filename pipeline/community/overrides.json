@@ -14,37 +14,49 @@
       "dl": "ok",
       "checked_at": "2026-12-10",
       "origin": "issue",
-      "issue": 9
+      "issue": 11
     },
     "1030300|https://patch1.ventacorius.com/2025/ali213-sizhigemofang-296567.rar": {
       "dl": "ok",
       "checked_at": "2026-12-10",
       "origin": "issue",
-      "issue": 9
+      "issue": 11
     },
     "1030300|https://pan.quark.cn/s/149a8873cfcf": {
-      "dl": "dead",
+      "dl": "bak",
       "checked_at": "2026-12-10",
       "origin": "issue",
-      "issue": 9
+      "issue": 11
     },
     "1030300|https://keylol.com/t1015408-1-1": {
       "dl": "ok",
       "checked_at": "2026-12-10",
       "origin": "issue",
-      "issue": 9
+      "issue": 11
     },
     "283640|http://page93.ctfile.com/fs/PGf151928588": {
       "dl": "ok",
       "checked_at": "2026-12-10",
       "origin": "issue",
-      "issue": 9
+      "issue": 11
     },
     "283640|http://page93.ctfile.com/fs/OH1158169427": {
       "dl": "ok",
       "checked_at": "2026-12-10",
       "origin": "issue",
-      "issue": 9
+      "issue": 11
+    },
+    "20920|https://patch1.ventacorius.com/2024/267001-ProjectMersey-ALI213.zip": {
+      "dl": "ok",
+      "checked_at": "2026-12-10",
+      "origin": "issue",
+      "issue": 11
+    },
+    "20920|http://pan.baidu.com/s/1qXfsxHy": {
+      "dl": "alt",
+      "checked_at": "2026-12-10",
+      "origin": "issue",
+      "issue": 11
     }
   },
   "aliases": {},
