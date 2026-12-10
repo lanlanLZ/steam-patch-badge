@@ -978,10 +978,17 @@
   function ovAll() { return gmGet(OV_KEY, {}) || {}; }
   function ovKey(appid, p) { return String(appid || '') + '|' + String(p.url || ''); }
   function ovGet(k) { return ovAll()[k] || null; }
+  const SUB_KEY = 'spb:ov-sub';
+  function subAll() { return gmGet(SUB_KEY, {}) || {}; }
+  function subDrop(k) {
+    const subs = subAll();
+    if (subs[k]) { delete subs[k]; gmSet(SUB_KEY, subs); }
+  }
   function ovSet(k, v) {
     const all = ovAll();
     if (v) all[k] = v; else delete all[k];
     gmSet(OV_KEY, all);
+    if (!v) subDrop(k);
   }
 
   // 导出本地实测时，判断某条链接是否已经作为社区实测入库（data 行里的 m）
@@ -1006,15 +1013,25 @@
   // 已入库的本地标记自动清理：数据里的社区结论与本机一致时，删掉本地那条，免得以后重复提交
   function pruneIngestedMarks(rows, id) {
     const all = ovAll();
+    const subs = subAll();
     let n = 0;
     Object.keys(all).forEach((k) => {
       const kId = k.slice(0, k.indexOf('|'));
       if (kId !== String(id)) return;
       const mine = all[k] || {};
       const cm = communityMark(rows, k.slice(kId.length + 1));
-      if (cm && String(cm.dl || '') === (mine.ok ? 'ok' : 'dead')) { delete all[k]; n++; }
+      if (!cm) return;
+      const same = String(cm.dl || '') === (mine.ok ? 'ok' : 'dead');
+      // 提交过纠错：数据在提交之后重新核对过，就以社区数据为准，本地标记可以清
+      const sub = subs[k];
+      const subAt = sub && String(sub.at || '').slice(0, 10);
+      const rechecked = !!(subAt && cm.checked_at && String(cm.checked_at) >= subAt);
+      if (!same && !rechecked) return;
+      delete all[k];
+      if (subs[k]) delete subs[k];
+      n++;
     });
-    if (n) gmSet(OV_KEY, all);
+    if (n) { gmSet(OV_KEY, all); gmSet(SUB_KEY, subs); }
     return n;
   }
 
@@ -1349,6 +1366,12 @@
             }
             const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: picked }, null, 1);
             copyText(txt).then((ok) => {
+              if (ok) {
+                const subs = subAll();
+                const at = new Date().toISOString();
+                Object.keys(picked).forEach((k) => { subs[k] = { at: at, dl: picked[k].dl }; });
+                gmSet(SUB_KEY, subs);
+              }
               toast(ok
                 ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + '，粘贴到社区页即可')
                 : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
