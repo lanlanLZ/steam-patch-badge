@@ -1355,16 +1355,19 @@
           (byApp[id] = byApp[id] || []).push(k);
         });
         const apps = Object.keys(byApp);
-        toast('正在核对哪些已经入库…');
-        Promise.all(apps.map((id) => ensureDetail(id)
+        toast('正在联网核对哪些已经入库…');
+        // 必须强制刷新：缓存里可能是入库前的旧细节，没有 m 字段，会导致重复导出
+        Promise.all(apps.map((id) => ensureDetail(id, true)
           .then((r) => [id, (r && r.rows) || null])
           .catch(() => [id, null])))
           .then((pairs) => {
             const rowsBy = {};
             pairs.forEach((x) => { rowsBy[x[0]] = x[1]; });
+            let pruned = 0;
+            apps.forEach((id) => { pruned += pruneIngestedMarks(rowsBy[id], id); });
             const picked = {};
             let skipped = 0;
-            keys.forEach((k) => {
+            Object.keys(ovAll()).forEach((k) => {
               const id = k.slice(0, k.indexOf('|'));
               const url = k.slice(id.length + 1);
               const mine = all[k] || {};
@@ -1376,9 +1379,11 @@
                 checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10),
               };
             });
+            const extra = pruned ? ('，顺手清理 ' + pruned + ' 条已入库的') : '';
             const n = Object.keys(picked).length;
             if (!n) {
-              toast(skipped ? ('本地 ' + skipped + ' 条标记都已经入库，不用再提交') : '没有可提交的实测结果');
+              if (pruned) toast('已清理 ' + pruned + ' 条已入库的本地标记，没有需要再提交的');
+              else toast(skipped ? '本地 ' + skipped + ' 条标记都已经入库，不用再提交' : '没有可提交的实测结果');
               return;
             }
             const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: picked }, null, 1);
@@ -1390,7 +1395,7 @@
                 gmSet(SUB_KEY, subs);
               }
               toast(ok
-                ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + '，粘贴到社区页即可')
+                ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + extra + '，粘贴到社区页即可')
                 : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
             });
           });
