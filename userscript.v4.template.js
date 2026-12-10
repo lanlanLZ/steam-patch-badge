@@ -6,6 +6,7 @@
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
 // @license      MIT
+// @icon         https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/docs/logo/icon-128.png
 // @match        https://store.steampowered.com/app/*
 // @match        https://store.steampowered.com/*/app/*
 // @match        https://steamcommunity.com/app/*
@@ -27,6 +28,7 @@
  * 数据每天更新，脚本本身不用跟着补丁库发版。
  */
 (function () {
+  const LOGO_B64 = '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';
   'use strict';
 
   /* =========================== 内嵌精简索引 ===========================
@@ -449,10 +451,7 @@
     .head .title { font-size: 13px; font-weight: 700; color: #eef3fa; }
     .brand {
       width: 15px; height: 15px; border-radius: 4px; flex: none;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 8px; font-weight: 800; letter-spacing: .3px; color: #dcecff;
-      background: linear-gradient(135deg, #2a7fd4, #12497f);
-      box-shadow: 0 0 7px rgba(74, 158, 255, .55), inset 0 0 0 1px rgba(255, 255, 255, .18);
+      object-fit: contain; box-shadow: 0 0 7px rgba(74, 158, 255, .4);
     }
     .side .brand { width: 16px; height: 16px; font-size: 8.5px; }
     .chip {
@@ -597,7 +596,7 @@
     const pill = newEl('div', { class: 'pill' });
 
     const head = newEl('div', { class: 'head' });
-    const brand = newEl('span', { class: 'brand', text: 'SP', title: 'Steam Patch Badge' });
+    const brand = newEl('img', { class: 'brand', src: 'data:image/png;base64,' + LOGO_B64, alt: '', title: 'Steam Patch Badge' });
     const title = newEl('div', { class: 'title', text: '补丁信息' });
     const chip = newEl('span', { class: 'chip' });
     const spacer = newEl('div', { class: 'spacer' });

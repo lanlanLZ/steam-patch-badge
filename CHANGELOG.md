@@ -1,5 +1,11 @@
 # 更新记录
 
+## 4.1.6 — 2026-12-10
+
+- **换 logo**：新图标是深色折角标签 + 白「汉」，矢量源在 `docs/logo/logo-dark.svg` / `logo-light.svg`。
+- 脚本头部加了 `@icon`（篡改猴图标），补丁面板标题左边的方块也换成新图标。
+- README 顶部、首页 hero 和站点 favicon 都换成新图标，不再用文字「SP」。
+
 ## 4.1.5 — 2026-12-10
 
 - 修「复制我的实测结果」报 `copyText(...).then is not a function`：4.0.1 加过一份 Promise 版 copyText，但旧的同步版还留在文件后面，函数提升后同步版覆盖了它；已删掉旧定义，卡片「复制链接」按钮也随之改成等 Promise

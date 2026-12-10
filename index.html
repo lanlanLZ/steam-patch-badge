@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2714%27 fill=%27%230e2038%27/%3E%3Ctext x=%2732%27 y=%2742%27 font-size=%2726%27 font-family=%27Segoe UI,Arial%27 font-weight=%27700%27 fill=%27%239fdcff%27 text-anchor=%27middle%27%3ESP%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="docs/logo/icon-32.png">
 <title>Steam 汉化补丁角标 · Steam Patch Badge</title>
 <meta name="description" content="在 Steam 商店页右下角显示这款游戏有没有汉化补丁、点开就能拿到下载地址。数据来自 SteamPatchLibrary。">
 <style>
@@ -27,11 +27,8 @@
   .wrap{max-width:1040px; margin:0 auto; padding:0 22px}
   header.hero{padding:72px 0 40px}
   .badge-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
-  .logo{
+  img.logo{
     width:54px;height:54px;border-radius:12px;flex:none;
-    background:linear-gradient(155deg,#1b3b5c,#0e2038);
-    border:1px solid #2b4a6b; display:grid;place-items:center;
-    color:#9fdcff;font-weight:700;font-size:20px;letter-spacing:.5px;
     box-shadow:0 6px 24px rgba(0,0,0,.35);
   }
   h1{font-size:clamp(28px,4vw,40px); line-height:1.2; margin:0}
@@ -127,7 +124,7 @@
 
   <header class="hero">
     <div class="badge-row">
-      <div class="logo">SP</div>
+      <img class="logo" src="docs/logo/icon-96.png" width="54" height="54" alt="Steam 汉化补丁角标 logo">
       <div>
         <h1>Steam 汉化补丁角标</h1>
         <p class="sub">本项目为油猴脚本，使用后 Steam 商店页右下角会多一个小角标，可显示该游戏在补丁库有无汉化、R18 等补丁。脚本只做索引，补丁不存仓库也不经本项目转发。</p>
@@ -135,7 +132,7 @@
     </div>
 
     <div class="cta">
-      <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装联网版（4.1.5）</a>
+      <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装联网版（4.1.6）</a>
       <a class="btn" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js">安装离线版（3.4.0）</a>
       <a class="btn ghost" href="#install">安装说明</a>
       <a class="btn ghost" href="https://github.com/lanlanLZ/steam-patch-badge">GitHub 仓库</a>
@@ -225,7 +222,7 @@
       <thead><tr><th>版本</th><th>日期</th><th>说明</th><th>安装</th></tr></thead>
       <tbody>
         <tr>
-          <td class="num"><span class="tag">当前</span> 4.1.5（联网版）</td>
+          <td class="num"><span class="tag">当前</span> 4.1.6（联网版）</td>
           <td class="num">2026-12-09</td>
           <td>数据在线更新，装一次就够；作者/社区实测分开显示。实测分「可打开 / 打不开 / 原帖有另链」三种，社区结论后带「？」，可重新标记纠错</td>
           <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装</a></td>
