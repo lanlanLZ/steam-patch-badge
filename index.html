@@ -26,12 +26,14 @@
   a:hover{text-decoration:underline}
   .wrap{max-width:1040px; margin:0 auto; padding:0 22px}
   header.hero{padding:72px 0 40px}
-  .badge-row{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+  h1.hero-title{
+    font-size:clamp(28px,4vw,40px); line-height:1.2; margin:0;
+    display:flex; align-items:center; gap:.32em;
+  }
   img.logo{
-    width:54px;height:54px;border-radius:12px;flex:none;
+    width:1.05em;height:1.05em;border-radius:.22em;flex:none;
     box-shadow:0 6px 24px rgba(0,0,0,.35);
   }
-  h1{font-size:clamp(28px,4vw,40px); line-height:1.2; margin:0}
   .sub{color:var(--dim); margin:10px 0 0; max-width:640px}
   .cta{display:flex; gap:12px; flex-wrap:wrap; margin-top:26px; justify-content:center}
   .btn{
@@ -123,13 +125,8 @@
 <div class="wrap">
 
   <header class="hero">
-    <div class="badge-row">
-      <img class="logo" src="docs/logo/icon-96.png" width="54" height="54" alt="Steam 汉化补丁角标 logo">
-      <div>
-        <h1>Steam 汉化补丁角标</h1>
-        <p class="sub">本项目为油猴脚本，使用后 Steam 商店页右下角会多一个小角标，可显示该游戏在补丁库有无汉化、R18 等补丁。脚本只做索引，补丁不存仓库也不经本项目转发。</p>
-      </div>
-    </div>
+    <h1 class="hero-title"><img class="logo" src="docs/logo/icon-96.png" alt="">Steam 汉化补丁角标</h1>
+    <p class="sub">本项目为油猴脚本，使用后 Steam 商店页右下角会多一个小角标，可显示该游戏在补丁库有无汉化、R18 等补丁。脚本只做索引，补丁不存仓库也不经本项目转发。</p>
 
     <div class="cta">
       <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装联网版（4.1.6）</a>
