@@ -1474,6 +1474,23 @@
         }
       });
 
+      GM_registerMenuCommand('打开其乐汉化汇总帖', () => window.open(DIGEST, '_blank'));
+      GM_registerMenuCommand('重新渲染角标', needPage(() => {
+        detach(); S.appid = null; boot(); toast('已重新渲染');
+      }));
+      GM_registerMenuCommand('切换显示样式（角标 / 侧栏）', needPage(() => {
+        const next = (S.style === 'side') ? 'pill' : 'side';
+        setStyle(next); toast(next === 'side' ? '已切换到侧栏样式' : '已切换到角标样式');
+      }));
+      GM_registerMenuCommand('刷新补丁数据', needPage(() => {
+        try { gmSet(CACHE_INDEX, null); } catch (e) {}
+        S.games = {}; S.src = null;
+        refreshIndex().then((rec) => {
+          if (rec && rec.data && rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
+          render(); toast('已刷新补丁数据');
+        }).catch(() => toast('刷新失败：网络或数据源不可用'));
+        if (S.appid) ensureDetailFlow(S.appid, true);
+      }));
       GM_registerMenuCommand('清除数据缓存', needPage(() => {
         try {
           for (let i = 0; i < 256; i++) gmSet('spb:d:b' + i, null);
