@@ -337,6 +337,9 @@
   // 所以原始标记随行带下来，下面两处渲染分别用社区结论和作者实测。
   function markText(m) {
     const reason = String((m && m.reason) || '').trim();
+    if (m && m.dl === 'bak') {
+      return reason ? '社区实测：主链接打不开，备用链接可用（' + reason + '）' : '社区实测：主链接打不开，备用链接可用';
+    }
     if (m && m.dl === 'alt') {
       return reason ? '社区实测：原帖里另有可用链接（' + reason + '）' : '社区实测：原帖里另有可用链接';
     }
@@ -761,7 +764,7 @@
     } else if (p.mark) {
       const cm = newEl('span', {
         class: 'warn',
-        text: ' · ' + (p.mark.dl === 'alt' ? '↗ ' : '✗ ') + markText(p.mark),
+        text: ' · ' + ((p.mark.dl === 'alt' || p.mark.dl === 'bak') ? '↗ ' : '✗ ') + markText(p.mark),
         title: markTitle(p.mark)
       });
       cm.appendChild(editMarkBtn(S.appid, p));
@@ -983,8 +986,8 @@
   function ovKey(appid, p) { return String(appid || '') + '|' + String(p.url || ''); }
   function ovGet(k) { return ovAll()[k] || null; }
   // 本地标记三种：ok 可打开 / dead 打不开 / alt 打不开但原帖里有别的能用的链接
-  function markKind(m) { return m ? (m.alt ? 'alt' : (m.ok ? 'ok' : 'dead')) : ''; }
-  function cmKind(cm) { return cm && cm.dl === 'alt' ? 'alt' : (cm && cm.dl === 'ok' ? 'ok' : 'dead'); }
+  function markKind(m) { return m ? (m.bak ? 'bak' : (m.alt ? 'alt' : (m.ok ? 'ok' : 'dead'))) : ''; }
+  function cmKind(cm) { return cm && cm.dl === 'bak' ? 'bak' : (cm && cm.dl === 'alt' ? 'alt' : (cm && cm.dl === 'ok' ? 'ok' : 'dead')); }
   const SUB_KEY = 'spb:ov-sub';
   function subAll() { return gmGet(SUB_KEY, {}) || {}; }
   function subDrop(k) {
@@ -1046,6 +1049,7 @@
   const CHIP = {
     ok: { cls: 'mk-ok', text: '✓ 可打开', name: '可打开' },
     dead: { cls: 'mk-bad', text: '✗ 打不开', name: '打不开' },
+    bak: { cls: 'mk-alt', text: '↗ 备用可用', name: '主链接打不开，备用能打开' },
     alt: { cls: 'mk-alt', text: '↗ 原帖有另链', name: '原帖里有别的能用的链接' },
   };
   function markChip(id, p) {
@@ -1058,14 +1062,15 @@
       text: c ? c.text : '实测?',
       title: c
         ? '你的标记：' + c.name + '（' + new Date(mark.ts).toLocaleDateString() + '）· 点一下切换'
-        : '试过这个下载页？点一下「可打开」，再点「打不开」，再点「原帖里有另链」',
+        : '试过这个下载页？点一下「可打开」，再点「打不开」，有备用链接能打开的再点一下；再点「原帖里有另链」',
     });
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       const cur = markKind(ovGet(key));
       const next = !cur ? { ok: 1, ts: Date.now() }
         : cur === 'ok' ? { ok: 0, ts: Date.now() }
-        : cur === 'dead' ? { alt: 1, ts: Date.now() }
+        : cur === 'dead' ? { bak: 1, ts: Date.now() }
+        : cur === 'bak' ? { alt: 1, ts: Date.now() }
         : null;
       ovSet(key, next);
       const fresh = markChip(id, p);
@@ -1085,7 +1090,7 @@
     q.addEventListener('click', (e) => {
       e.stopPropagation();
       const m = p && p.mark;
-      const wantOk = !(m && m.dl === 'ok');
+      const wantOk = !(m && (m.dl === 'ok' || m.dl === 'bak'));
       ovSet(ovKey(id, p), { ok: wantOk ? 1 : 0, ts: Date.now() });
       const chip = markChip(id, p);
       q.replaceWith(chip);
@@ -1133,7 +1138,7 @@
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       const cm = newEl('span', {
         class: 'warn',
-        text: (p.mark.dl === 'alt' ? '↗ ' : '✗ ') + markText(p.mark),
+        text: ((p.mark.dl === 'alt' || p.mark.dl === 'bak') ? '↗ ' : '✗ ') + markText(p.mark),
         title: markTitle(p.mark),
       });
       cm.appendChild(editMarkBtn(S.appid, p));
