@@ -3,7 +3,7 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.1.0
+// @version      4.1.1
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -37,7 +37,7 @@
    */
   const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXDABd4KwmmPCCnJvjcXg4BAzBKIWQxi0MQkIQHBtFad'
     + 'f1IKc/d4yr9w9rbB3QIp65ybS4uUMHNzc7Nte/z2tv/+rlvLqN9V/Pd32Z50xtTU7u8qvvP94P8h/N3335nao+8qot9/15bVkxn4'
-    + 'vb/cHy7z+ct85a2+YIUvVBGI/qU8WlFeDn071W4t/V2FPxLzf/9dj5pp78J/BoOh2PffJdVUZ1bt1L6rCET8IRjXF/2uIhII/H/u'
+    + 'vb/cHy7z+ct85a2+YIU/WBGK/KU8WlFeDn071W4t/V2FPxLzf/9dj5pp78J/BoOh2PffJdVUZ1bt1L6rCET8IRjXF/2uIhII/H/u'
     + 'Y//9na+8PBSAkSr+x3etXZryk9r+sM34RWlWzUwv/Gx/+N33vu/L/+f32DEWDNGOxdVn1sL2/5on25dke8RePi1cHNtLTwqno87u'
     + 'M6t/zM4dffe9/3ufeCpMn6rVkknje+W2YXS09Wo4LOvgKw+z9xdHJp3Rg8LppL00QrY/wl+sT/3Wp7f2+LvC2Ri5Hvzu+wCfis8X'
     + 'iNFnbulaskMxHii3k4bZW6HUdPfoJnwZvF70jAVpTzL8wX7bD9O0nkyR63np/b4YG8vefmn1PYNXWfPbyu+XL8nWirN/bb+5Jrk8'
@@ -805,7 +805,7 @@
     + 'VCzIbX6tlH/DGi1PGaO/mGUSSW4MQPfOCSRUrXPZTHo4jV6ZsDlKRWqzQAF2gWgVrLsk422fyRUKItnZO+BkjB57GkHuTyIhZeDW'
     + 'r96HCURLSEZM3aRdjcj9qzkshpkX3vtnUCMyChuS58YiDDeALwzY913/7p6/8qH+/LHAUZgUgbIbldKvldIs2Hsmbgo4HrIeGgJl'
     + 'ZHknAKoroxWgyZVdDZXyCgJemLeZysSuCE0aZyVCSfSTMbEUCYHJOW9WW01JVrYj6byT0Z3TPD1JlTVIDQNNQPBdCZr6QCMmsXUj'
-    + '8g5HPvPx4gX6z5Jb5F9/50PDjdegu0SSMkxgBoHka/zHf/x/Ijo+RZTnAQA=';
+    + '8g5HPvPx4gX6z5Jb5F9/50PDjdegu0SSMkxgBoHka/zHf/x/e7rtdJTnAQA=';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -2137,10 +2137,18 @@
       };
 
       GM_registerMenuCommand('提交实测反馈（打开社区页）', () => window.open(SITE + 'community.html', '_blank'));
-      GM_registerMenuCommand('复制我的实测结果', () => {
+      GM_registerMenuCommand('复制我的实测结果', async () => {
         const all = ovAll();
         const keys = Object.keys(all);
         if (!keys.length) { toast('本地还没有实测记录：先在面板里点「实测?」标记'); return; }
+        // 面板没初始化时（比如在非游戏页点菜单），先把索引读进来，才能判断哪些游戏库里根本没有
+        if (!Object.keys(S.slim).length) {
+          try {
+            const payload = await loadSlim();
+            S.meta = payload.meta || S.meta;
+            S.slim = payload.slim || {};
+          } catch (e) { /* 索引读不到就不做「库里有没有」判断 */ }
+        }
         const byApp = {};
         keys.forEach((k) => {
           const id = k.slice(0, k.indexOf('|'));
@@ -2149,66 +2157,64 @@
         const apps = Object.keys(byApp);
         toast('正在联网核对哪些已经入库…');
         // 必须强制刷新：缓存里可能是入库前的旧细节，没有 m 字段，会导致重复导出
-        Promise.all(apps.map((id) => ensureDetail(id, true)
-          .then((r) => [id, (r && r.rows) || null])
-          .catch(() => [id, null])))
-          .then((pairs) => {
-            const rowsBy = {};
-            pairs.forEach((x) => { rowsBy[x[0]] = x[1]; });
-            let pruned = 0;
-            apps.forEach((id) => { pruned += pruneIngestedMarks(rowsBy[id], id); });
-            const picked = {};
-            let skipped = 0;
-            Object.keys(ovAll()).forEach((k) => {
-              const id = k.slice(0, k.indexOf('|'));
-              const url = k.slice(id.length + 1);
-              const mine = all[k] || {};
-              const cm = communityMark(rowsBy[id], url);
-              // 已经作为社区实测入库、且结论一致：不再导出
-              if (cm && cmKind(cm) === markKind(mine)) { skipped++; return; }
-              picked[k] = {
-                dl: markKind(mine),
-                checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10),
-              };
-            });
-            const extra = pruned ? ('，顺手清理 ' + pruned + ' 条已入库的') : '';
-            const n = Object.keys(picked).length;
-            if (!n) {
-              if (pruned) toast('已清理 ' + pruned + ' 条已入库的本地标记，没有需要再提交的');
-              else toast(skipped ? '本地 ' + skipped + ' 条标记都已经入库，不用再提交' : '没有可提交的实测结果');
-              return;
-            }
-            const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: picked }, null, 1);
-            copyText(txt).then((ok) => {
-              if (ok) {
-                const subs = subAll();
-                const at = new Date().toISOString();
-                Object.keys(picked).forEach((k) => { subs[k] = { at: at, dl: picked[k].dl }; });
-                gmSet(SUB_KEY, subs);
-              }
-              toast(ok
-                ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + extra + '，粘贴到社区页即可')
-                : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
-            });
-          });
+        const items = await Promise.all(apps.map((id) => ensureDetail(id, true)
+          .then((r) => ({ id, rows: (r && r.rows) || null, fresh: !!(r && r.source !== 'cache') }))
+          .catch(() => ({ id, rows: null, fresh: false }))));
+        const stale = items.filter((x) => !x.fresh).map((x) => x.id);
+        if (stale.length) {
+          toast('联网核对失败（' + stale.length + ' 个游戏没刷新到最新数据），这次不导出。换个网络再试，或去社区页手动填。');
+          return;
+        }
+        const rowsBy = {};
+        items.forEach((x) => { rowsBy[x.id] = x.rows; });
+        let pruned = 0;
+        apps.forEach((id) => { pruned += pruneIngestedMarks(rowsBy[id], id); });
+
+        const picked = {};
+        let skipped = 0;
+        let orphan = 0;
+        const orphans = [];
+        Object.keys(ovAll()).forEach((k) => {
+          const id = k.slice(0, k.indexOf('|'));
+          const url = k.slice(id.length + 1);
+          const mine = all[k] || {};
+          // 库里没有这款游戏：提交了也入不了库，先不导出，提示用户走「提交补丁」
+          if (Object.keys(S.slim).length && !S.slim[id] && !rowsBy[id]) {
+            orphan++;
+            orphans.push(id);
+            return;
+          }
+          const cm = communityMark(rowsBy[id], url);
+          // 已经作为社区实测入库、且结论一致：不再导出
+          if (cm && cmKind(cm) === markKind(mine)) { skipped++; return; }
+          picked[k] = {
+            dl: markKind(mine),
+            checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10),
+          };
+        });
+        const extra = pruned ? ('，顺手清理 ' + pruned + ' 条已入库的') : '';
+        const orphanTip = orphan ? ('，跳过 ' + orphan + ' 条（游戏没收录，先去「提交补丁」）') : '';
+        const n = Object.keys(picked).length;
+        if (!n) {
+          if (pruned) toast('已清理 ' + pruned + ' 条已入库的本地标记，没有需要再提交的');
+          else if (orphan) toast('这 ' + orphan + ' 条的游戏补丁库还没收录，没法作为实测入库；想补游戏请走「提交补丁」');
+          else toast(skipped ? '本地 ' + skipped + ' 条标记都已经入库，不用再提交' : '没有可提交的实测结果');
+          return;
+        }
+        const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: picked }, null, 1);
+        copyText(txt).then((ok) => {
+          if (ok) {
+            const subs = subAll();
+            const at = new Date().toISOString();
+            Object.keys(picked).forEach((k) => { subs[k] = { at: at, dl: picked[k].dl }; });
+            gmSet(SUB_KEY, subs);
+          }
+          toast(ok
+            ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + extra + orphanTip + '，粘贴到社区页即可')
+            : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写');
+        });
       });
-      GM_registerMenuCommand('打开其乐汉化汇总帖', () => window.open(DIGEST, '_blank'));
-      GM_registerMenuCommand('重新渲染角标', needPage(() => {
-        detach(); S.appid = null; boot(); toast('已重新渲染');
-      }));
-      GM_registerMenuCommand('切换显示样式（角标 / 侧栏）', needPage(() => {
-        const next = (S.style === 'side') ? 'pill' : 'side';
-        setStyle(next); toast(next === 'side' ? '已切换到侧栏样式' : '已切换到角标样式');
-      }));
-      GM_registerMenuCommand('刷新补丁数据', needPage(() => {
-        try { gmSet(CACHE_INDEX, null); } catch (e) {}
-        S.games = {}; S.src = null;
-        refreshIndex().then((rec) => {
-          if (rec && rec.data && rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
-          render(); toast('已刷新补丁数据');
-        }).catch(() => toast('刷新失败：网络或数据源不可用'));
-        if (S.appid) ensureDetailFlow(S.appid, true);
-      }));
+
       GM_registerMenuCommand('清除数据缓存', needPage(() => {
         try {
           for (let i = 0; i < 256; i++) gmSet('spb:d:b' + i, null);
