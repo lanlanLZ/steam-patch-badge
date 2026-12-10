@@ -1397,63 +1397,81 @@
         });
         const apps = Object.keys(byApp);
         toast('正在联网核对哪些已经入库…', { sticky: true });
-        // 必须强制刷新：缓存里可能是入库前的旧细节，没有 m 字段，会导致重复导出
-        const items = await Promise.all(apps.map((id) => ensureDetail(id, true)
-          .then((r) => ({ id, rows: (r && r.rows) || null, fresh: !!(r && r.source !== 'cache') }))
-          .catch(() => ({ id, rows: null, fresh: false }))));
-        const stale = items.filter((x) => !x.fresh).map((x) => x.id);
-        if (stale.length) {
-          toast('联网核对失败（' + stale.length + ' 个游戏没刷新到最新数据），这次不导出。换个网络再试，或去社区页手动填。', { ms: 4200 });
-          return;
-        }
-        const rowsBy = {};
-        items.forEach((x) => { rowsBy[x.id] = x.rows; });
-        let pruned = 0;
-        apps.forEach((id) => { pruned += pruneIngestedMarks(rowsBy[id], id); });
+        const t0 = Date.now();
+        const tick = setInterval(() => {
+          const el = document.getElementById('spb-toast');
+          if (el) el.textContent = '正在联网核对哪些已经入库…（' + Math.round((Date.now() - t0) / 1000) + ' 秒）';
+        }, 1000);
+        const stopTick = () => clearInterval(tick);
+        const show = (msg, ms) => { stopTick(); toast(msg, { ms: ms || 3600 }); };
 
-        const picked = {};
-        let skipped = 0;
-        let orphan = 0;
-        const orphans = [];
-        Object.keys(ovAll()).forEach((k) => {
-          const id = k.slice(0, k.indexOf('|'));
-          const url = k.slice(id.length + 1);
-          const mine = all[k] || {};
-          // 库里没有这款游戏：提交了也入不了库，先不导出，提示用户走「提交补丁」
-          if (Object.keys(S.slim).length && !S.slim[id] && !rowsBy[id]) {
-            orphan++;
-            orphans.push(id);
+        try {
+          // 必须强制刷新：缓存里可能是入库前的旧细节，没有 m 字段，会导致重复导出
+          // 20 秒上限：网络卡住时不至于让弹窗一直挂着
+          const items = await Promise.race([
+            Promise.all(apps.map((id) => ensureDetail(id, true)
+              .then((r) => ({ id, rows: (r && r.rows) || null, fresh: !!(r && r.source !== 'cache') }))
+              .catch(() => ({ id, rows: null, fresh: false })))),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('deadline')), 20000)),
+          ]);
+          const stale = items.filter((x) => !x.fresh).map((x) => x.id);
+          if (stale.length) {
+            show('联网核对失败（' + stale.length + ' 个游戏没刷新到最新数据），这次不导出。换个网络再试，或去社区页手动填。', 4200);
             return;
           }
-          const cm = communityMark(rowsBy[id], url);
-          // 已经作为社区实测入库、且结论一致：不再导出
-          if (cm && cmKind(cm) === markKind(mine)) { skipped++; return; }
-          picked[k] = {
-            dl: markKind(mine),
-            checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10),
-          };
-        });
-        const extra = pruned ? ('，顺手清理 ' + pruned + ' 条已入库的') : '';
-        const orphanTip = orphan ? ('，跳过 ' + orphan + ' 条（游戏没收录，先去「提交补丁」）') : '';
-        const n = Object.keys(picked).length;
-        if (!n) {
-          if (pruned) toast('已清理 ' + pruned + ' 条已入库的本地标记，没有需要再提交的', { ms: 3600 });
-          else if (orphan) toast('这 ' + orphan + ' 条的游戏补丁库还没收录，没法作为实测入库；想补游戏请走「提交补丁」', { ms: 4200 });
-          else toast(skipped ? '本地 ' + skipped + ' 条标记都已经入库，不用再提交' : '没有可提交的实测结果', { ms: 3600 });
-          return;
-        }
-        const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: picked }, null, 1);
-        copyText(txt).then((ok) => {
-          if (ok) {
-            const subs = subAll();
-            const at = new Date().toISOString();
-            Object.keys(picked).forEach((k) => { subs[k] = { at: at, dl: picked[k].dl }; });
-            gmSet(SUB_KEY, subs);
+          const rowsBy = {};
+          items.forEach((x) => { rowsBy[x.id] = x.rows; });
+          let pruned = 0;
+          apps.forEach((id) => { pruned += pruneIngestedMarks(rowsBy[id], id); });
+
+          const picked = {};
+          let skipped = 0;
+          let orphan = 0;
+          Object.keys(ovAll()).forEach((k) => {
+            const id = k.slice(0, k.indexOf('|'));
+            const url = k.slice(id.length + 1);
+            const mine = all[k] || {};
+            // 库里没有这款游戏：提交了也入不了库，先不导出，提示用户走「提交补丁」
+            if (Object.keys(S.slim).length && !S.slim[id] && !rowsBy[id]) {
+              orphan++;
+              return;
+            }
+            const cm = communityMark(rowsBy[id], url);
+            // 已经作为社区实测入库、且结论一致：不再导出
+            if (cm && cmKind(cm) === markKind(mine)) { skipped++; return; }
+            picked[k] = {
+              dl: markKind(mine),
+              checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10),
+            };
+          });
+          const extra = pruned ? ('，顺手清理 ' + pruned + ' 条已入库的') : '';
+          const orphanTip = orphan ? ('，跳过 ' + orphan + ' 条（游戏没收录，先去「提交补丁」）') : '';
+          const n = Object.keys(picked).length;
+          if (!n) {
+            if (pruned) show('已清理 ' + pruned + ' 条已入库的本地标记，没有需要再提交的');
+            else if (orphan) show('这 ' + orphan + ' 条的游戏补丁库还没收录，没法作为实测入库；想补游戏请走「提交补丁」', 4200);
+            else show(skipped ? '本地 ' + skipped + ' 条标记都已经入库，不用再提交' : '没有可提交的实测结果');
+            return;
           }
-          toast(ok
-            ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + extra + orphanTip + '，粘贴到社区页即可')
-            : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写', { ms: 3600 });
-        });
+          const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: picked }, null, 1);
+          copyText(txt).then((ok) => {
+            if (ok) {
+              const subs = subAll();
+              const at = new Date().toISOString();
+              Object.keys(picked).forEach((k) => { subs[k] = { at: at, dl: picked[k].dl }; });
+              gmSet(SUB_KEY, subs);
+            }
+            show(ok
+              ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + extra + orphanTip + '，粘贴到社区页即可')
+              : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写', 3600);
+          });
+        } catch (e) {
+          show(e && e.message === 'deadline'
+            ? '联网核对超时（20 秒没有结果），这次没导出；网络恢复后再点一次'
+            : ('核对失败：' + (e && e.message || e)), 4200);
+        } finally {
+          stopTick();
+        }
       });
 
       GM_registerMenuCommand('清除数据缓存', needPage(() => {
