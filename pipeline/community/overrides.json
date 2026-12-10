@@ -69,6 +69,36 @@
       "checked_at": "2026-12-10",
       "origin": "issue",
       "issue": 13
+    },
+    "19900|https://patch1.ventacorius.com/2024/ALI213-%E5%AD%A4%E5%B2%9B%E6%83%8A%E9%AD%822%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%E7%A7%BB%E6%A4%8D-273071.zip": {
+      "dl": "ok",
+      "checked_at": "2026-12-10",
+      "origin": "issue",
+      "issue": 15
+    },
+    "19900|https://page93.ctfile.com/fs/2014893-220572098": {
+      "dl": "ok",
+      "checked_at": "2026-12-10",
+      "origin": "issue",
+      "issue": 15
+    },
+    "19900|http://pan.baidu.com/s/1kVDrJ51": {
+      "dl": "ok",
+      "checked_at": "2026-12-10",
+      "origin": "issue",
+      "issue": 15
+    },
+    "19900|http://pan.baidu.com/s/1mhrvJYS": {
+      "dl": "ok",
+      "checked_at": "2026-12-10",
+      "origin": "issue",
+      "issue": 15
+    },
+    "19900|https://keylol.com/t158399-1-1": {
+      "dl": "dead",
+      "checked_at": "2026-12-10",
+      "origin": "issue",
+      "issue": 15
     }
   },
   "aliases": {},
