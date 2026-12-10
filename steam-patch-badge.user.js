@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Steam 汉化补丁角标
 // @namespace    steam-patch-badge
-// @version      4.0.3
+// @version      4.0.4
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -35,7 +35,7 @@
    */
   const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXCBC7wVhNMeEVKSfW8uBgGBmCUhZjEPGpgkJCCY1qrz'
     + 'T0ph7h5P+RfO3ja4WyBlnXNzaZESZm5ubrZtj9/e9t/fdWkZ9buK//4u253OmJra9V3Fd74f/D+Ev/v+O1N7/F1F5PvvHmT1ZAZ+'
-    + '7y/3h8t8/jJfeasvUBEIV4T8fymPVpSXQ98OtUtLf1fhj8T833/XrWbaOvGfwWAo9v13STXVkVU7tO8qAhF/CMb1RWHcQOD/cx/7'
+    + '7y/3h8t8/jJfeasvUBGIVgQjfymPVpSXQ98OtUtLf1fhj8T833/XrWbaOvGfwWAo9v13STXVkVU7tO8qAhF/CMb1RWHcQOD/cx/7'
     + '7+985eWhAIxU8T++a+3UlJ/UtkcPjF+UZtXM9MDPtkfffe/7vvx/fo8dY8EQ7Vhcfm7Nbf2vWbJ1SbaG7cXTwsWxvfC0cDri7Dy3'
     + '+kbt3NF33/u/94mnwvSpWi2ZNL5XbhtG+4MeDYdlHXzlYfb+4vCEM3JQOJ2wF4bJ1kf4i/Wpz/r01h57VzgbJdcD330f4FPx+QIx'
     + '+swtXUu2K8ZD5XbSMHsqlJqubt2EL4PXi56xIO1Jhj7Yb/tgmtbTSXI9K73fF2Nj2Vuvrd7n8Cprdkv5/fI12Vxy9q/tN9cklyeD'
@@ -803,7 +803,7 @@
     + 'cptfKuVfsUbLU8boz2aZRJIbA9C9cwIJVeu7bCY9nEavTNgcpSK1WaAAu0C0CtZdkvG2z+QKBZHs7B1wMkaPPY0g9ycelzJw6xfv'
     + '/QSiJSQjpm7Qrkbk/uUcFsPMc+/dU6gRGYUNyXPtCMMN4AsD9n3Xv7Pnr7yvP3skcBQmRaDseqX0S6U0C/aeiRsCjoesh4ZAGVne'
     + 'cYDqymgFaHJlV0OlvIKAF+ZtpjKxK0KTxlnxUBL9ZEwsRUJgcs6b1VZTkpXtSDrvZHTnNE9PUmUNUsNAExB8V4KmPtCISWzdiLzD'
-    + 'kc98vHie/rPkFvnn3/nQcOM16C6RpAwTmEEg+Rr/9V//C20RwSKU5wEA';
+    + 'kc98vHie/rPkFvnn3/nQcOM16C6RpAwTmEEg+Rr/9V//C3t/rhOU5wEA';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -1037,6 +1037,7 @@
       S.games[id] = { n: name, p: toRows(res.rows) };
       S.src = res.source;
       S.srcTs = res.ts;
+      pruneIngestedMarks(res.rows, id);
       if (id === S.appid && S.ready) render();
     }).catch(() => {}).then(() => { S._bg[k] = false; });
   }
@@ -1724,6 +1725,8 @@
       S.games[id] = { n: name, p: toRows(res.rows) };
       S.src = res.source;
       S.srcTs = res.ts;
+      const pruned = pruneIngestedMarks(res.rows, id);
+      if (pruned && id === S.appid) toast('已自动清理 ' + pruned + ' 条已入库的本地标记');
       if (id === S.appid && S.ready) render();
     }).catch((e) => {
       S.loading[id] = false;
@@ -1760,6 +1763,21 @@
       }
     }
     return null;
+  }
+
+  // 已入库的本地标记自动清理：数据里的社区结论与本机一致时，删掉本地那条，免得以后重复提交
+  function pruneIngestedMarks(rows, id) {
+    const all = ovAll();
+    let n = 0;
+    Object.keys(all).forEach((k) => {
+      const kId = k.slice(0, k.indexOf('|'));
+      if (kId !== String(id)) return;
+      const mine = all[k] || {};
+      const cm = communityMark(rows, k.slice(kId.length + 1));
+      if (cm && String(cm.dl || '') === (mine.ok ? 'ok' : 'dead')) { delete all[k]; n++; }
+    });
+    if (n) gmSet(OV_KEY, all);
+    return n;
   }
 
   // 「实测?」一个链接循环：未标 → 可打开 → 打不开 → 未标

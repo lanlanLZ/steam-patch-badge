@@ -135,7 +135,7 @@
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.0.3（联网版）** | 2026-12-10 | 数据在线更新，装一次就够，不用等发版；作者/社区实测分开显示。本版修：「复制我的实测结果」不再重复导出已入库的记录（跳过已入库、只复制新增或结论改过的）；4.0.2 起菜单复制走 `GM_setClipboard`、失败如实提示；issue 入库认不出「可打开」/只填游戏名/同名补丁选错/旧格式导出记录均已修 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
+| **4.0.4（联网版）** | 2026-12-10 | 数据在线更新，装一次就够，不用等发版；作者/社区实测分开显示。本版起：已入库的本地标记自动清理（结论一致才清），「复制我的实测结果」只复制新增或结论改过的；4.0.2 起菜单复制走 `GM_setClipboard`、失败如实提示；issue 入库认不出「可打开」/只填游戏名/同名补丁选错/旧格式导出记录均已修 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
 | **3.4.0（离线版）** | 2026-12-09 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.6（2792 款 / 4459 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 2.x（2.0.0–2.2.2）是过渡版本，功能都并进 4.x 了，不再单列；仓库还没打标签，历史版本按提交号取文件，可以在[提交记录](../../commits/main/steam-patch-badge.user.js)里翻。
@@ -177,11 +177,11 @@ index.html / community.html  安装页、社区提交页
 ```bash
 # 有补丁库（本机装了 SteamPatchLibrary）
 python pipeline/build_data.py --config <补丁库>/config
-python 生成脚本.py --slim --slim-version 4.0.3 --config <补丁库>/config
+python 生成脚本.py --slim --slim-version 4.0.4 --config <补丁库>/config
 
 # 只有这个仓库（CI 同款，不需要补丁库）
 python pipeline/data_to_config.py --data data --out .tmp-cfg
-python 生成脚本.py --slim --slim-version 4.0.3 --config .tmp-cfg
+python 生成脚本.py --slim --slim-version 4.0.4 --config .tmp-cfg
 ```
 
 `--slim-version auto` 沿用现有脚本里的 4.x 版本号；`--manager-version` 不写时自动识别（读补丁库里的版本文件，识别不出再读缓存）。

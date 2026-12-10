@@ -267,6 +267,7 @@
       S.games[id] = { n: name, p: toRows(res.rows) };
       S.src = res.source;
       S.srcTs = res.ts;
+      pruneIngestedMarks(res.rows, id);
       if (id === S.appid && S.ready) render();
     }).catch(() => {}).then(() => { S._bg[k] = false; });
   }
@@ -954,6 +955,8 @@
       S.games[id] = { n: name, p: toRows(res.rows) };
       S.src = res.source;
       S.srcTs = res.ts;
+      const pruned = pruneIngestedMarks(res.rows, id);
+      if (pruned && id === S.appid) toast('已自动清理 ' + pruned + ' 条已入库的本地标记');
       if (id === S.appid && S.ready) render();
     }).catch((e) => {
       S.loading[id] = false;
@@ -990,6 +993,21 @@
       }
     }
     return null;
+  }
+
+  // 已入库的本地标记自动清理：数据里的社区结论与本机一致时，删掉本地那条，免得以后重复提交
+  function pruneIngestedMarks(rows, id) {
+    const all = ovAll();
+    let n = 0;
+    Object.keys(all).forEach((k) => {
+      const kId = k.slice(0, k.indexOf('|'));
+      if (kId !== String(id)) return;
+      const mine = all[k] || {};
+      const cm = communityMark(rows, k.slice(kId.length + 1));
+      if (cm && String(cm.dl || '') === (mine.ok ? 'ok' : 'dead')) { delete all[k]; n++; }
+    });
+    if (n) gmSet(OV_KEY, all);
+    return n;
   }
 
   // 「实测?」一个链接循环：未标 → 可打开 → 打不开 → 未标
