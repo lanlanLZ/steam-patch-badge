@@ -64,6 +64,7 @@ def load_stats() -> dict:
 
     cat, kind, host = Counter(), Counter(), Counter()
     verified = 0
+    fixes = 0
     for f in sorted((ROOT / "data/g").glob("*.json")):
         bucket = json.loads(f.read_text(encoding="utf-8"))
         for appid, g in bucket.items():
@@ -72,6 +73,8 @@ def load_stats() -> dict:
                 kind[p.get("y") or "archive"] += 1
                 if p.get("vf"):
                     verified += 1
+                if (p.get("m") or {}).get("title"):
+                    fixes += 1
                 netloc = urlparse(p.get("u") or "").netloc
                 parts = netloc.split(".")
                 key = ".".join(parts[-2:]) if len(parts) >= 2 else netloc
@@ -86,7 +89,7 @@ def load_stats() -> dict:
         "games": games, "patches": patches,
         "language": cat.get("language", 0), "r18": cat.get("r18", 0),
         "archive": kind.get("archive", 0), "installer": kind.get("installer", 0),
-        "hosts": host, "marks": marks, "verified": verified,
+        "hosts": host, "marks": marks, "verified": verified, "fixes": fixes,
         "upstream": (json.loads((ROOT / "data/meta.json").read_text(encoding="utf-8"))
                      .get("upstream") or "?"),
         "rev": (json.loads((ROOT / "data/meta.json").read_text(encoding="utf-8"))
@@ -161,11 +164,11 @@ def svg(s: dict) -> str:
         f'<text x="834" y="200" fill="{MUTED}" font-size="14" '
         f'font-family="Segoe UI, Microsoft YaHei, sans-serif">条作者实测</text>',
         f'<text x="784" y="228" fill="{TEXT}" font-size="14" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">社区实测 {s["marks"]} 条</text>',
+        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">社区实测 {s["marks"]} 条 · 标题修正 {s["fixes"]} 条</text>',
         bar(784, 248, 352, 12, s["verified"] / total, GREEN),
         f'<text x="784" y="282" fill="{MUTED}" font-size="12" '
         f'font-family="Segoe UI, Microsoft YaHei, sans-serif">'
-        f'以上游管理器的 verified 标记和社区提交为准</text>',
+        f'以上游管理器的 verified 标记和社区提交为准；标题修正只统计已入库的</text>',
         # 来源榜
         f'<rect x="40" y="330" width="1120" height="230" rx="10" fill="{CARD}" stroke="{LINE}"/>',
         f'<text x="64" y="364" fill="{MUTED}" font-size="14" '
