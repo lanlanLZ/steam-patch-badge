@@ -246,8 +246,6 @@ def svg(s: dict) -> str:
                f'stroke="{INK}" stroke-width="1.6" stroke-linejoin="round"/>')
     out.append(f'<rect x="40" y="324" width="6" height="96" fill="{AMBER}" stroke="{INK}" stroke-width="1.2"/>')
     out.append(label(66, 358, "实测覆盖", 20, INK, "700"))
-    out.append(label(1074, 357, "本项目特色数据", 12, AMBER_T, "700"))
-    out.append(label(160, 357, "作者试过 + 玩家反馈，补丁库本身没有这些数据，只在本项目里看得到", 12.5, SUB))
     cols = [("作者实测", s["verified"], GREEN, GREEN_T, 66), ("社区实测", s["marks"], BLUE, BLUE_T, 366), ("标题修正", s["fixes"], AMBER, AMBER_T, 666)]
     for name, val, col, txt, x in cols:
         out.append(f'<circle cx="{x + 5}" cy="{386}" r="4.5" fill="{col}" stroke="{INK}" stroke-width="0.8"/>')

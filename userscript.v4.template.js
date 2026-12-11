@@ -7,8 +7,7 @@
 // @author       L.Z.
 // @license      MIT
 // @icon         https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/docs/logo/icon-128.png
-// @match        https://store.steampowered.com/app/*
-// @match        https://store.steampowered.com/*/app/*
+// @match        https://store.steampowered.com/*
 // @match        https://steamcommunity.com/app/*
 // @run-at       document-idle
 // @grant        GM_setClipboard
