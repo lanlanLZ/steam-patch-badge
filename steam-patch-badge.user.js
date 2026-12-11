@@ -3,7 +3,7 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.4.2
+// @version      4.4.3
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -38,7 +38,7 @@
    */
   const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXDABd4KwmmPCCnJvjcXg4BAzBKIWQxi0MQkIQHBtFad'
     + 'f1IKc/d4yr9w9rbB3QIp65ybS4uUMHNzc7Nte/z2tv/+rlvLqN9V/Pd32Z50xtTU7u8qvvP94P8h/N3335nao+8qfMHvv2vL6skM'
-    + 'NPjL/eEynx/+tJaXV/jLK4KRv5RHK8rLoXOn2q2lv6vwR2L+77/rUTPtXfjPYDAU+/67pJrqzKqd2ncVgYg/BAP7ot9VRAKB/899'
+    + 'NPjL/eEynx/+tJaXVwQCFeWxv5RHK8rLoXOn2q2lv6vwR2L+77/rUTPtXfjPYDAU+/67pJrqzKqd2ncVgYg/BAP7ot9VRAKB/899'
     + '7L+/85WXhwIwUsX/+K61S1N+Utsfthm/KM2qmemFn+0Pv/ve9335//weO8aCIdqxuPrMWtj+X/Nk+5Jsj9jLp4WLY3vpSeF01Nl9'
     + 'ZvWP2bmj7773f+8TT4XpU7VaMml8r9w2jI62Xg2HZR185WH2/uLIpDN6UDidtJdGyPZH+Iv1qd/69NYef1c4GyPXg999H+BT8fkC'
     + 'MfrMLV1LdijGA+V20jB7K5Sa7h7dhC+D14uesSDtSYY/2G/7YZrWkylyPS+93xdjY9nbL62+Z/Aqa35b+f3yJdlacfav7TfXJJcn'
@@ -806,7 +806,7 @@
     + 'igW5za+V8m9Yo+UpY/QXs0wiyY0B6N45gYSqdS6bSQ+n0SsTNkepSG0WKMAuEK2CdZdkvO0zuUJBJDt7B5yM0WNPI8j9SSSkDNz6'
     + '1fswgWgJyYipm7SrEbl/NYfFMPPCe/8MakRGYUPy3FiE4QbwhQH7vuvf3fNXPtSfPxY4CpMiUHajUvq1UpoFe8/ETQHHQ9ZDQ6CM'
     + 'LO8EQHVltAI0ubKroVJeQcAL8zZTmdgVoUnjrEQoiX4yJpYiITA5581qqynJynYknXcyunOapyepsgapYaAJCL4rQVMfaMQktm5E'
-    + '3uHIZz5evED/WXKL/OvvfGi48Rp0l0hShgnMIJB8jf/4j/8Phiu5R5XnAQA=';
+    + '3uHIZz5evED/WXKL/OvvfGi48Rp0l0hShgnMIJB8jf/4j/8PeOdvDpXnAQA=';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -2306,6 +2306,7 @@
     transform:none;box-shadow:0 -1px 0 rgba(0,0,0,.3);padding:3px 8px;justify-content:center}
   .spb-mark.ribbon{border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap;overflow:hidden}
   .spb-mark.ribbon.big{font-size:11px}
+  .spb-mark.ribbon .num{font-size:12px;font-weight:700;opacity:1}
   .spb-mark.ribbon.tiny{font-size:9px;gap:2px}
   .spb-mark.ribbon.tiny .num{display:none}
 `;
@@ -2384,27 +2385,38 @@
     a.style.setProperty('z-index', '6', 'important');
     const _st = S.markStyle;
     if (_st === 'ribbon') {
-      // 经典折角丝带：45° 斜跨右上角；厚度、切点、长度都按卡片大小算
       const W = box.getBoundingClientRect().width;
       const H = box.getBoundingClientRect().height;
       const m = Math.min(W, H);
-      const tiny = m < 110;
-      const T = tiny ? 13 : Math.max(15, Math.min(24, Math.round(m * 0.085)));   // 带子厚度
-      const p = tiny ? 15 : Math.max(18, Math.min(64, Math.round(m * 0.13)));    // 切点离角的距离
-      const L = tiny ? 52 : Math.max(64, Math.round(p * 1.6 + T * 2));           // 带子长度
-      a.classList.toggle('tiny', tiny);
-      a.classList.toggle('big', m >= 420);
-      a.style.setProperty('width', L + 'px', 'important');
-      a.style.setProperty('box-sizing', 'border-box', 'important');
-      a.style.setProperty('justify-content', 'center', 'important');
-      a.style.setProperty('padding', '0', 'important');
-      a.style.setProperty('line-height', T + 'px', 'important');
-      a.style.setProperty('height', T + 'px', 'important');
-      a.style.setProperty('top', (Math.round(p / 2) - Math.round(T / 2)) + 'px', 'important');
-      a.style.setProperty('right', (Math.round(p / 2) - Math.round(L / 2)) + 'px', 'important');
-      a.style.setProperty('left', 'auto', 'important');
-      a.style.setProperty('bottom', 'auto', 'important');
-      a.style.setProperty('transform', 'rotate(45deg)', 'important');
+      if (m < 130) {
+        // 小图放不下丝带文字，退回右下小标，保证数字看得见
+        a.classList.add('tiny-chip');
+        a.style.setProperty('position', 'absolute', 'important');
+        a.style.setProperty('right', '5px', 'important');
+        a.style.setProperty('bottom', '5px', 'important');
+        a.style.setProperty('top', 'auto', 'important');
+        a.style.setProperty('left', 'auto', 'important');
+        a.style.setProperty('transform', 'rotate(-.6deg)', 'important');
+        a.style.setProperty('padding', '1px 5px', 'important');
+        a.style.setProperty('font-size', '10px', 'important');
+      } else {
+        // 折角丝带：45° 斜跨右上角，切点/厚度/长度按卡片大小算
+        const T = Math.max(20, Math.min(28, Math.round(m * 0.10)));
+        const p = Math.max(40, Math.min(64, Math.round(m * 0.13)));
+        const L = Math.max(86, Math.round(p * 1.6 + T * 2));
+        a.classList.toggle('big', m >= 420);
+        a.style.setProperty('width', L + 'px', 'important');
+        a.style.setProperty('box-sizing', 'border-box', 'important');
+        a.style.setProperty('justify-content', 'center', 'important');
+        a.style.setProperty('padding', '0', 'important');
+        a.style.setProperty('height', T + 'px', 'important');
+        a.style.setProperty('line-height', T + 'px', 'important');
+        a.style.setProperty('top', (Math.round(p / 2) - Math.round(T / 2)) + 'px', 'important');
+        a.style.setProperty('right', (Math.round(p / 2) - Math.round(L / 2)) + 'px', 'important');
+        a.style.setProperty('left', 'auto', 'important');
+        a.style.setProperty('bottom', 'auto', 'important');
+        a.style.setProperty('transform', 'rotate(45deg)', 'important');
+      }
     } else if (_st === 'bar') {
       a.style.setProperty('left', '0', 'important');
       a.style.setProperty('right', '0', 'important');

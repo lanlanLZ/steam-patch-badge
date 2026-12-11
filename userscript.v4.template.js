@@ -1534,6 +1534,7 @@
     transform:none;box-shadow:0 -1px 0 rgba(0,0,0,.3);padding:3px 8px;justify-content:center}
   .spb-mark.ribbon{border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap;overflow:hidden}
   .spb-mark.ribbon.big{font-size:11px}
+  .spb-mark.ribbon .num{font-size:12px;font-weight:700;opacity:1}
   .spb-mark.ribbon.tiny{font-size:9px;gap:2px}
   .spb-mark.ribbon.tiny .num{display:none}
 `;
@@ -1612,27 +1613,38 @@
     a.style.setProperty('z-index', '6', 'important');
     const _st = S.markStyle;
     if (_st === 'ribbon') {
-      // 经典折角丝带：45° 斜跨右上角；厚度、切点、长度都按卡片大小算
       const W = box.getBoundingClientRect().width;
       const H = box.getBoundingClientRect().height;
       const m = Math.min(W, H);
-      const tiny = m < 110;
-      const T = tiny ? 13 : Math.max(15, Math.min(24, Math.round(m * 0.085)));   // 带子厚度
-      const p = tiny ? 15 : Math.max(18, Math.min(64, Math.round(m * 0.13)));    // 切点离角的距离
-      const L = tiny ? 52 : Math.max(64, Math.round(p * 1.6 + T * 2));           // 带子长度
-      a.classList.toggle('tiny', tiny);
-      a.classList.toggle('big', m >= 420);
-      a.style.setProperty('width', L + 'px', 'important');
-      a.style.setProperty('box-sizing', 'border-box', 'important');
-      a.style.setProperty('justify-content', 'center', 'important');
-      a.style.setProperty('padding', '0', 'important');
-      a.style.setProperty('line-height', T + 'px', 'important');
-      a.style.setProperty('height', T + 'px', 'important');
-      a.style.setProperty('top', (Math.round(p / 2) - Math.round(T / 2)) + 'px', 'important');
-      a.style.setProperty('right', (Math.round(p / 2) - Math.round(L / 2)) + 'px', 'important');
-      a.style.setProperty('left', 'auto', 'important');
-      a.style.setProperty('bottom', 'auto', 'important');
-      a.style.setProperty('transform', 'rotate(45deg)', 'important');
+      if (m < 130) {
+        // 小图放不下丝带文字，退回右下小标，保证数字看得见
+        a.classList.add('tiny-chip');
+        a.style.setProperty('position', 'absolute', 'important');
+        a.style.setProperty('right', '5px', 'important');
+        a.style.setProperty('bottom', '5px', 'important');
+        a.style.setProperty('top', 'auto', 'important');
+        a.style.setProperty('left', 'auto', 'important');
+        a.style.setProperty('transform', 'rotate(-.6deg)', 'important');
+        a.style.setProperty('padding', '1px 5px', 'important');
+        a.style.setProperty('font-size', '10px', 'important');
+      } else {
+        // 折角丝带：45° 斜跨右上角，切点/厚度/长度按卡片大小算
+        const T = Math.max(20, Math.min(28, Math.round(m * 0.10)));
+        const p = Math.max(40, Math.min(64, Math.round(m * 0.13)));
+        const L = Math.max(86, Math.round(p * 1.6 + T * 2));
+        a.classList.toggle('big', m >= 420);
+        a.style.setProperty('width', L + 'px', 'important');
+        a.style.setProperty('box-sizing', 'border-box', 'important');
+        a.style.setProperty('justify-content', 'center', 'important');
+        a.style.setProperty('padding', '0', 'important');
+        a.style.setProperty('height', T + 'px', 'important');
+        a.style.setProperty('line-height', T + 'px', 'important');
+        a.style.setProperty('top', (Math.round(p / 2) - Math.round(T / 2)) + 'px', 'important');
+        a.style.setProperty('right', (Math.round(p / 2) - Math.round(L / 2)) + 'px', 'important');
+        a.style.setProperty('left', 'auto', 'important');
+        a.style.setProperty('bottom', 'auto', 'important');
+        a.style.setProperty('transform', 'rotate(45deg)', 'important');
+      }
     } else if (_st === 'bar') {
       a.style.setProperty('left', '0', 'important');
       a.style.setProperty('right', '0', 'important');
