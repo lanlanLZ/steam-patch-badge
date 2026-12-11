@@ -1535,6 +1535,8 @@
   .spb-mark.ribbon{border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap;overflow:hidden}
   .spb-mark.ribbon.big{font-size:11px}
   .spb-mark.ribbon .num{font-size:12px;font-weight:700;opacity:1}
+  .spb-mark .spb-inner{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
+  .spb-mark.ribbon .spb-inner{transform:translateY(var(--spb-shift,0px))}
   .spb-mark.ribbon.tiny{font-size:10px;gap:2px}
   .spb-mark.ribbon.tiny .num{display:inline;font-size:10px;font-weight:700}
   .spb-mark.ribbon.compact .g{display:none}
@@ -1596,6 +1598,18 @@
         }
       }
     }
+    // 宽扁的「整行」布局：把标记挪到左侧封面小图上，避免丝带挂在整行右上角、文字贴顶
+    {
+      const br = box.getBoundingClientRect();
+      if (br.width > br.height * 2.2) {
+        const im = anchor.querySelector('img');
+        const cap = im && im.parentElement;
+        if (cap && !cap.closest('#spb-root')) {
+          const cr = cap.getBoundingClientRect();
+          if (cr.width > 40 && cr.height > 40 && cr.width < br.width * 0.5) box = cap;
+        }
+      }
+    }
     const boxRect0 = box.getBoundingClientRect();
     if (boxRect0.width < 40 || boxRect0.height < 40) return;
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
@@ -1621,8 +1635,8 @@
         // 小图：还是折角丝带，但只放「汉」（条数在悬浮提示里）
         a.classList.add('tiny');
         if (m < 60) a.classList.add('compact');
-        const T2 = Math.max(18, Math.min(24, Math.round(m * 0.30)));
-        const p2 = Math.max(26, Math.min(40, Math.round(m * 0.45)));
+        const T2 = Math.max(22, Math.min(26, Math.round(m * 0.34)));
+        const p2 = Math.max(30, Math.min(46, Math.round(m * 0.55)));
         const L2 = Math.max(72, Math.round(p2 * 1.6 + T2 * 2));
         a.style.setProperty('display', 'inline-flex', 'important');
         a.style.setProperty('align-items', 'center', 'important');
@@ -1630,12 +1644,13 @@
         a.style.setProperty('box-sizing', 'border-box', 'important');
         a.style.setProperty('width', L2 + 'px', 'important');
         a.style.setProperty('height', T2 + 'px', 'important');
-        a.style.setProperty('padding', '0 8px 0 0', 'important');
+        a.style.setProperty('padding', '0', 'important');
         a.style.setProperty('right', Math.round(p2 / 2 - L2 / 2) + 'px', 'important');
         a.style.setProperty('top', Math.round(p2 / 2 - T2 / 2) + 'px', 'important');
         a.style.setProperty('left', 'auto', 'important');
         a.style.setProperty('bottom', 'auto', 'important');
         a.style.setProperty('transform', 'rotate(45deg)', 'important');
+        a.style.setProperty('--spb-shift', '0px');
       } else {
         // 折角丝带：45° 斜跨右上角，切点/厚度/长度按卡片大小算
         const T = Math.max(20, Math.min(28, Math.round(m * 0.10)));
@@ -1653,6 +1668,7 @@
         a.style.setProperty('left', 'auto', 'important');
         a.style.setProperty('bottom', 'auto', 'important');
         a.style.setProperty('transform', 'rotate(45deg)', 'important');
+        a.style.setProperty('--spb-shift', '0px');
       }
     } else if (_st === 'bar') {
       a.style.setProperty('left', '0', 'important');
@@ -1667,10 +1683,12 @@
       a.style.setProperty('left', 'auto', 'important');
       a.style.setProperty('transform', 'rotate(-.6deg)', 'important');
     }
-    a.appendChild(newEl('span', { class: 'dot' }));
-    a.appendChild(newEl('span', { class: 'g' }));
-    if (S.markStyle !== 'bar') a.appendChild(newEl('span', { class: 'num', text: label }));
-    else a.appendChild(newEl('span', { class: 'num', text: (cn ? `有汉化 · ${cn} 条补丁` : `仅 R18 · ${r18} 条`) }));
+    const inner = newEl('span', { class: 'spb-inner' });
+    inner.appendChild(newEl('span', { class: 'dot' }));
+    inner.appendChild(newEl('span', { class: 'g' }));
+    if (S.markStyle !== 'bar') inner.appendChild(newEl('span', { class: 'num', text: label }));
+    else inner.appendChild(newEl('span', { class: 'num', text: (cn ? `有汉化 · ${cn} 条补丁` : `仅 R18 · ${r18} 条`) }));
+    a.appendChild(inner);
     if (!a.style) { /* noop */ }
     const cs = window.getComputedStyle(box);
     if (cs.position === 'static') box.style.position = 'relative';
