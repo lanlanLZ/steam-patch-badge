@@ -1532,7 +1532,7 @@
   .spb-mark.chip{right:6px;bottom:6px}
   .spb-mark.bar{left:0;right:0;bottom:0;border-radius:0;border-left:0;border-right:0;border-bottom:0;
     transform:none;box-shadow:0 -1px 0 rgba(0,0,0,.3);padding:3px 8px;justify-content:center}
-  .spb-mark.ribbon{top:9px;right:-34px;transform:rotate(45deg);padding:2px 34px;border-radius:0;
+  .spb-mark.ribbon{top:22px;right:22px;transform:translate(50%,-50%) rotate(45deg);padding:2px 34px;border-radius:0;
     box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap}
 `;
   function ensureMarkCss() {
@@ -1810,7 +1810,7 @@
       GM_registerMenuCommand('重新渲染角标', needPage(() => {
         detach(); S.appid = null; boot(); toast('已重新渲染');
       }));
-      GM_registerMenuCommand('切换封面标记样式（右下小标 / 底部条 / 丝带 / 关）', () => {
+      GM_registerMenuCommand('切换封面标记样式（右下小标 / 底部条 / 右上丝带 / 关）', () => {
         const label = cycleMarkStyle();
         toast('封面标记：' + label);
       });
