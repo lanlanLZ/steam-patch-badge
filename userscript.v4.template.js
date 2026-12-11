@@ -1584,29 +1584,20 @@
     if (!entry) return;
     let box = markTarget(anchor);
     if (!box || box.querySelector('.spb-mark') || box.closest('#spb-root')) return;
-    // 搜索结果这类「整行是一个链接」的布局：改用封面小图所在容器，别把标记贴到整行右上角
+    if (anchor.closest('[data-spb-done]')) return;
+    // 只在「宽扁整行」布局下把标记挪到左侧封面小图；大图卡片保持整卡，避免挂到 hover 时会被替换的图层上
     const rowCap = anchor.querySelector('.search_capsule');
     if (rowCap) {
       box = rowCap;
     } else {
+      const br0 = box.getBoundingClientRect();
       const probe = anchor.querySelector('img');
-      if (probe) {
-        const ir0 = probe.getBoundingClientRect(), br0 = box.getBoundingClientRect();
-        if (br0.height > 0 && ir0.height > 0 && ir0.height < br0.height * 0.75) {
+      if (probe && br0.height > 0) {
+        const ir0 = probe.getBoundingClientRect();
+        const wide = br0.width > br0.height * 1.6;
+        if (wide && ir0.width > 40 && ir0.width < br0.width * 0.55) {
           const cap = probe.parentElement;
           if (cap && !cap.closest('#spb-root')) box = cap;
-        }
-      }
-    }
-    // 宽扁的「整行」布局：把标记挪到左侧封面小图上，避免丝带挂在整行右上角、文字贴顶
-    {
-      const br = box.getBoundingClientRect();
-      if (br.width > br.height * 2.2) {
-        const im = anchor.querySelector('img');
-        const cap = im && im.parentElement;
-        if (cap && !cap.closest('#spb-root')) {
-          const cr = cap.getBoundingClientRect();
-          if (cr.width > 40 && cr.height > 40 && cr.width < br.width * 0.5) box = cap;
         }
       }
     }
@@ -1689,6 +1680,7 @@
     if (S.markStyle !== 'bar') inner.appendChild(newEl('span', { class: 'num', text: label }));
     else inner.appendChild(newEl('span', { class: 'num', text: (cn ? `有汉化 · ${cn} 条补丁` : `仅 R18 · ${r18} 条`) }));
     a.appendChild(inner);
+    try { (box.parentElement || box).setAttribute('data-spb-done', id); } catch (e) {}
     if (!a.style) { /* noop */ }
     const cs = window.getComputedStyle(box);
     if (cs.position === 'static') box.style.position = 'relative';
