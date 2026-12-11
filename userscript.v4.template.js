@@ -1535,8 +1535,9 @@
   .spb-mark.ribbon{border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap;overflow:hidden}
   .spb-mark.ribbon.big{font-size:11px}
   .spb-mark.ribbon .num{font-size:12px;font-weight:700;opacity:1}
-  .spb-mark.ribbon.tiny{font-size:9px;gap:2px}
+  .spb-mark.ribbon.tiny{font-size:10px;gap:0}
   .spb-mark.ribbon.tiny .num{display:none}
+  .spb-mark.ribbon.tiny .dot{display:none}
 `;
   function ensureMarkCss() {
     if (document.getElementById('spb-mark-css')) return;
@@ -1617,16 +1618,23 @@
       const H = box.getBoundingClientRect().height;
       const m = Math.min(W, H);
       if (m < 130) {
-        // 小图放不下丝带文字，退回右下小标，保证数字看得见
-        a.classList.add('tiny-chip');
-        a.style.setProperty('position', 'absolute', 'important');
-        a.style.setProperty('right', '5px', 'important');
-        a.style.setProperty('bottom', '5px', 'important');
-        a.style.setProperty('top', 'auto', 'important');
+        // 小图：还是折角丝带，但只放「汉」（条数在悬浮提示里）
+        a.classList.add('tiny');
+        const T2 = Math.max(12, Math.min(20, Math.round(m * 0.20)));
+        const p2 = Math.max(12, Math.min(30, Math.round(m * 0.13)));
+        const L2 = Math.max(46, Math.round(p2 * 1.6 + T2 * 2));
+        a.style.setProperty('display', 'inline-flex', 'important');
+        a.style.setProperty('align-items', 'center', 'important');
+        a.style.setProperty('justify-content', 'center', 'important');
+        a.style.setProperty('box-sizing', 'border-box', 'important');
+        a.style.setProperty('width', L2 + 'px', 'important');
+        a.style.setProperty('height', T2 + 'px', 'important');
+        a.style.setProperty('padding', '0', 'important');
+        a.style.setProperty('right', Math.round(p2 / 2 - L2 / 2) + 'px', 'important');
+        a.style.setProperty('top', Math.round(p2 / 2 - T2 / 2) + 'px', 'important');
         a.style.setProperty('left', 'auto', 'important');
-        a.style.setProperty('transform', 'rotate(-.6deg)', 'important');
-        a.style.setProperty('padding', '1px 5px', 'important');
-        a.style.setProperty('font-size', '10px', 'important');
+        a.style.setProperty('bottom', 'auto', 'important');
+        a.style.setProperty('transform', 'rotate(45deg)', 'important');
       } else {
         // 折角丝带：45° 斜跨右上角，切点/厚度/长度按卡片大小算
         const T = Math.max(20, Math.min(28, Math.round(m * 0.10)));
