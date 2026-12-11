@@ -54,6 +54,7 @@
   const FORUM = 'https://keylol.com/f257-1';
   const MAX_CARDS = 8;
   const STYLE_KEY = 'spb:style';
+  const MARK_KEY = 'spb:markStyle';
 
   const SOURCE_LABEL = [
     [/keylol\.com/i, '其乐帖子'],
@@ -87,6 +88,7 @@
     style: 'pill'
   };
   S.style = loadStyle();
+  S.markStyle = loadMarkStyle();
   S.sideOpen = loadSideOpen();
 
   // 显示样式：pill = 右下角角标；side = Steam 右栏信息块。切换后记住，下次打开沿用。
@@ -1502,6 +1504,144 @@
     ui.foot.appendChild(row);
   }
 
+
+  /* ===================== 列表页封面标记 ===================== */
+  // 三种样式：chip = 右下小标（默认）；bar = 底部条；ribbon = 右上丝带。off = 关闭。
+  function loadMarkStyle() {
+    try {
+      const v = localStorage.getItem(MARK_KEY);
+      return (v === 'off' || v === 'bar' || v === 'ribbon' || v === 'chip') ? v : 'chip';
+    } catch (e) { return 'chip'; }
+  }
+  function saveMarkStyle(v) { try { localStorage.setItem(MARK_KEY, v); } catch (e) { /* ignore */ } }
+
+  const MARK_CSS = `
+  /* ===== 列表页封面标记（纸片风） ===== */
+  .spb-mark{position:absolute;z-index:6;display:inline-flex;align-items:center;gap:4px;
+    background:#FBF6EA;color:#26221C;border:1px solid #26221C;border-radius:7px 5px 8px 4px / 5px 8px 4px 7px;
+    padding:2px 6px 2px 5px;font-size:11px;line-height:14px;font-family:KaiTi,STKaiti,"LXGW WenKai",serif;
+    box-shadow:1px 2px 0 rgba(0,0,0,.35);cursor:pointer;text-decoration:none;pointer-events:auto;
+    transform:rotate(-.6deg)}
+  .spb-mark .dot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+  .spb-mark.ok .dot{background:#9BD7A8}
+  .spb-mark.r18 .dot{background:#F5C46B}
+  .spb-mark .g{width:12px;height:12px;flex:none;background:#26221C;
+    -webkit-mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAwIDEwMDAnPjxwYXRoIGQ9J00gODAuOTMgOTIxLjg0IFEgNDguNzggOTE4LjUxIDI0LjM5IDg5NC4xMiBRIDE2LjYzIDg4Ny40NyAxNi42MyA4ODEuOTMgUSAxNi42MyA4NzYuMzkgMzIuNzEgODY4LjA3IFEgNDguNzggODU5Ljc2IDY3LjYzIDgzNS4zNyBRIDE5NC4wMSA2NzEuMjkgMjY4LjI5IDU0My43OSBRIDI4Ny4xNCA1MTMuODYgMjk5LjMzIDUxMy44NiBRIDMwOC4yMCA1MTMuODYgMzA4LjIwIDUzMS4wNCBRIDMwOC4yMCA1NDguMjMgMjU2LjY1IDY1NC4xMCBRIDIwNS4xMCA3NTkuOTggMTMxLjkzIDg3Ni4zOSBRIDExNy41MiA4OTcuNDUgMTA4LjY1IDkwOS42NSBRIDk5Ljc4IDkyMS44NCA4Ni40NyA5MjEuODQgWiBNIDE1Ny40MyA0NjAuNjQgUSA4OC42OSAzOTYuMzQgMTQuNDEgMzQ1LjM0IFEgMC4wMCAzMzUuMzcgMC4wMCAzMjguMTYgUSAwLjAwIDMyMC45NSA4LjMxIDMwNC4zMiBRIDE2LjYzIDI4Ny42OSAyNS41MCAyODcuNjkgUSAzNC4zNyAyODcuNjkgNTQuMzIgMjk5Ljg5IFEgMTA3LjU0IDMyOC43MSAxNjIuOTcgMzcxLjk1IFEgMjE4LjQwIDQxNS4xOSAyMTguNDAgNDI5LjYwIFEgMjE4LjQwIDQ0NC4wMSAyMDMuOTkgNDU4Ljk4IFEgMTg5LjU4IDQ3My45NSAxODEuMjYgNDczLjk1IFEgMTcyLjk1IDQ3My45NSAxNTcuNDMgNDYwLjY0IFogTSAyNTQuOTkgMjQxLjEzIFEgMjA4LjQzIDE4NC41OSAxMjQuMTcgMTA1Ljg4IFEgMTA5Ljc2IDkyLjU3IDExMC44NiA4My4xNSBRIDExMS45NyA3My43MyAxMjIuNTEgNjEuNTMgUSAxMzMuMDQgNDkuMzMgMTQzLjAyIDUwLjQ0IFEgMTUyLjk5IDUxLjU1IDE3NS4xNyA2Ny42MyBRIDE5Ny4zNCA4My43MCAzMDQuODggMTkyLjM1IFEgMzE4LjE4IDIwNi43NiAzMTcuNjMgMjEzLjQxIFEgMzE3LjA3IDIyMC4wNyAzMTAuOTggMjMwLjA0IFEgMzA0Ljg4IDI0MC4wMiAyOTQuOTAgMjQ4Ljg5IFEgMjg0LjkyIDI1Ny43NiAyNzcuMTYgMjU2LjY1IFEgMjY5LjQwIDI1NS41NCAyNTQuOTkgMjQxLjEzIFogTSA3OTQuOTAgMTA0Ljc3IEwgODEwLjQyIDEwMy42NiBRIDgzOC4xNCAxMDMuNjYgODUwLjMzIDEyOS4xNiBRIDg1NS44OCAxMzkuMTQgODU1Ljg4IDE0NS43OSBRIDg1NS44OCAxNTIuNDQgODUwLjMzIDE1OS4wOSBRIDg0NC43OSAxNjUuNzQgODQzLjY4IDE3MC4xOCBRIDc4MS42MCAzNzguNjAgNjU3LjQzIDU2MC40MiBRIDgwMS41NSA3NTIuMjIgOTg3LjgwIDg4NC4xNSBRIDEwMDAuMDAgODkxLjkxIDEwMDAuMDAgOTAwLjIyIFEgMTAwMC4wMCA5MDguNTQgOTc4LjM4IDkyNi4yNyBRIDk1Ni43NiA5NDQuMDEgOTQyLjM1IDk0NC4wMSBRIDkyNy45NCA5NDQuMDEgOTIxLjI5IDkzNy4zNiBRIDc1My44OCA3OTUuNDUgNjE3LjUyIDYxNi45NiBRIDQ5NS41NyA3NzkuOTMgMzY2Ljk2IDg3Ni4zOSBRIDMxNC44NiA5MTUuMTkgMjgxLjYwIDkzMi45MyBRIDI0OC4zNCA5NTAuNjcgMjQzLjM1IDk1MC42NyBRIDIzOC4zNiA5NTAuNjcgMjM4LjM2IDkzOS4wMiBRIDIzOC4zNiA5MjcuMzggMjYzLjg2IDkwNi4zMiBRIDQ0NS42OCA3NTcuNzYgNTc3LjYxIDU2Mi42NCBRIDQ3My4zOSA0MDkuNjUgNDI0LjYxIDI5My4yNCBRIDQwNS43NiAyNDcuNzggNDA1Ljc2IDIzNy44MCBRIDQwNS43NiAyMjcuODMgNDIxLjg0IDIyMS43MyBRIDQzNy45MiAyMTUuNjMgNDQ5LjU2IDIxNS42MyBRIDQ2MS4yMCAyMTUuNjMgNDY4Ljk2IDIzMy4zNyBRIDU0Mi4xMyAzOTEuOTEgNjE2LjQxIDUwMy44OCBRIDcyNy4yNyAzMjIuMDYgNzY2LjA4IDE2Ny45NiBMIDQ0MS4yNCAxODcuOTIgUSA0MzAuMTYgMTg5LjAyIDQyMC4xOCAxODkuMDIgTCA0MDQuNjYgMTg5LjAyIFEgMzg1LjgxIDE4OS4wMiAzNzUuMjggMTc5LjA1IFEgMzY0Ljc1IDE2OS4wNyAzNTQuMjEgMTUxLjMzIFEgMzQzLjY4IDEzMy41OSAzNDMuNjggMTI2Ljk0IFEgMzQzLjY4IDEyMC4yOSAzNDkuMjIgMTIwLjI5IEwgMzU0Ljc3IDEyMC4yOSBRIDQwMy41NSAxMjQuNzIgNDA0LjY2IDEyNC43MiBMIDQxNS43NCAxMjQuNzIgWicgZmlsbD0nIzAwMCcvPjwvc3ZnPg==") center/contain no-repeat;mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAwIDEwMDAnPjxwYXRoIGQ9J00gODAuOTMgOTIxLjg0IFEgNDguNzggOTE4LjUxIDI0LjM5IDg5NC4xMiBRIDE2LjYzIDg4Ny40NyAxNi42MyA4ODEuOTMgUSAxNi42MyA4NzYuMzkgMzIuNzEgODY4LjA3IFEgNDguNzggODU5Ljc2IDY3LjYzIDgzNS4zNyBRIDE5NC4wMSA2NzEuMjkgMjY4LjI5IDU0My43OSBRIDI4Ny4xNCA1MTMuODYgMjk5LjMzIDUxMy44NiBRIDMwOC4yMCA1MTMuODYgMzA4LjIwIDUzMS4wNCBRIDMwOC4yMCA1NDguMjMgMjU2LjY1IDY1NC4xMCBRIDIwNS4xMCA3NTkuOTggMTMxLjkzIDg3Ni4zOSBRIDExNy41MiA4OTcuNDUgMTA4LjY1IDkwOS42NSBRIDk5Ljc4IDkyMS44NCA4Ni40NyA5MjEuODQgWiBNIDE1Ny40MyA0NjAuNjQgUSA4OC42OSAzOTYuMzQgMTQuNDEgMzQ1LjM0IFEgMC4wMCAzMzUuMzcgMC4wMCAzMjguMTYgUSAwLjAwIDMyMC45NSA4LjMxIDMwNC4zMiBRIDE2LjYzIDI4Ny42OSAyNS41MCAyODcuNjkgUSAzNC4zNyAyODcuNjkgNTQuMzIgMjk5Ljg5IFEgMTA3LjU0IDMyOC43MSAxNjIuOTcgMzcxLjk1IFEgMjE4LjQwIDQxNS4xOSAyMTguNDAgNDI5LjYwIFEgMjE4LjQwIDQ0NC4wMSAyMDMuOTkgNDU4Ljk4IFEgMTg5LjU4IDQ3My45NSAxODEuMjYgNDczLjk1IFEgMTcyLjk1IDQ3My45NSAxNTcuNDMgNDYwLjY0IFogTSAyNTQuOTkgMjQxLjEzIFEgMjA4LjQzIDE4NC41OSAxMjQuMTcgMTA1Ljg4IFEgMTA5Ljc2IDkyLjU3IDExMC44NiA4My4xNSBRIDExMS45NyA3My43MyAxMjIuNTEgNjEuNTMgUSAxMzMuMDQgNDkuMzMgMTQzLjAyIDUwLjQ0IFEgMTUyLjk5IDUxLjU1IDE3NS4xNyA2Ny42MyBRIDE5Ny4zNCA4My43MCAzMDQuODggMTkyLjM1IFEgMzE4LjE4IDIwNi43NiAzMTcuNjMgMjEzLjQxIFEgMzE3LjA3IDIyMC4wNyAzMTAuOTggMjMwLjA0IFEgMzA0Ljg4IDI0MC4wMiAyOTQuOTAgMjQ4Ljg5IFEgMjg0LjkyIDI1Ny43NiAyNzcuMTYgMjU2LjY1IFEgMjY5LjQwIDI1NS41NCAyNTQuOTkgMjQxLjEzIFogTSA3OTQuOTAgMTA0Ljc3IEwgODEwLjQyIDEwMy42NiBRIDgzOC4xNCAxMDMuNjYgODUwLjMzIDEyOS4xNiBRIDg1NS44OCAxMzkuMTQgODU1Ljg4IDE0NS43OSBRIDg1NS44OCAxNTIuNDQgODUwLjMzIDE1OS4wOSBRIDg0NC43OSAxNjUuNzQgODQzLjY4IDE3MC4xOCBRIDc4MS42MCAzNzguNjAgNjU3LjQzIDU2MC40MiBRIDgwMS41NSA3NTIuMjIgOTg3LjgwIDg4NC4xNSBRIDEwMDAuMDAgODkxLjkxIDEwMDAuMDAgOTAwLjIyIFEgMTAwMC4wMCA5MDguNTQgOTc4LjM4IDkyNi4yNyBRIDk1Ni43NiA5NDQuMDEgOTQyLjM1IDk0NC4wMSBRIDkyNy45NCA5NDQuMDEgOTIxLjI5IDkzNy4zNiBRIDc1My44OCA3OTUuNDUgNjE3LjUyIDYxNi45NiBRIDQ5NS41NyA3NzkuOTMgMzY2Ljk2IDg3Ni4zOSBRIDMxNC44NiA5MTUuMTkgMjgxLjYwIDkzMi45MyBRIDI0OC4zNCA5NTAuNjcgMjQzLjM1IDk1MC42NyBRIDIzOC4zNiA5NTAuNjcgMjM4LjM2IDkzOS4wMiBRIDIzOC4zNiA5MjcuMzggMjYzLjg2IDkwNi4zMiBRIDQ0NS42OCA3NTcuNzYgNTc3LjYxIDU2Mi42NCBRIDQ3My4zOSA0MDkuNjUgNDI0LjYxIDI5My4yNCBRIDQwNS43NiAyNDcuNzggNDA1Ljc2IDIzNy44MCBRIDQwNS43NiAyMjcuODMgNDIxLjg0IDIyMS43MyBRIDQzNy45MiAyMTUuNjMgNDQ5LjU2IDIxNS42MyBRIDQ2MS4yMCAyMTUuNjMgNDY4Ljk2IDIzMy4zNyBRIDU0Mi4xMyAzOTEuOTEgNjE2LjQxIDUwMy44OCBRIDcyNy4yNyAzMjIuMDYgNzY2LjA4IDE2Ny45NiBMIDQ0MS4yNCAxODcuOTIgUSA0MzAuMTYgMTg5LjAyIDQyMC4xOCAxODkuMDIgTCA0MDQuNjYgMTg5LjAyIFEgMzg1LjgxIDE4OS4wMiAzNzUuMjggMTc5LjA1IFEgMzY0Ljc1IDE2OS4wNyAzNTQuMjEgMTUxLjMzIFEgMzQzLjY4IDEzMy41OSAzNDMuNjggMTI2Ljk0IFEgMzQzLjY4IDEyMC4yOSAzNDkuMjIgMTIwLjI5IEwgMzU0Ljc3IDEyMC4yOSBRIDQwMy41NSAxMjQuNzIgNDA0LjY2IDEyNC43MiBMIDQxNS43NCAxMjQuNzIgWicgZmlsbD0nIzAwMCcvPjwvc3ZnPg==") center/contain no-repeat}
+  .spb-mark .num{font-size:10px;opacity:.85;margin-left:1px}
+  .spb-mark-box{position:absolute;overflow:hidden;pointer-events:none;z-index:5;border-radius:2px}
+  .spb-mark.chip{right:6px;bottom:6px}
+  .spb-mark.bar{left:0;right:0;bottom:0;border-radius:0;border-left:0;border-right:0;border-bottom:0;
+    transform:none;box-shadow:0 -1px 0 rgba(0,0,0,.3);padding:3px 8px;justify-content:center}
+  .spb-mark.ribbon{top:9px;right:-34px;transform:rotate(45deg);padding:2px 34px;border-radius:0;
+    box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap}
+`;
+  function ensureMarkCss() {
+    if (document.getElementById('spb-mark-css')) return;
+    const st = document.createElement('style');
+    st.id = 'spb-mark-css';
+    st.textContent = MARK_CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  let markBusy = false;
+  function markEntry(id) { return S.slim && S.slim[id]; }
+
+  async function ensureIndexForMarks() {
+    if (Object.keys(S.slim).length) return true;
+    try {
+      const p = await loadSlim();
+      S.meta = p.meta || S.meta;
+      S.slim = p.slim || {};
+      return Object.keys(S.slim).length > 0;
+    } catch (e) { return false; }
+  }
+
+  function markTarget(anchor) {
+    let el = anchor;
+    for (let i = 0; i < 8 && el; i++) {
+      if (el.getAttribute && el.getAttribute('data-ds-appid')) return el;
+      if (el.classList && (el.classList.contains('capsule') || el.classList.contains('search_result_row') ||
+          el.classList.contains('salepreview') || el.classList.contains('wishlist_row') ||
+          el.classList.contains('recommendation_card') || el.classList.contains('store_capsule'))) return el;
+      el = el.parentElement;
+    }
+    const p = anchor.closest && anchor.closest('div');
+    return p || anchor.parentElement;
+  }
+
+  function decorateCapsule(anchor) {
+    ensureMarkCss();
+    const m = /^\/app\/(\d+)/.exec(anchor.getAttribute('href') || '');
+    if (!m) return;
+    const id = m[1];
+    const entry = markEntry(id);
+    if (!entry) return;
+    const box = markTarget(anchor);
+    if (!box || box.querySelector('.spb-mark') || box.closest('#spb-root')) return;
+    const cn = Number(entry[1]) || 0, r18 = Number(entry[2]) || 0;
+    if (!cn && !r18) return;
+    const kind = cn ? 'ok' : 'r18';
+    const label = cn ? `${cn}` : `${r18}`;
+    const a = newEl('a', {
+      class: 'spb-mark ' + S.markStyle + ' ' + kind,
+      href: '/app/' + id + '/',
+      title: `${entry[0] || id}：` + (cn ? `汉化补丁 ${cn} 条` : '') + (cn && r18 ? '，' : '') + (r18 ? `R18 补丁 ${r18} 条` : '') + '（点击进入商店页）',
+      'data-spb-mark': id
+    });
+    a.appendChild(newEl('span', { class: 'dot' }));
+    a.appendChild(newEl('span', { class: 'g' }));
+    if (S.markStyle !== 'bar') a.appendChild(newEl('span', { class: 'num', text: label }));
+    else a.appendChild(newEl('span', { class: 'num', text: (cn ? `有汉化 · ${cn} 条补丁` : `仅 R18 · ${r18} 条`) }));
+    if (!a.style) { /* noop */ }
+    const cs = window.getComputedStyle(box);
+    if (cs.position === 'static') box.style.position = 'relative';
+    a.addEventListener('click', (ev) => { ev.stopPropagation(); });
+    // 用一层裁剪盒贴住封面图，避免丝带/底条溢出
+    const img = anchor.querySelector('img') || box.querySelector('img');
+    if (img) {
+      const br = box.getBoundingClientRect(), ir = img.getBoundingClientRect();
+      const holder = newEl('div', { class: 'spb-mark-box' });
+      holder.style.left = Math.round(ir.left - br.left) + 'px';
+      holder.style.top = Math.round(ir.top - br.top) + 'px';
+      holder.style.width = Math.round(ir.width) + 'px';
+      holder.style.height = Math.round(ir.height) + 'px';
+      box.appendChild(holder);
+      holder.appendChild(a);
+    } else {
+      box.appendChild(a);
+    }
+  }
+
+  function markScan() {
+    if (S.markStyle === 'off') return;
+    if (!/store\.steampowered\.com$/.test(location.hostname)) return;
+    if (appid()) return; // 游戏页交给面板
+    const anchors = document.querySelectorAll('a[href^="/app/"]');
+    if (!anchors.length || markBusy) return;
+    markBusy = true;
+    ensureIndexForMarks().then((ok) => {
+      markBusy = false;
+      if (!ok) return;
+      let n = 0;
+      anchors.forEach((a) => { try { decorateCapsule(a); n++; } catch (e) { /* ignore */ } });
+      if (n && !markObserver) {
+        markObserver = new MutationObserver(() => { if (!markTimer) markTimer = setTimeout(() => { markTimer = 0; markScan(); }, 600); });
+        markObserver.observe(document.body, { childList: true, subtree: true });
+      }
+    }).catch(() => { markBusy = false; });
+  }
+  let markObserver = null, markTimer = 0;
+
+  function cycleMarkStyle() {
+    const order = ['chip', 'bar', 'ribbon', 'off'];
+    const next = order[(order.indexOf(S.markStyle) + 1) % order.length];
+    S.markStyle = next;
+    saveMarkStyle(next);
+    document.querySelectorAll('.spb-mark').forEach((el) => el.remove());
+    if (next !== 'off') markScan();
+    return ({ chip: '右下小标', bar: '底部条', ribbon: '丝带', off: '关闭' })[next];
+  }
+
   /* =========================== 生命周期 =========================== */
   function detach() {
     const old = document.getElementById('spb-root');
@@ -1511,7 +1651,7 @@
 
   async function boot() {
     const id = appid();
-    if (!id) return;
+    if (!id) { markScan(); return; }
     if (S.ready && id === S.appid && S.ui && S.ui.host && S.ui.host.isConnected) {
       render();
       return;
@@ -1552,7 +1692,7 @@
       if (location.href === lastHref) return;
       lastHref = location.href;
       if (appid()) setTimeout(boot, 300);
-      else detach();
+      else { detach(); markScan(); }
     }, 800);
   }
 
@@ -1667,6 +1807,10 @@
       GM_registerMenuCommand('重新渲染角标', needPage(() => {
         detach(); S.appid = null; boot(); toast('已重新渲染');
       }));
+      GM_registerMenuCommand('切换封面标记样式（右下小标 / 底部条 / 丝带 / 关）', () => {
+        const label = cycleMarkStyle();
+        toast('封面标记：' + label);
+      });
       GM_registerMenuCommand('切换显示样式（角标 / 侧栏）', needPage(() => {
         const next = (S.style === 'side') ? 'pill' : 'side';
         setStyle(next); toast(next === 'side' ? '已切换到侧栏样式' : '已切换到角标样式');
@@ -1693,4 +1837,6 @@
 
   boot();
   watch();
+  setInterval(markScan, 2500);
+  markScan();
 })();
