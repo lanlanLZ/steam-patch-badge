@@ -54,9 +54,10 @@
     },
     "20920|http://pan.baidu.com/s/1qXfsxHy": {
       "dl": "alt",
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-11",
       "origin": "issue",
-      "issue": 13
+      "issue": 21,
+      "title": "巫师2加强版简体中文补丁1.3（冬青黑体简体修正，也适用于繁体）"
     },
     "1150640|https://url93.ctfile.com/fs/2014893-433106415": {
       "dl": "dead",
@@ -150,6 +151,33 @@
       "origin": "issue",
       "issue": 19,
       "title": "Bioshock Infinite 生化奇兵 無限 - 個人繁體中文化 20.3.4 (修正官方的中文化)"
+    },
+    "20900|https://pan.baidu.com/s/1mrUNTjuRGG9R66hnvBJ49Q": {
+      "dl": "ok",
+      "title": "关于巫师增强版繁中 无字闪退定屏坏档的解决办法",
+      "checked_at": "2026-12-11",
+      "origin": "issue",
+      "issue": 21
+    },
+    "20900|https://keylol.com/t1054472-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-11",
+      "origin": "issue",
+      "issue": 21
+    },
+    "292030|https://url61.ctfile.com/d/13769461-53827810-ea769d?p=1227": {
+      "dl": "ok",
+      "title": "巫师3次世代字行间距扩大Mod",
+      "checked_at": "2026-12-11",
+      "origin": "issue",
+      "issue": 21
+    },
+    "292030|https://url61.ctfile.com/d/13769461-53777842-823a80?p=1227": {
+      "dl": "ok",
+      "title": "巫师3次世代中文字体MOD-霞鹜文楷-简体&繁体",
+      "checked_at": "2026-12-11",
+      "origin": "issue",
+      "issue": 21
     }
   },
   "aliases": {},
