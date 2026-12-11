@@ -126,7 +126,7 @@
 
   <header class="hero">
     <h1 class="hero-title"><img class="logo" src="docs/logo/icon-96.png" alt="">Steam 汉化补丁角标</h1>
-    <p class="sub">本项目为油猴脚本，使用后 Steam 商店页右下角会多一个小角标，可显示该游戏在补丁库有无汉化、R18 等补丁。脚本只做索引，补丁不存仓库也不经本项目转发。</p>
+    <p class="sub">一个油猴脚本：在 Steam 商店页右下角显示这款游戏有没有汉化补丁、去哪下载。补丁文件不存本仓库，也不经本项目转发。</p>
 
     <div class="cta">
       <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装联网版（4.2.2）</a>
@@ -145,7 +145,7 @@
   </header>
 
   <section class="stats">
-    <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2792 款游戏、4459 条补丁、9 条作者实测、5 条社区实测">
+    <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2792 款游戏、4459 条补丁、9 条作者实测、28 条社区实测">
   </section>
 
   <section>
@@ -154,8 +154,8 @@
     <div class="grid g2">
       <div class="card"><span class="ico">●</span><h3>一眼看到有没有汉化</h3><p>右下角小角标直接给出补丁数，颜色和脚本里那盏灯一致：绿＝库里有、琥珀＝只有 R18、灰＝库里没收录。</p></div>
       <div class="card"><span class="ico">▤</span><h3>两种样式，随时切换</h3><p>默认是右下角浮动角标；也可以在面板底栏或篡改猴菜单里切换成右侧栏样式，放在「语言」信息下方。</p></div>
-      <div class="card"><span class="ico">⟳</span><h3>数据在线更新</h3><p>脚本内嵌精简索引、详情按需拉取。数据更新不用等脚本发版，底栏会显示 <code>数据 1.2.6 · r7</code>。</p></div>
-      <div class="card"><span class="ico">✓</span><h3>标记能打开，帮着维护</h3><p>点「实测」标记下载页能不能开，结果存在本地，下次拉数据时一并上报，由维护者合并进公开数据。</p></div>
+      <div class="card"><span class="ico">⟳</span><h3>数据在线更新</h3><p>脚本内嵌精简索引、详情按需拉取。数据更新不用等脚本发版，底栏会显示 <code>数据 1.2.6 · r14</code>。</p></div>
+      <div class="card"><span class="ico">✓</span><h3>标记能打开，帮着维护</h3><p>点「实测?」标记下载页能不能开。结果先存本地，在菜单里「复制我的实测结果」交上去，维护者审完才进公开数据。</p></div>
     </div>
     <div class="legend">
       <div class="legend-row"><span class="pill-mock ok"><i class="dot"></i>补丁 5</span><span class="desc">库里有 5 条；数字是补丁条数，不是「有 5 个汉化」。</span></div>
@@ -184,7 +184,7 @@
     <h2>安装</h2>
     <ol class="steps">
       <li><b>装篡改猴</b>：Chrome / Edge 打开 <a href="https://www.tampermonkey.net/">tampermonkey.net</a>，按浏览器装扩展。</li>
-      <li><b>装脚本</b>：按需二选一——点顶部「安装联网版」或「安装离线版」，篡改猴会弹出安装页，点「安装」。两条线脚本同名，只能装一条，装另一条会替换当前脚本。</li>
+      <li><b>装脚本</b>：按需二选一：点顶部「安装联网版」或「安装离线版」，篡改猴会弹出安装页，点「安装」。两条线脚本同名，只能装一条，装另一条会替换当前脚本。</li>
       <li><b>打开任意 Steam 商店页</b>：网址形如 <code>store.steampowered.com/app/19900/</code>，右下角就会出现补丁角标。</li>
     </ol>
     <p class="meta-line">联网版数据在线更新、带作者/社区实测；离线版把补丁库全量数据打进脚本，断网也能查，只在 3.x 线内自动更新。Steam 客户端内置浏览器不支持篡改猴，必须在 Chrome / Edge 里打开商店页。</p>
@@ -261,10 +261,10 @@
 
   <section id="community">
     <h2>帮大家把链接试一遍</h2>
-    <p class="lead">补丁库里的下载页会失效、会要登录。你试过之后留一条记录，下一个人就能少点一次。</p>
+    <p class="lead">补丁库里的下载页会失效，有的还要登录。你试过之后留一条记录，下一个人就能少踩一次坑。</p>
     <div class="card">
       <h3 style="margin:0 0 6px">两条路，任选</h3>
-      <p><b>在脚本里标</b>：面板里每条补丁的「实测?」点一下＝可打开，再点＝打不开，标记存在本地，菜单里可「复制我的实测结果」。</p>
+      <p><b>在脚本里标</b>：面板里每条补丁的「实测?」点一下＝可打开，再点＝打不开，再点＝备用可用、原帖有另链，走完一圈回到未标。标记存在本地，菜单里「复制我的实测结果」会把它们打包成一段 JSON。</p>
       <p style="margin-top:8px"><b>在网页里交</b>：打开 <a href="community.html">提交实测</a>，填游戏和结果，会带着模板跳到 GitHub issue；没有 GitHub 账号可以点「复制内容」贴到其乐帖或群里。</p>
       <p style="margin-top:14px">
         <a class="btn primary" href="community.html">去提交实测</a>
@@ -277,7 +277,7 @@
     <h2>数据与隐私</h2>
     <div class="grid g2">
       <div class="card"><h3>数据来源</h3><p>补丁索引来自 SteamPatchLibrary（作者 Grandisoft）。脚本内只带精简索引，点开面板才按游戏拉取详情。</p></div>
-      <div class="card"><h3>什么会被上传</h3><p>只有「实测」标记：补丁键、可打开 / 打不开、时间和脚本版本。不含账号、Cookie、浏览记录。</p></div>
+      <div class="card"><h3>什么会被上传</h3><p>只有实测标记：补丁键、结论（可打开 / 打不开 / 备用可用 / 原帖有另链）、标题修正、时间和脚本版本。不含账号、Cookie、浏览记录。</p></div>
       <div class="card"><h3>断网也能用吗</h3><p>能看「有几条」，详情需要联网；拉取失败会在面板里提示，可点底栏「刷新」重试。</p></div>
       <div class="card"><h3>不喜欢的部分</h3><p>脚本可随时在篡改猴里禁用/删除；数据缓存可用菜单里的「清除数据缓存」清掉。</p></div>
     </div>
