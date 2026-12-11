@@ -1635,14 +1635,88 @@
   }
   let markObserver = null, markTimer = 0;
 
+  /* =========================== 设置面板 =========================== */
+  let stUi = null;
+  const SET_CSS = `
+    :host{all:initial}
+    .veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2147483001}
+    .box{position:fixed;z-index:2147483002;left:50%;top:22%;transform:translateX(-50%);
+      width:340px;max-width:calc(100vw - 32px);background:#1b2735;color:#c7d5e0;
+      border:1px solid #33465c;border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.5);
+      font:13px/1.5 "Microsoft YaHei",system-ui,sans-serif;padding:14px 16px 12px}
+    .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .hd b{font-size:14px;color:#eaf1fb}
+    .x{background:none;border:0;color:#8fa6bd;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
+    .x:hover{color:#eaf1fb}
+    .lbl{font-size:12px;color:#8fa6bd;margin:10px 0 6px}
+    .opt{display:block;width:100%;text-align:left;margin:0 0 6px;padding:7px 10px;cursor:pointer;
+      background:#16212e;border:1px solid #2a3a4d;border-radius:7px;color:#c7d5e0;
+      font:13px/1.4 inherit;position:relative}
+    .opt .d{display:block;font-size:11.5px;color:#7f95ab;margin-top:1px}
+    .opt:hover{border-color:#3d5570}
+    .opt.on{border-color:#ffcb3d;background:#22303f;color:#fff}
+    .opt.on::after{content:"✓";position:absolute;right:10px;top:7px;color:#ffcb3d;font-weight:700}
+    .ft{display:flex;align-items:center;justify-content:space-between;margin-top:12px;border-top:1px solid #263546;padding-top:10px}
+    .hint{font-size:11.5px;color:#7f95ab}
+    .ok{background:#2a6f97;border:1px solid #3d8ab5;color:#fff;border-radius:6px;padding:5px 14px;cursor:pointer;font:13px inherit}
+    .ok:hover{background:#3280ad}
+  `;
+  function openSettings() {
+    if (stUi && stUi.host.isConnected) { stUi.refresh(); return; }
+    const host = document.createElement('div');
+    host.id = 'spb-settings';
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<style>' + SET_CSS + '</style>'
+      + '<div class="veil"></div>'
+      + '<div class="box" role="dialog" aria-label="角标设置">'
+      + '  <div class="hd"><b>角标设置</b><button class="x" title="关闭">×</button></div>'
+      + '  <div class="lbl">页面显示样式</div>'
+      + '  <button class="opt" data-style="pill">角标<span class="d">右下角浮一小条，点开看补丁</span></button>'
+      + '  <button class="opt" data-style="side">侧栏<span class="d">嵌进 Steam 右栏，不挡内容</span></button>'
+      + '  <div class="lbl">列表页封面标记</div>'
+      + '  <button class="opt" data-mark="chip">右下小标<span class="d">默认</span></button>'
+      + '  <button class="opt" data-mark="bar">底部条</button>'
+      + '  <button class="opt" data-mark="ribbon">右上丝带</button>'
+      + '  <button class="opt" data-mark="off">关闭</button>'
+      + '  <div class="ft"><span class="hint">改完立即生效，自动记住</span><button class="ok">完成</button></div>'
+      + '</div>';
+    document.documentElement.appendChild(host);
+
+    const close = () => { try { host.remove(); } catch (e) {} stUi = null; };
+    const refresh = () => {
+      root.querySelectorAll('[data-style]').forEach((b) => b.classList.toggle('on', b.dataset.style === S.style));
+      root.querySelectorAll('[data-mark]').forEach((b) => b.classList.toggle('on', b.dataset.mark === (S.markStyle || 'chip')));
+    };
+    root.querySelector('.veil').addEventListener('click', close);
+    root.querySelector('.x').addEventListener('click', close);
+    root.querySelector('.ok').addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); }, true);
+    root.querySelectorAll('[data-style]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.style !== S.style) setStyle(b.dataset.style);
+      refresh();
+    }));
+    root.querySelectorAll('[data-mark]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.mark;
+      if (v !== S.markStyle) applyMarkStyle(v);
+      refresh();
+    }));
+    refresh();
+    stUi = { host, refresh };
+  }
+  function applyMarkStyle(v) {
+    v = (v === 'bar' || v === 'ribbon' || v === 'off') ? v : 'chip';
+    S.markStyle = v;
+    saveMarkStyle(v);
+    document.querySelectorAll('.spb-mark').forEach((el) => el.remove());
+    if (v !== 'off') markScan();
+  }
+  try { window.__spbSettings = openSettings; } catch (e) {}
+
   function cycleMarkStyle() {
     const order = ['chip', 'bar', 'ribbon', 'off'];
     const next = order[(order.indexOf(S.markStyle) + 1) % order.length];
-    S.markStyle = next;
-    saveMarkStyle(next);
-    document.querySelectorAll('.spb-mark').forEach((el) => el.remove());
-    if (next !== 'off') markScan();
-    return ({ chip: '右下小标', bar: '底部条', ribbon: '丝带', off: '关闭' })[next];
+    applyMarkStyle(next);
+    return ({ chip: '右下小标', bar: '底部条', ribbon: '右上丝带', off: '关闭' })[next];
   }
 
   /* =========================== 生命周期 =========================== */
@@ -1810,14 +1884,7 @@
       GM_registerMenuCommand('重新渲染角标', needPage(() => {
         detach(); S.appid = null; boot(); toast('已重新渲染');
       }));
-      GM_registerMenuCommand('切换封面标记样式（右下小标 / 底部条 / 右上丝带 / 关）', () => {
-        const label = cycleMarkStyle();
-        toast('封面标记：' + label);
-      });
-      GM_registerMenuCommand('切换显示样式（角标 / 侧栏）', needPage(() => {
-        const next = (S.style === 'side') ? 'pill' : 'side';
-        setStyle(next); toast(next === 'side' ? '已切换到侧栏样式' : '已切换到角标样式');
-      }));
+      GM_registerMenuCommand('设置（显示样式 / 封面标记）', () => openSettings());
       GM_registerMenuCommand('刷新补丁数据', needPage(() => {
         try { gmSet(CACHE_INDEX, null); } catch (e) {}
         S.games = {}; S.src = null;
