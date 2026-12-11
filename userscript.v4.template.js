@@ -1532,8 +1532,10 @@
   .spb-mark.chip{right:6px;bottom:6px}
   .spb-mark.bar{left:0;right:0;bottom:0;border-radius:0;border-left:0;border-right:0;border-bottom:0;
     transform:none;box-shadow:0 -1px 0 rgba(0,0,0,.3);padding:3px 8px;justify-content:center}
-  .spb-mark.ribbon{top:22px;right:22px;transform:translate(50%,-50%) rotate(45deg);padding:2px 34px;border-radius:0;
-    box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap}
+  .spb-mark.ribbon{border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap;overflow:hidden}
+  .spb-mark.ribbon.big{font-size:11px}
+  .spb-mark.ribbon.tiny{font-size:9px;gap:2px}
+  .spb-mark.ribbon.tiny .num{display:none}
 `;
   function ensureMarkCss() {
     if (document.getElementById('spb-mark-css')) return;
@@ -1576,8 +1578,25 @@
     const id = m[1];
     const entry = markEntry(id);
     if (!entry) return;
-    const box = markTarget(anchor);
+    let box = markTarget(anchor);
     if (!box || box.querySelector('.spb-mark') || box.closest('#spb-root')) return;
+    // 搜索结果这类「整行是一个链接」的布局：改用封面小图所在容器，别把标记贴到整行右上角
+    const rowCap = anchor.querySelector('.search_capsule');
+    if (rowCap) {
+      box = rowCap;
+    } else {
+      const probe = anchor.querySelector('img');
+      if (probe) {
+        const ir0 = probe.getBoundingClientRect(), br0 = box.getBoundingClientRect();
+        if (br0.height > 0 && ir0.height > 0 && ir0.height < br0.height * 0.75) {
+          const cap = probe.parentElement;
+          if (cap && !cap.closest('#spb-root')) box = cap;
+        }
+      }
+    }
+    const boxRect0 = box.getBoundingClientRect();
+    if (boxRect0.width < 40 || boxRect0.height < 40) return;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
     const cn = Number(entry[1]) || 0, r18 = Number(entry[2]) || 0;
     if (!cn && !r18) return;
     const kind = cn ? 'ok' : 'r18';
@@ -1588,6 +1607,45 @@
       title: `${entry[0] || id}：` + (cn ? `汉化补丁 ${cn} 条` : '') + (cn && r18 ? '，' : '') + (r18 ? `R18 补丁 ${r18} 条` : '') + '（点击进入商店页）',
       'data-spb-mark': id
     });
+    // 内联定位：站点样式里有 a{position:relative!important} 之类，类选择器压不住
+    a.style.setProperty('position', 'absolute', 'important');
+    a.style.setProperty('z-index', '6', 'important');
+    const _st = S.markStyle;
+    if (_st === 'ribbon') {
+      // 经典折角丝带：45° 斜跨右上角；厚度、切点、长度都按卡片大小算
+      const W = box.getBoundingClientRect().width;
+      const H = box.getBoundingClientRect().height;
+      const m = Math.min(W, H);
+      const tiny = m < 110;
+      const T = tiny ? 13 : Math.max(15, Math.min(24, Math.round(m * 0.085)));   // 带子厚度
+      const p = tiny ? 15 : Math.max(18, Math.min(64, Math.round(m * 0.13)));    // 切点离角的距离
+      const L = tiny ? 52 : Math.max(64, Math.round(p * 1.6 + T * 2));           // 带子长度
+      a.classList.toggle('tiny', tiny);
+      a.classList.toggle('big', m >= 420);
+      a.style.setProperty('width', L + 'px', 'important');
+      a.style.setProperty('box-sizing', 'border-box', 'important');
+      a.style.setProperty('justify-content', 'center', 'important');
+      a.style.setProperty('padding', '0', 'important');
+      a.style.setProperty('line-height', T + 'px', 'important');
+      a.style.setProperty('height', T + 'px', 'important');
+      a.style.setProperty('top', (Math.round(p / 2) - Math.round(T / 2)) + 'px', 'important');
+      a.style.setProperty('right', (Math.round(p / 2) - Math.round(L / 2)) + 'px', 'important');
+      a.style.setProperty('left', 'auto', 'important');
+      a.style.setProperty('bottom', 'auto', 'important');
+      a.style.setProperty('transform', 'rotate(45deg)', 'important');
+    } else if (_st === 'bar') {
+      a.style.setProperty('left', '0', 'important');
+      a.style.setProperty('right', '0', 'important');
+      a.style.setProperty('bottom', '0', 'important');
+      a.style.setProperty('top', 'auto', 'important');
+      a.style.setProperty('transform', 'none', 'important');
+    } else {
+      a.style.setProperty('right', '6px', 'important');
+      a.style.setProperty('bottom', '6px', 'important');
+      a.style.setProperty('top', 'auto', 'important');
+      a.style.setProperty('left', 'auto', 'important');
+      a.style.setProperty('transform', 'rotate(-.6deg)', 'important');
+    }
     a.appendChild(newEl('span', { class: 'dot' }));
     a.appendChild(newEl('span', { class: 'g' }));
     if (S.markStyle !== 'bar') a.appendChild(newEl('span', { class: 'num', text: label }));
@@ -1600,7 +1658,7 @@
     const img = anchor.querySelector('img') || box.querySelector('img');
     const br = box.getBoundingClientRect();
     let left = 0, top = 0, w = br.width, h = br.height;
-    if (img) {
+    if (img && S.markStyle !== 'ribbon') {
       const ir = img.getBoundingClientRect();
       if (ir.width * ir.height > br.width * br.height * 0.4) {
         left = ir.left - br.left; top = ir.top - br.top; w = ir.width; h = ir.height;
