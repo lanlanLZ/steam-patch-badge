@@ -623,7 +623,7 @@
     ui.mode = 'pill';
     S.ui = ui;
 
-    pill.addEventListener('click', () => toggle(true));
+    pill.addEventListener('click', () => toggle(!(S.ui && S.ui.panel.classList.contains('open'))));
     close.addEventListener('click', () => toggle(false));
     reload.addEventListener('click', (e) => { e.stopPropagation(); render(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); }, true);
