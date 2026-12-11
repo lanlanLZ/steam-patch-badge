@@ -1,5 +1,11 @@
 # 更新记录
 
+## 4.1.11
+
+- 图标地址从 `raw.githubusercontent.com` 换成 GitHub Pages 直链（`lanlanLZ.github.io/.../icon-128.png`）：raw 取图在部分网络下会失败，Tampermonkey 就只剩默认问号
+- 4.1.10 试过的 data URI 内嵌方案没有生效，已弃用
+- 注意：Tampermonkey 的脚本图标只在**安装时**取一次，更新不会重拉。升级到 4.1.11 后如果还是问号，把脚本删掉，从安装页重装一次
+
 ## 4.1.10
 
 - 脚本图标改成**内嵌 data URI**：以前 `@icon` 指向 `raw.githubusercontent.com`，国内网络拉取经常失败，Tampermonkey 列表里就只剩下一个默认问号。现在图标跟着脚本本体走，不再联网取图

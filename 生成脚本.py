@@ -369,6 +369,7 @@ def next_script_version(data_hash, explicit=None, manager_version=None):
     return ver
 
 
+ICON_URL = 'https://lanlanLZ.github.io/steam-patch-badge/docs/logo/icon-128.png'
 ICON_PNG = os.path.join(HERE, 'docs', 'logo', 'icon-96.png')
 
 
@@ -427,9 +428,8 @@ def build(config_dir, out, version=None, manager_version=None, download_url=None
 
     ver = next_script_version(payload['meta']['hash'], version, manager)  # 用识别到的管理器版本
     script = re.sub(r'(//\s*@version\s+).*', lambda m: m.group(1) + ver, script, count=1)
-    uri = icon_data_uri()
-    if uri:
-        script = re.sub(r'(//\s*@icon\s+).*', lambda m: m.group(1) + uri, script, count=1)
+    # Tampermonkey 对 data URI 的 @icon 支持不稳；jsDelivr 本机不可达，改用 GitHub Pages 直链
+    script = re.sub(r'(//\s*@icon\s+).*', lambda m: m.group(1) + ICON_URL, script, count=1)
     if download_url and '@downloadURL' not in script:
         url = download_url.strip()
         script = script.replace(
@@ -524,9 +524,8 @@ def build_slim(config_dir, out, version='4.0.0', manager_version=None, download_
     wrapped = "'\n    + '".join(packed[i:i + 100] for i in range(0, len(packed), 100))
     script = template.replace('__SPB_DATA__', wrapped, 1)
     script = re.sub(r'(//\s*@version\s+).*', lambda m: m.group(1) + version, script, count=1)
-    uri = icon_data_uri()
-    if uri:
-        script = re.sub(r'(//\s*@icon\s+).*', lambda m: m.group(1) + uri, script, count=1)
+    # Tampermonkey 对 data URI 的 @icon 支持不稳；jsDelivr 本机不可达，改用 GitHub Pages 直链
+    script = re.sub(r'(//\s*@icon\s+).*', lambda m: m.group(1) + ICON_URL, script, count=1)
     url = (download_url or ONLINE_RAW).strip()
     if url:
         extra = '// @downloadURL  %s\n// @updateURL    %s\n' % (url, url)
