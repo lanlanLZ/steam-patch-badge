@@ -3,7 +3,7 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.4.4
+// @version      4.4.5
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -38,7 +38,7 @@
    */
   const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXDABd4KwmmPCCnJvjcXg4BAzBKIWQxi0MQkIQHBtFad'
     + 'f1IKc/d4yr9w9rbB3QIp65ybS4uUMHNzc7Nte/z2tv/+rlvLqN9V/Pd32Z50xtTU7u8qvvP94P8h/N3335nao+8qfMHvv2vL6skM'
-    + 'NPjL/eEynx/+tJaXVwSiFUHfX8qjFeXl0LlT7dbS31X4IzH/99/1qJn2LvxnMBiKff9dUk11ZtVO7buKQMQfgoF90e8qIoHA/+c+'
+    + 'NPjL/eEynx/+tJaXVwRjFT7fX8qjFeXl0LlT7dbS31X4IzH/99/1qJn2LvxnMBiKff9dUk11ZtVO7buKQMQfgoF90e8qIoHA/+c+'
     + '9t/f+crLQwEYqeJ/fNfapSk/qe0P24xflGbVzPTCz/aH333v+778f36PHWPBEO1YXH1mLWz/r3myfUm2R+zl08LFsb30pHA66uw+'
     + 's/rH7NzRd9/7v/eJp8L0qVotmTS+V24bRkdbr4bDsg6+8jB7f3Fk0hk9KJxO2ksjZPsj/MX61G99emuPvyucjZHrwe++D/Cp+HyB'
     + 'GH3mlq4lOxTjgXI7aZi9FUpNd49uwpfB60XPWJD2JMMf7Lf9ME3ryRS5npfe74uxseztl1bfM3iVNb+t/H75kmytOPvX9ptrksuT'
@@ -806,7 +806,7 @@
     + 'xYLc5tdK+Tes0fKUMfqLWSaR5MYAdO+cQELVOpfNpIfT6JUJm6NUpDYLFGAXiFbBuksy3vaZXKEgkp29A07G6LGnEeT+JBJSBm79'
     + '6n2YQLSEZMTUTdrViNy/msNimHnhvX8GNSKjsCF5bizCcAP4woB93/Xv7vkrH+rPHwschUkRKLtRKf1aKc2CvWfipoDjIeuhIVBG'
     + 'lncCoLoyWgGaXNnVUCmvIOCFeZupTOyK0KRxViKURD8ZE0uREJic82a11ZRkZTuSzjsZ3TnN05NUWYPUMNAEBN+VoKkPNGISWzci'
-    + '73DkMx8vXqD/LLlF/vV3PjTceA26SyQpwwRmEEi+xn/8x/8HhlL5L5XnAQA=';
+    + '73DkMx8vXqD/LLlF/vV3PjTceA26SyQpwwRmEEi+xn/8x/8H4mFXf5XnAQA=';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -2307,9 +2307,9 @@
   .spb-mark.ribbon{border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap;overflow:hidden}
   .spb-mark.ribbon.big{font-size:11px}
   .spb-mark.ribbon .num{font-size:12px;font-weight:700;opacity:1}
-  .spb-mark.ribbon.tiny{font-size:10px;gap:0}
-  .spb-mark.ribbon.tiny .num{display:none}
-  .spb-mark.ribbon.tiny .dot{display:none}
+  .spb-mark.ribbon.tiny{font-size:10px;gap:2px}
+  .spb-mark.ribbon.tiny .num{display:inline;font-size:10px;font-weight:700}
+  .spb-mark.ribbon.compact .g{display:none}
 `;
   function ensureMarkCss() {
     if (document.getElementById('spb-mark-css')) return;
@@ -2392,16 +2392,17 @@
       if (m < 130) {
         // 小图：还是折角丝带，但只放「汉」（条数在悬浮提示里）
         a.classList.add('tiny');
-        const T2 = Math.max(12, Math.min(20, Math.round(m * 0.20)));
-        const p2 = Math.max(12, Math.min(30, Math.round(m * 0.13)));
-        const L2 = Math.max(46, Math.round(p2 * 1.6 + T2 * 2));
+        if (m < 60) a.classList.add('compact');
+        const T2 = Math.max(18, Math.min(24, Math.round(m * 0.30)));
+        const p2 = Math.max(26, Math.min(40, Math.round(m * 0.45)));
+        const L2 = Math.max(72, Math.round(p2 * 1.6 + T2 * 2));
         a.style.setProperty('display', 'inline-flex', 'important');
         a.style.setProperty('align-items', 'center', 'important');
         a.style.setProperty('justify-content', 'center', 'important');
         a.style.setProperty('box-sizing', 'border-box', 'important');
         a.style.setProperty('width', L2 + 'px', 'important');
         a.style.setProperty('height', T2 + 'px', 'important');
-        a.style.setProperty('padding', '0', 'important');
+        a.style.setProperty('padding', '0 8px 0 0', 'important');
         a.style.setProperty('right', Math.round(p2 / 2 - L2 / 2) + 'px', 'important');
         a.style.setProperty('top', Math.round(p2 / 2 - T2 / 2) + 'px', 'important');
         a.style.setProperty('left', 'auto', 'important');

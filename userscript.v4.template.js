@@ -1535,9 +1535,9 @@
   .spb-mark.ribbon{border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap;overflow:hidden}
   .spb-mark.ribbon.big{font-size:11px}
   .spb-mark.ribbon .num{font-size:12px;font-weight:700;opacity:1}
-  .spb-mark.ribbon.tiny{font-size:10px;gap:0}
-  .spb-mark.ribbon.tiny .num{display:none}
-  .spb-mark.ribbon.tiny .dot{display:none}
+  .spb-mark.ribbon.tiny{font-size:10px;gap:2px}
+  .spb-mark.ribbon.tiny .num{display:inline;font-size:10px;font-weight:700}
+  .spb-mark.ribbon.compact .g{display:none}
 `;
   function ensureMarkCss() {
     if (document.getElementById('spb-mark-css')) return;
@@ -1620,16 +1620,17 @@
       if (m < 130) {
         // 小图：还是折角丝带，但只放「汉」（条数在悬浮提示里）
         a.classList.add('tiny');
-        const T2 = Math.max(12, Math.min(20, Math.round(m * 0.20)));
-        const p2 = Math.max(12, Math.min(30, Math.round(m * 0.13)));
-        const L2 = Math.max(46, Math.round(p2 * 1.6 + T2 * 2));
+        if (m < 60) a.classList.add('compact');
+        const T2 = Math.max(18, Math.min(24, Math.round(m * 0.30)));
+        const p2 = Math.max(26, Math.min(40, Math.round(m * 0.45)));
+        const L2 = Math.max(72, Math.round(p2 * 1.6 + T2 * 2));
         a.style.setProperty('display', 'inline-flex', 'important');
         a.style.setProperty('align-items', 'center', 'important');
         a.style.setProperty('justify-content', 'center', 'important');
         a.style.setProperty('box-sizing', 'border-box', 'important');
         a.style.setProperty('width', L2 + 'px', 'important');
         a.style.setProperty('height', T2 + 'px', 'important');
-        a.style.setProperty('padding', '0', 'important');
+        a.style.setProperty('padding', '0 8px 0 0', 'important');
         a.style.setProperty('right', Math.round(p2 / 2 - L2 / 2) + 'px', 'important');
         a.style.setProperty('top', Math.round(p2 / 2 - T2 / 2) + 'px', 'important');
         a.style.setProperty('left', 'auto', 'important');
