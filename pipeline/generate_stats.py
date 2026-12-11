@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""生成 README / 首页用的统计图（纯 SVG，不依赖第三方库）。
+"""生成 README / 首页用的统计图（纸片手绘风，纯 SVG，不依赖第三方库）。
 
 用法：
     python pipeline/generate_stats.py                 # 写 docs/statistics/data-stats.svg
     python pipeline/generate_stats.py --out x.svg
 
 数据来源：
-    data/index.json  data/g/*.json  pipeline/community/overrides.json
+    data/index.json  data/g/*.json  pipeline/community/overrides.json  data/meta.json
 """
 from __future__ import annotations
 
@@ -19,23 +19,27 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 
-W, H = 1200, 620
-BG = "#0d1117"
-CARD = "#161b22"
-LINE = "#30363d"
-TEXT = "#e6edf3"
-MUTED = "#8b949e"
-GREEN = "#3fb950"
-AMBER = "#d29922"
-BLUE = "#58a6ff"
-PURPLE = "#bc8cff"
+W, H = 1200, 700
+PAPER = "#FBF6EA"
+CARD = "#FFFDF6"
+INK = "#26221C"
+SUB = "#6B6457"
+RULE = "#D9CDB4"
+TRACK = "#EEE4D0"
+BLUE = "#8FC7E8"
+AMBER = "#F5C46B"
+GREEN = "#9BD7A8"
+PINK = "#F4A6B0"
+LAV = "#B9B4E8"
+
+FONT = "KaiTi, STKaiti, LXGW WenKai, serif"
 
 HOST_LABEL = [
     ("baidu", "百度网盘"),
     ("keylol", "其乐帖子"),
     ("ventacorius", "Ventacorius"),
     ("ctfile", "城通网盘"),
-    ("moyu", "萌游"),
+    ("moyu", "鲲 · 南游"),
     ("kagura", "Kagura"),
     ("patch.moe", "patch.moe"),
     ("saikey", "Saikey"),
@@ -52,8 +56,8 @@ def host_label(key: str) -> str:
 
 
 def esc(s: str) -> str:
-    return (s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-             .replace('"', "&quot;"))
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))
 
 
 def load_stats() -> dict:
@@ -85,112 +89,148 @@ def load_stats() -> dict:
     if ov.exists():
         marks = len((json.loads(ov.read_text(encoding="utf-8")).get("marks") or {}))
 
+    meta = json.loads((ROOT / "data/meta.json").read_text(encoding="utf-8"))
     return {
         "games": games, "patches": patches,
         "language": cat.get("language", 0), "r18": cat.get("r18", 0),
         "archive": kind.get("archive", 0), "installer": kind.get("installer", 0),
         "hosts": host, "marks": marks, "verified": verified, "fixes": fixes,
-        "upstream": (json.loads((ROOT / "data/meta.json").read_text(encoding="utf-8"))
-                     .get("upstream") or "?"),
-        "rev": (json.loads((ROOT / "data/meta.json").read_text(encoding="utf-8"))
-                .get("rev") or 0),
+        "upstream": meta.get("upstream") or "?",
+        "rev": meta.get("rev") or 0,
     }
 
 
-def bar(x, y, w, h, ratio, color):
+def num(x: float) -> str:
+    return f"{x:.2f}".rstrip("0").rstrip(".")
+
+
+def rough_rect(x, y, w, h, r=10, amp=1.2, seed=1):
+    """手绘感的圆角矩形路径（确定性抖动）。"""
+    import random
+    rnd = random.Random(seed)
+    pts = []
+
+    def line(x1, y1, x2, y2, n):
+        for i in range(n):
+            t = i / n
+            pts.append((x1 + (x2 - x1) * t + rnd.uniform(-amp, amp) * 0.25,
+                        y1 + (y2 - y1) * t + rnd.uniform(-amp, amp) * 0.25))
+
+    def arc(cx, cy, a0, a1, n):
+        import math
+        for i in range(n):
+            a = a0 + (a1 - a0) * (i / n)
+            rr = r + rnd.uniform(-amp, amp) * 0.35
+            pts.append((cx + rr * math.cos(a), cy + rr * math.sin(a)))
+
+    line(x + r, y, x + w - r, y, 30)
+    arc(x + w - r, y + r, -1.5708, 0, 6)
+    line(x + w, y + r, x + w, y + h - r, 14)
+    arc(x + w - r, y + h - r, 0, 1.5708, 6)
+    line(x + w - r, y + h, x + r, y + h, 30)
+    arc(x + r, y + h - r, 1.5708, 3.1416, 6)
+    line(x, y + h - r, x, y + r, 14)
+    arc(x + r, y + r, 3.1416, 4.7124, 6)
+    pts.append(pts[0])
+    return "M " + " L ".join(f"{p[0]:.2f} {p[1]:.2f}" for p in pts) + " Z"
+
+
+def card(x, y, w, h, seed):
+    return (f'<g><path d="{rough_rect(x, y, w, h, 12, 1.1, seed)}" fill="{CARD}" '
+            f'stroke="{INK}" stroke-width="1.6" stroke-linejoin="round"/></g>')
+
+
+def label(x, y, text, size=14, color=SUB, weight="400"):
+    return (f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" font-weight="{weight}" '
+            f'font-family="{FONT}">{esc(text)}</text>')
+
+
+def track(x, y, w, h, ratio, color):
     ratio = max(0.0, min(1.0, ratio))
     return (
-        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h/2}" fill="{LINE}"/>'
-        f'<rect x="{x}" y="{y}" width="{max(2, w*ratio):.1f}" height="{h}" rx="{h/2}" fill="{color}"/>'
+        f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h/2}" fill="{TRACK}" '
+        f'stroke="{INK}" stroke-width="0.9"/>'
+        f'<rect x="{x}" y="{y}" width="{max(3, w*ratio):.1f}" height="{h}" rx="{h/2}" fill="{color}" '
+        f'stroke="{INK}" stroke-width="0.9"/>'
     )
 
 
 def svg(s: dict) -> str:
     total = max(1, s["patches"])
     lang_ratio = s["language"] / total
-    arch_ratio = s["archive"] / max(1, s["archive"] + s["installer"])
+    dsum = max(1, s["archive"] + s["installer"])
+    arch_ratio = s["archive"] / dsum
     top = [(host_label(k), v) for k, v in s["hosts"].most_common(6)]
     top_max = max((v for _, v in top), default=1)
+    out = []
 
-    parts = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
-        f'role="img" aria-label="Steam 汉化补丁角标 数据概况">',
-        f'<rect width="{W}" height="{H}" fill="{BG}"/>',
-        f'<rect x="0.5" y="0.5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="{LINE}"/>',
-        # 标题
-        f'<text x="40" y="62" fill="{TEXT}" font-size="28" font-weight="700" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">补丁数据概况</text>',
-        f'<text x="40" y="92" fill="{MUTED}" font-size="15" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">'
-        f'{s["games"]} 款游戏 · {s["patches"]} 条补丁 · 数据 v{s["upstream"]} r{s["rev"]}</text>',
-        # 卡片 1：语言 / R18
-        f'<rect x="40" y="120" width="340" height="180" rx="10" fill="{CARD}" stroke="{LINE}"/>',
-        f'<text x="64" y="156" fill="{MUTED}" font-size="14" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">补丁构成</text>',
-        f'<text x="64" y="200" fill="{GREEN}" font-size="34" font-weight="700" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">{s["language"]}</text>',
-        f'<text x="64" y="224" fill="{MUTED}" font-size="13" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">语言补丁</text>',
-        f'<text x="210" y="200" fill="{AMBER}" font-size="34" font-weight="700" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">{s["r18"]}</text>',
-        f'<text x="210" y="224" fill="{MUTED}" font-size="13" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">R18 / 去码</text>',
-        bar(64, 248, 292, 12, lang_ratio, GREEN),
-        f'<text x="64" y="282" fill="{MUTED}" font-size="12" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">'
-        f'{lang_ratio*100:.1f}% 是语言补丁</text>',
-        # 卡片 2：压缩包 / 安装包
-        f'<rect x="400" y="120" width="340" height="180" rx="10" fill="{CARD}" stroke="{LINE}"/>',
-        f'<text x="424" y="156" fill="{MUTED}" font-size="14" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">分发形式</text>',
-        f'<text x="424" y="200" fill="{BLUE}" font-size="34" font-weight="700" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">{s["archive"]}</text>',
-        f'<text x="424" y="224" fill="{MUTED}" font-size="13" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">压缩包</text>',
-        f'<text x="570" y="200" fill="{PURPLE}" font-size="34" font-weight="700" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">{s["installer"]}</text>',
-        f'<text x="570" y="224" fill="{MUTED}" font-size="13" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">安装包</text>',
-        bar(424, 248, 292, 12, arch_ratio, BLUE),
-        f'<text x="424" y="282" fill="{MUTED}" font-size="12" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">'
-        f'{arch_ratio*100:.0f}% 直接解压即用</text>',
-        # 卡片 3：实测覆盖
-        f'<rect x="760" y="120" width="400" height="180" rx="10" fill="{CARD}" stroke="{LINE}"/>',
-        f'<text x="784" y="156" fill="{MUTED}" font-size="14" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">实测覆盖</text>',
-        f'<text x="784" y="200" fill="{GREEN}" font-size="34" font-weight="700" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">{s["verified"]}</text>',
-        f'<text x="834" y="200" fill="{MUTED}" font-size="14" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">条作者实测</text>',
-        f'<text x="784" y="228" fill="{TEXT}" font-size="14" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">社区实测 {s["marks"]} 条 · 标题修正 {s["fixes"]} 条</text>',
-        bar(784, 248, 352, 12, s["verified"] / total, GREEN),
-        f'<text x="784" y="282" fill="{MUTED}" font-size="12" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">'
-        f'以上游管理器的 verified 标记和社区提交为准；标题修正只统计已入库的</text>',
-        # 来源榜
-        f'<rect x="40" y="330" width="1120" height="230" rx="10" fill="{CARD}" stroke="{LINE}"/>',
-        f'<text x="64" y="364" fill="{MUTED}" font-size="14" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">补丁来源 Top 6</text>',
-    ]
-    y = 390
-    for name, val in top:
-        parts.append(
-            f'<text x="64" y="{y+11}" fill="{TEXT}" font-size="13" '
-            f'font-family="Segoe UI, Microsoft YaHei, sans-serif">{esc(name)}</text>')
-        parts.append(bar(220, y, 760, 14, val / top_max, GREEN))
-        parts.append(
-            f'<text x="1000" y="{y+12}" fill="{MUTED}" font-size="13" '
-            f'font-family="Segoe UI, Microsoft YaHei, sans-serif">{val}</text>')
-        y += 28
-    parts.append(
-        f'<text x="40" y="{H-22}" fill="{MUTED}" font-size="12" '
-        f'font-family="Segoe UI, Microsoft YaHei, sans-serif">'
-        f'数据 {s["upstream"]} r{s["rev"]} · 生成于 '
-        f'{datetime.now(timezone.utc).strftime("%Y-%m-%d")} UTC · 脚本只读索引，不托管补丁</text>')
-    parts.append("</svg>")
-    return "\n".join(parts)
+    out.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
+               f'role="img" aria-label="Steam 汉化补丁角标 数据概况">')
+    # 纸底 + 外框
+    out.append(f'<path d="{rough_rect(3, 3, W-6, H-6, 16, 1.4, 7)}" fill="{PAPER}" stroke="{INK}" '
+               f'stroke-width="2.2" stroke-linejoin="round"/>')
+
+    # 标题
+    out.append(label(46, 62, "补丁数据概况", 32, INK, "700"))
+    out.append(label(46, 90, f'{s["games"]} 款游戏 · {s["patches"]} 条补丁 · 数据 v{s["upstream"]} r{s["rev"]}', 15, SUB))
+
+    # 卡片 A：收录概况
+    out.append(card(40, 112, 360, 196, 11))
+    out.append(label(64, 142, "收录概况", 14))
+    out.append(label(64, 192, f'{s["games"]:,}', 34, INK, "700"))
+    out.append(label(162, 190, "款游戏", 13))
+    out.append(label(250, 192, f'{s["patches"]:,}', 34, INK, "700"))
+    out.append(label(348, 190, "条补丁", 13))
+    out.append(label(64, 224, f'作者实测 {s["verified"]} 条 · 社区实测 {s["marks"]} 条 · 标题修正 {s["fixes"]} 条', 13))
+    out.append(f'<line x1="64" y1="242" x2="376" y2="242" stroke="{RULE}" stroke-width="1.2" stroke-dasharray="5 5"/>')
+    out.append(label(64, 268, "补丁库只做索引，托管在各自网盘和论坛", 12))
+
+    # 卡片 B：补丁构成
+    out.append(card(420, 112, 360, 196, 12))
+    out.append(label(444, 142, "补丁构成", 14))
+    out.append(track(444, 160, 250, 16, lang_ratio, BLUE))
+    out.append(label(444, 200, "语言补丁", 14, INK))
+    out.append(label(648, 200, f'{s["language"]:,}', 14, INK, "700"))
+    out.append(label(704, 200, f'{lang_ratio*100:.1f}%', 13))
+    r18_ratio = s["r18"] / total
+    out.append(track(444, 214, 250, 16, r18_ratio, AMBER))
+    out.append(label(444, 254, "R18 / 去码", 14, INK))
+    out.append(label(648, 254, f'{s["r18"]:,}', 14, INK, "700"))
+    out.append(label(704, 254, f'{r18_ratio*100:.1f}%', 13))
+    out.append(label(444, 286, "两类会重叠：同一条补丁可能既是汉化也含 R18", 12))
+
+    # 卡片 C：分发形式
+    out.append(card(800, 112, 360, 196, 13))
+    out.append(label(824, 142, "分发形式", 14))
+    out.append(track(824, 160, 250, 16, arch_ratio, GREEN))
+    out.append(label(824, 200, "压缩包", 14, INK))
+    out.append(label(1028, 200, f'{s["archive"]:,}', 14, INK, "700"))
+    out.append(label(1084, 200, f'{arch_ratio*100:.0f}%', 13))
+    inst_ratio = s["installer"] / dsum
+    out.append(track(824, 214, 250, 16, inst_ratio, PINK))
+    out.append(label(824, 254, "安装包", 14, INK))
+    out.append(label(1028, 254, f'{s["installer"]:,}', 14, INK, "700"))
+    out.append(label(1084, 254, f'{inst_ratio*100:.0f}%', 13))
+    out.append(label(824, 286, "压缩包多数解压即用，安装包一般要选游戏根目录", 12))
+
+    # 卡片 D：来源排行
+    out.append(card(40, 336, 1120, 292, 14))
+    out.append(label(66, 372, "补丁来源 Top 6", 16, INK, "700"))
+    colors = [BLUE, GREEN, AMBER, PINK, LAV, BLUE]
+    y = 400
+    for i, (name, val) in enumerate(top):
+        out.append(label(66, y + 13, name, 14.5, INK))
+        out.append(track(230, y, 800, 15, val / top_max, colors[i % len(colors)]))
+        out.append(label(1044, y + 13, f'{val:,}', 14, INK, "700"))
+        y += 36
+
+    # 页脚
+    out.append(f'<line x1="46" y1="{H-52}" x2="{W-46}" y2="{H-52}" stroke="{RULE}" stroke-width="1.2" '
+               f'stroke-dasharray="6 6"/>')
+    out.append(label(46, H - 26,
+                     f'数据 v{s["upstream"]} r{s["rev"]} · 生成于 {datetime.now(timezone.utc).strftime("%Y-%m-%d")} UTC · 脚本只读索引，不托管补丁', 12))
+    out.append("</svg>")
+    return "\n".join(out)
 
 
 def main() -> int:
