@@ -1,4 +1,4 @@
-# <img src="docs/logo/icon-96.png" width="34" height="34" align="middle">&nbsp;Steam 汉化补丁角标
+# <img src="docs/logo/icon-96.png" width="34" height="34" align="absmiddle">&nbsp;Steam 汉化补丁角标
 
 <p align="center">
   <a href="https://lanlanLZ.github.io/steam-patch-badge/"><img alt="安装" src="https://img.shields.io/badge/%E5%AE%89%E8%A3%85-%E5%9C%A8%E7%BA%BF%E9%A1%B5-2a6f97?style=for-the-badge&logo=steam"></a>
