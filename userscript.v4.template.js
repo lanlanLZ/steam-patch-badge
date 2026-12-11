@@ -570,6 +570,18 @@
     .side .nm-fix { display: block; font-size: 11px; color: #ffcb3d; margin-top: 1px; line-height: 1.45; word-break: break-word; }
     .side .nm-q { cursor: pointer; color: #ffcb3d; margin-left: 4px; font-weight: 700; }
     .side .tedit { margin: 3px 0 7px; }
+    .side .acts { display: flex; gap: 5px; flex-wrap: wrap; margin: 3px 0 4px; }
+    .side .act { cursor: pointer; border-radius: 6px; border: 1px solid #2a394b; background: #16202d;
+      color: #c7d5e0; font-size: 11px; padding: 2px 8px; line-height: 1.5; }
+    .side .act:hover { border-color: #3b5370; color: #e6edf3; }
+    .side .act.p { background: #2b65b7; border-color: #2b65b7; color: #fff; }
+    .side .act.p:hover { background: #3576cf; }
+    .side .desc { display: none; font-size: 11px; color: #a4b1bd; line-height: 1.6;
+      margin: 0 0 6px; white-space: pre-wrap; word-break: break-word; }
+    .side .desc.open { display: block; }
+    .side .alt { font-size: 11px; color: #8f98a0; margin: 0 0 6px; word-break: break-all; }
+    .side .alt a { color: #66c0f4; text-decoration: none; margin-right: 6px; }
+    .side .alt a:hover { text-decoration: underline; }
     .side .item:hover .nm { text-decoration: underline; }
     .side .meta { display: block; font-size: 11px; color: #8f98a0; margin-top: 2px; }
     .side .warn { color: #e6a860; }
@@ -847,7 +859,47 @@
     }
     if (p.needsProxy) meta.appendChild(newEl('span', { text: ' · 可能需代理' }));
     a.appendChild(meta);
-    row.append(a, editor);
+
+    const acts = newEl('div', { class: 'acts' });
+    const openBtn = newEl('button', { class: 'act p', text: /keylol\.com/i.test(hostOf(p.url)) ? '打开帖子' : '打开下载页' });
+    openBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.open(p.url, '_blank', 'noopener'); });
+    acts.appendChild(openBtn);
+
+    const copyBtn = newEl('button', { class: 'act', text: '复制链接' });
+    copyBtn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      copyText(p.url).then((ok) => {
+        copyBtn.textContent = ok ? '已复制' : '复制失败';
+        setTimeout(() => { copyBtn.textContent = '复制链接'; }, 1400);
+      });
+    });
+    acts.appendChild(copyBtn);
+
+    let descBox = null;
+    if (p.desc) {
+      descBox = newEl('div', { class: 'desc', text: p.desc });
+      const moreBtn = newEl('button', { class: 'act', text: '说明' });
+      moreBtn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        descBox.classList.toggle('open');
+        moreBtn.textContent = descBox.classList.contains('open') ? '收起说明' : '说明';
+      });
+      acts.appendChild(moreBtn);
+    }
+
+    row.appendChild(a);
+    row.appendChild(acts);
+    if (descBox) row.appendChild(descBox);
+
+    if (p.alt.length) {
+      const alt = newEl('div', { class: 'alt' });
+      alt.appendChild(newEl('span', { text: '备用：' }));
+      p.alt.forEach((u, i) => {
+        alt.appendChild(newEl('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: hostOf(u) || ('备用' + (i + 1)) }));
+      });
+      row.appendChild(alt);
+    }
+    row.appendChild(editor);
     return row;
   }
 
@@ -886,6 +938,9 @@
     const r1 = newEl('div', { class: 'ft' });
     r1.appendChild(newEl('span', { class: 'src', text: dataLines(), title: dataDetail() }));
     r1.appendChild(newEl('span', { class: 'sp' }));
+    const rf = newEl('button', { class: 'ftswitch', text: '刷新', title: '重新读取补丁数据' });
+    rf.addEventListener('click', (e) => { e.stopPropagation(); render(); });
+    r1.appendChild(rf);
     r1.appendChild(mk(DIGEST, '汇总帖'));
     const r2 = newEl('div', { class: 'ft' });
     const sw = newEl('button', { class: 'ftswitch', text: '角标样式', title: '切回右下角角标' });
