@@ -27,7 +27,7 @@ except Exception:  # 字体子集没生成时退回系统字体
 
 USED = set()
 
-W, H = 1200, 700
+W, H = 1200, 760
 PAPER = "#FBF6EA"
 CARD = "#FFFDF6"
 INK = "#26221C"
@@ -39,6 +39,9 @@ AMBER = "#F5C46B"
 GREEN = "#9BD7A8"
 PINK = "#F4A6B0"
 LAV = "#B9B4E8"
+GREEN_T = "#3F8F5E"
+BLUE_T = "#2E7FB0"
+AMBER_T = "#B98423"
 
 FONT = "KaiTi, STKaiti, LXGW WenKai, serif"
 
@@ -207,9 +210,8 @@ def svg(s: dict) -> str:
     out.append(label(162, 190, "款游戏", 13))
     out.append(label(250, 192, f'{s["patches"]:,}', 34, INK, "700"))
     out.append(label(348, 190, "条补丁", 13))
-    out.append(label(64, 224, f'作者实测 {s["verified"]} 条 · 社区实测 {s["marks"]} 条 · 标题修正 {s["fixes"]} 条', 13))
-    out.append(f'<line x1="64" y1="242" x2="376" y2="242" stroke="{RULE}" stroke-width="1.2" stroke-dasharray="5 5"/>')
-    out.append(label(64, 268, "补丁库只做索引，托管在各自网盘和论坛", 12))
+    out.append(label(64, 230, "补丁库只做索引，托管在各自网盘和论坛", 12))
+    out.append(label(64, 256, "数据每天自动更新，不用重装脚本", 12))
 
     # 卡片 B：补丁构成
     out.append(card(420, 112, 360, 196, 12))
@@ -239,21 +241,35 @@ def svg(s: dict) -> str:
     out.append(label(1084, 254, f'{inst_ratio*100:.0f}%', 13))
     out.append(label(824, 286, "压缩包多数解压即用，安装包一般要选游戏根目录", 12))
 
+    # 实测高亮带：本项目独有的数据
+    out.append(f'<path d="{rough_rect(40, 324, 1120, 96, 12, 1.1, 19)}" fill="#FFF6DE" '
+               f'stroke="{INK}" stroke-width="1.6" stroke-linejoin="round"/>')
+    out.append(f'<rect x="40" y="324" width="6" height="96" fill="{AMBER}" stroke="{INK}" stroke-width="1.2"/>')
+    out.append(label(66, 358, "实测覆盖", 20, INK, "700"))
+    out.append(label(1074, 357, "本项目特色数据", 12, AMBER_T, "700"))
+    out.append(label(160, 357, "作者试过 + 玩家反馈，补丁库本身没有这些数据，只在本项目里看得到", 12.5, SUB))
+    cols = [("作者实测", s["verified"], GREEN, GREEN_T, 66), ("社区实测", s["marks"], BLUE, BLUE_T, 366), ("标题修正", s["fixes"], AMBER, AMBER_T, 666)]
+    for name, val, col, txt, x in cols:
+        out.append(f'<circle cx="{x + 5}" cy="{386}" r="4.5" fill="{col}" stroke="{INK}" stroke-width="0.8"/>')
+        out.append(label(x + 18, 396, str(val), 38, txt, "700"))
+        out.append(label(x + 68, 393, "条", 12))
+        out.append(label(x + 18, 414, name, 13, SUB))
+
     # 卡片 D：来源排行
-    out.append(card(40, 336, 1120, 292, 14))
-    out.append(label(66, 372, "补丁来源 Top 6", 16, INK, "700"))
+    out.append(card(40, 440, 1120, 268, 14))
+    out.append(label(66, 476, "补丁来源 Top 6", 16, INK, "700"))
     colors = [BLUE, GREEN, AMBER, PINK, LAV, BLUE]
-    y = 400
+    y = 496
     for i, (name, val) in enumerate(top):
         out.append(label(66, y + 13, name, 14.5, INK))
         out.append(track(230, y, 800, 15, val / top_max, colors[i % len(colors)]))
         out.append(label(1044, y + 13, f'{val:,}', 14, INK, "700"))
-        y += 36
+        y += 32
 
     # 页脚
-    out.append(f'<line x1="46" y1="{H-52}" x2="{W-46}" y2="{H-52}" stroke="{RULE}" stroke-width="1.2" '
+    out.append(f'<line x1="46" y1="{H-40}" x2="{W-46}" y2="{H-52}" stroke="{RULE}" stroke-width="1.2" '
                f'stroke-dasharray="6 6"/>')
-    out.append(label(46, H - 26,
+    out.append(label(46, H - 16,
                      f'数据 v{s["upstream"]} r{s["rev"]} · 生成于 {datetime.now(timezone.utc).strftime("%Y-%m-%d")} UTC · 脚本只读索引，不托管补丁', 12))
     out.append("</svg>")
     defs = ''
