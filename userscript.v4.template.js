@@ -1571,7 +1571,7 @@
 
   function decorateCapsule(anchor) {
     ensureMarkCss();
-    const m = /^\/app\/(\d+)/.exec(anchor.getAttribute('href') || '');
+    const m = /\/app\/(\d+)/.exec(anchor.getAttribute('href') || anchor.href || '');
     if (!m) return;
     const id = m[1];
     const entry = markEntry(id);
@@ -1596,27 +1596,30 @@
     const cs = window.getComputedStyle(box);
     if (cs.position === 'static') box.style.position = 'relative';
     a.addEventListener('click', (ev) => { ev.stopPropagation(); });
-    // 用一层裁剪盒贴住封面图，避免丝带/底条溢出
+    // 用一层裁剪盒贴住整张卡片；卡片用 image 且足够大时贴住图片
     const img = anchor.querySelector('img') || box.querySelector('img');
+    const br = box.getBoundingClientRect();
+    let left = 0, top = 0, w = br.width, h = br.height;
     if (img) {
-      const br = box.getBoundingClientRect(), ir = img.getBoundingClientRect();
-      const holder = newEl('div', { class: 'spb-mark-box' });
-      holder.style.left = Math.round(ir.left - br.left) + 'px';
-      holder.style.top = Math.round(ir.top - br.top) + 'px';
-      holder.style.width = Math.round(ir.width) + 'px';
-      holder.style.height = Math.round(ir.height) + 'px';
-      box.appendChild(holder);
-      holder.appendChild(a);
-    } else {
-      box.appendChild(a);
+      const ir = img.getBoundingClientRect();
+      if (ir.width * ir.height > br.width * br.height * 0.4) {
+        left = ir.left - br.left; top = ir.top - br.top; w = ir.width; h = ir.height;
+      }
     }
+    const holder = newEl('div', { class: 'spb-mark-box' });
+    holder.style.left = Math.round(left) + 'px';
+    holder.style.top = Math.round(top) + 'px';
+    holder.style.width = Math.round(w) + 'px';
+    holder.style.height = Math.round(h) + 'px';
+    box.appendChild(holder);
+    holder.appendChild(a);
   }
 
   function markScan() {
     if (S.markStyle === 'off') return;
     if (!/store\.steampowered\.com$/.test(location.hostname)) return;
     if (appid()) return; // 游戏页交给面板
-    const anchors = document.querySelectorAll('a[href^="/app/"]');
+    const anchors = document.querySelectorAll('a[href*="/app/"]');
     if (!anchors.length || markBusy) return;
     markBusy = true;
     ensureIndexForMarks().then((ok) => {
