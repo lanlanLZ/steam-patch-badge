@@ -488,13 +488,13 @@
       border: 1px solid #4a4633; border-radius: 7px; padding: 0 4px; }
     .patch .title-q:hover { border-color: #ffcb3d; }
     .patch .cfix { font-size: 11.5px; color: #ffcb3d; margin: -1px 0 4px; line-height: 1.55; word-break: break-word; }
-    .patch .tedit { display: flex; gap: 4px; margin: 2px 0 6px; }
-    .patch .tedit-in { flex: 1; min-width: 0; background: #101823; border: 1px solid #2a394b; color: #eaf1fb;
+    .tedit { display: flex; gap: 4px; margin: 2px 0 6px; }
+    .tedit-in { flex: 1; min-width: 0; background: #101823; border: 1px solid #2a394b; color: #eaf1fb;
       border-radius: 7px; padding: 3px 7px; font: inherit; font-size: 11.5px; }
-    .patch .tedit-ok, .patch .tedit-no { flex: none; cursor: pointer; border-radius: 7px; border: 1px solid #2a394b;
+    .tedit-ok, .tedit-no { flex: none; cursor: pointer; border-radius: 7px; border: 1px solid #2a394b;
       background: #16202d; color: #eef3fa; font-size: 11.5px; padding: 1px 7px; }
-    .patch .tedit-ok { color: #3df58b; border-color: #2f5c45; }
-    .patch .tedit-no { color: #ff7b72; border-color: #5c3333; }
+    .tedit-ok { color: #3df58b; border-color: #2f5c45; }
+    .tedit-no { color: #ff7b72; border-color: #5c3333; }
     .patch .meta { color: #93a3b8; font-size: 11.5px; line-height: 1.5; }
     .patch .meta .warn { color: #fca5a5; }
     .patch .meta .dim { color: #fbbf24; }
@@ -566,6 +566,10 @@
     }
     .side .item:hover { background: rgba(255, 255, 255, .07); text-decoration: none; }
     .side .nm { display: block; font-size: 13px; color: #66c0f4; line-height: 1.45; word-break: break-word; }
+    .side .item-row { margin-bottom: 2px; }
+    .side .nm-fix { display: block; font-size: 11px; color: #ffcb3d; margin-top: 1px; line-height: 1.45; word-break: break-word; }
+    .side .nm-q { cursor: pointer; color: #ffcb3d; margin-left: 4px; font-weight: 700; }
+    .side .tedit { margin: 3px 0 7px; }
     .side .item:hover .nm { text-decoration: underline; }
     .side .meta { display: block; font-size: 11px; color: #8f98a0; margin-top: 2px; }
     .side .warn { color: #e6a860; }
@@ -766,8 +770,52 @@
   }
 
   function sideRow(p) {
+    const row = newEl('div', { class: 'item-row' });
+    const key = ovKey(S.appid, p);
+    const cmTitle = String((p.mark && p.mark.title) || '').trim();
     const a = newEl('a', { class: 'item', href: p.url, target: '_blank', rel: 'noopener noreferrer' });
-    a.appendChild(newEl('span', { class: 'nm', text: p.name }));
+    const nm = newEl('span', { class: 'nm', text: p.name });
+    a.appendChild(nm);
+    const fix = newEl('span', { class: 'nm-fix' });
+    const paintFix = () => {
+      const mine = String((ovGet(key) || {}).t || '').trim();
+      const parts = [];
+      if (cmTitle) parts.push('（社区修正：' + cmTitle + '）');
+      if (mine && mine !== cmTitle) parts.push('（修正：' + mine + '）');
+      fix.textContent = parts.join(' ');
+      fix.style.display = parts.length ? '' : 'none';
+      fix.title = '对这条补丁名字的修正，原题不改';
+    };
+    paintFix();
+    a.appendChild(fix);
+    const q = newEl('span', { class: 'nm-q', text: '？', title: '补丁名不对？点这里改（原题不改，单独显示一行「修正」）' });
+    nm.appendChild(q);
+    const editor = newEl('div', { class: 'tedit' });
+    editor.style.display = 'none';
+    const tIn = newEl('input', { type: 'text', class: 'tedit-in', maxlength: '120' });
+    tIn.placeholder = '这条补丁正确的名字';
+    const tOk = newEl('button', { class: 'tedit-ok', text: '✔', title: '保存修正（只存本机）' });
+    const tNo = newEl('button', { class: 'tedit-no', text: '×', title: '放弃修改' });
+    editor.appendChild(tIn); editor.appendChild(tOk); editor.appendChild(tNo);
+    q.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (editor.style.display === 'none') {
+        tIn.value = String((ovGet(key) || {}).t || '').trim() || cmTitle || p.name;
+        editor.style.display = ''; tIn.focus(); tIn.select();
+      } else {
+        editor.style.display = 'none';
+      }
+    });
+    tNo.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); editor.style.display = 'none'; });
+    tOk.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const t = tIn.value.replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (!t || t === p.name) {
+        ovMerge(key, { t: '' }); paintFix(); editor.style.display = 'none'; toast('已清除这条修正'); return;
+      }
+      ovMerge(key, { t: t }); paintFix(); editor.style.display = 'none';
+      toast('已记下修正，原题不改；提交纠错用菜单「复制我的实测结果」');
+    });
     const meta = newEl('span', { class: 'meta' });
     meta.appendChild(newEl('span', { text: sourceLabel(p.url) }));
     meta.appendChild(newEl('span', { text: ' · ' + (p.type === 'installer' ? '安装包' : '压缩包') }));
@@ -799,7 +847,8 @@
     }
     if (p.needsProxy) meta.appendChild(newEl('span', { text: ' · 可能需代理' }));
     a.appendChild(meta);
-    return a;
+    row.append(a, editor);
+    return row;
   }
 
   function paintSide(name, lang, r18) {
