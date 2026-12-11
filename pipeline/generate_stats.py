@@ -12,12 +12,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+try:
+    from wenkai_glyphs import GLYPHS
+except Exception:  # 字体子集没生成时退回系统字体
+    GLYPHS = {}
+
+USED = set()
 
 W, H = 1200, 700
 PAPER = "#FBF6EA"
@@ -141,8 +149,26 @@ def card(x, y, w, h, seed):
 
 
 def label(x, y, text, size=14, color=SUB, weight="400"):
-    return (f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" font-weight="{weight}" '
-            f'font-family="{FONT}">{esc(text)}</text>')
+    """文字用霞鹜文楷的字形路径画出来，跨平台像素一致；缺字时退回系统字体。"""
+    s = str(text)
+    if not GLYPHS or any(ch not in GLYPHS for ch in s):
+        return (f'<text x="{x}" y="{y}" fill="{color}" font-size="{size}" font-weight="{weight}" '
+                f'font-family="{FONT}">{esc(s)}</text>')
+    k = size / 1000.0
+    stroke = 0 if weight in ("400", "normal") else (22 if weight in ("700", "bold") else 14)
+    head = (f'<g transform="translate({x} {y}) scale({k:.5f})" fill="{color}"')
+    if stroke:
+        head += f' stroke="{color}" stroke-width="{stroke}" stroke-linejoin="round"'
+    parts = [head + '>']
+    adv = 0
+    for ch in s:
+        d, a = GLYPHS[ch]
+        USED.add(ch)
+        if d:
+            parts.append(f'<use href="#g{ord(ch):X}" x="{adv}"/>')
+        adv += a
+    parts.append('</g>')
+    return ''.join(parts)
 
 
 def track(x, y, w, h, ratio, color):
@@ -230,7 +256,20 @@ def svg(s: dict) -> str:
     out.append(label(46, H - 26,
                      f'数据 v{s["upstream"]} r{s["rev"]} · 生成于 {datetime.now(timezone.utc).strftime("%Y-%m-%d")} UTC · 脚本只读索引，不托管补丁', 12))
     out.append("</svg>")
-    return "\n".join(out)
+    defs = ''
+    if USED:
+        items = []
+        for ch in sorted(USED):
+            d, _a = GLYPHS[ch]
+            if d:
+                items.append(f'<path id="g{ord(ch):X}" d="{d}"/>')
+        if items:
+            defs = '<defs>' + ''.join(items) + '</defs>'
+    body = "\n".join(out)
+    if defs:
+        i = body.index('>', body.index('<svg')) + 1
+        body = body[:i] + defs + body[i:]
+    return body
 
 
 def main() -> int:
