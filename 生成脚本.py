@@ -369,6 +369,21 @@ def next_script_version(data_hash, explicit=None, manager_version=None):
     return ver
 
 
+ICON_PNG = os.path.join(HERE, 'docs', 'logo', 'icon-96.png')
+
+
+def icon_data_uri():
+    """把图标内嵌成 data URI：Tampermonkey 取图标时不走网络，国内网络也不会拉不到。"""
+    try:
+        with open(ICON_PNG, 'rb') as f:
+            b = f.read()
+    except OSError:
+        return None
+    if len(b) < 100:
+        return None
+    return 'data:image/png;base64,' + base64.b64encode(b).decode('ascii')
+
+
 def build(config_dir, out, version=None, manager_version=None, download_url=None):
     """读取补丁库并写出 user.js，返回统计信息（供一键更新器复用）。"""
     if not os.path.isdir(config_dir):
@@ -412,6 +427,9 @@ def build(config_dir, out, version=None, manager_version=None, download_url=None
 
     ver = next_script_version(payload['meta']['hash'], version, manager)  # 用识别到的管理器版本
     script = re.sub(r'(//\s*@version\s+).*', lambda m: m.group(1) + ver, script, count=1)
+    uri = icon_data_uri()
+    if uri:
+        script = re.sub(r'(//\s*@icon\s+).*', lambda m: m.group(1) + uri, script, count=1)
     if download_url and '@downloadURL' not in script:
         url = download_url.strip()
         script = script.replace(
@@ -506,6 +524,9 @@ def build_slim(config_dir, out, version='4.0.0', manager_version=None, download_
     wrapped = "'\n    + '".join(packed[i:i + 100] for i in range(0, len(packed), 100))
     script = template.replace('__SPB_DATA__', wrapped, 1)
     script = re.sub(r'(//\s*@version\s+).*', lambda m: m.group(1) + version, script, count=1)
+    uri = icon_data_uri()
+    if uri:
+        script = re.sub(r'(//\s*@icon\s+).*', lambda m: m.group(1) + uri, script, count=1)
     url = (download_url or ONLINE_RAW).strip()
     if url:
         extra = '// @downloadURL  %s\n// @updateURL    %s\n' % (url, url)
