@@ -482,6 +482,19 @@
       border-radius: 9px; padding: 9px 10px; margin-bottom: 8px;
     }
     .patch .name { font-size: 12.5px; font-weight: 600; color: #eef3fa; margin-bottom: 3px; word-break: break-word; }
+    .patch .name-row { display: flex; align-items: flex-start; gap: 4px; }
+    .patch .name-row .name { flex: 1; min-width: 0; }
+    .patch .title-q { flex: none; font-size: 11px; line-height: 15px; cursor: pointer; color: #ffcb3d;
+      border: 1px solid #4a4633; border-radius: 7px; padding: 0 4px; }
+    .patch .title-q:hover { border-color: #ffcb3d; }
+    .patch .cfix { font-size: 11.5px; color: #ffcb3d; margin: -1px 0 4px; line-height: 1.55; word-break: break-word; }
+    .patch .tedit { display: flex; gap: 4px; margin: 2px 0 6px; }
+    .patch .tedit-in { flex: 1; min-width: 0; background: #101823; border: 1px solid #2a394b; color: #eaf1fb;
+      border-radius: 7px; padding: 3px 7px; font: inherit; font-size: 11.5px; }
+    .patch .tedit-ok, .patch .tedit-no { flex: none; cursor: pointer; border-radius: 7px; border: 1px solid #2a394b;
+      background: #16202d; color: #eef3fa; font-size: 11.5px; padding: 1px 7px; }
+    .patch .tedit-ok { color: #3df58b; border-color: #2f5c45; }
+    .patch .tedit-no { color: #ff7b72; border-color: #5c3333; }
     .patch .meta { color: #93a3b8; font-size: 11.5px; line-height: 1.5; }
     .patch .meta .warn { color: #fca5a5; }
     .patch .meta .dim { color: #fbbf24; }
@@ -992,7 +1005,14 @@
   function ovKey(appid, p) { return String(appid || '') + '|' + String(p.url || ''); }
   function ovGet(k) { return ovAll()[k] || null; }
   // 本地标记三种：ok 可打开 / dead 打不开 / alt 打不开但原帖里有别的能用的链接
-  function markKind(m) { return m ? (m.bak ? 'bak' : (m.alt ? 'alt' : (m.ok ? 'ok' : 'dead'))) : ''; }
+  function markKind(m) {
+    if (!m) return '';
+    if (m.bak) return 'bak';
+    if (m.alt) return 'alt';
+    if (m.ok) return 'ok';
+    if (m.dead || m.ok === 0 || m.dl) return 'dead';
+    return '';   // 只存了标题修正，没有「能不能打开」的结论
+  }
   function cmKind(cm) { return cm && cm.dl === 'bak' ? 'bak' : (cm && cm.dl === 'alt' ? 'alt' : (cm && cm.dl === 'ok' ? 'ok' : 'dead')); }
   const SUB_KEY = 'spb:ov-sub';
   function subAll() { return gmGet(SUB_KEY, {}) || {}; }
@@ -1005,6 +1025,15 @@
     if (v) all[k] = v; else delete all[k];
     gmSet(OV_KEY, all);
     if (!v) subDrop(k);
+  }
+  // 只改一部分字段（比如加一条标题修正），已有的结论保留
+  function ovMerge(k, patch) {
+    const all = ovAll();
+    const next = Object.assign({}, all[k] || {}, patch);
+    Object.keys(next).forEach((f) => { if (next[f] === '' || next[f] == null) delete next[f]; });
+    if (Object.keys(next).length) all[k] = next; else delete all[k];
+    gmSet(OV_KEY, all);
+    return next;
   }
 
   // 导出本地实测时，判断某条链接是否已经作为社区实测入库（data 行里的 m）
@@ -1042,6 +1071,8 @@
       const mine = all[k] || {};
       const cm = communityMark(rows, k.slice(kId.length + 1));
       if (!cm) return;
+      // 本地带标题修正时，只有社区标题也一样才清，避免把没提交的修正清掉
+      if (mine.t && String((cm && cm.title) || '') !== String(mine.t)) return;
       const same = cmKind(cm) === markKind(mine);
       // 提交过纠错：数据在提交之后重新核对过，就以社区数据为准，本地标记可以清
       const sub = subs[k];
@@ -1078,11 +1109,12 @@
     el.addEventListener('click', (e) => {
       e.stopPropagation();
       const cur = markKind(ovGet(key));
-      const next = !cur ? { ok: 1, ts: Date.now() }
-        : cur === 'ok' ? { ok: 0, ts: Date.now() }
-        : cur === 'dead' ? { bak: 1, ts: Date.now() }
-        : cur === 'bak' ? { alt: 1, ts: Date.now() }
-        : null;
+      const keep = (ovGet(key) || {}).t ? { t: (ovGet(key) || {}).t } : {};
+      const next = !cur ? Object.assign({ ok: 1, ts: Date.now() }, keep)
+        : cur === 'ok' ? Object.assign({ ok: 0, ts: Date.now() }, keep)
+        : cur === 'dead' ? Object.assign({ bak: 1, ts: Date.now() }, keep)
+        : cur === 'bak' ? Object.assign({ alt: 1, ts: Date.now() }, keep)
+        : (keep.t ? keep : null);
       ovSet(key, next);
       const fresh = markChip(id, p);
       el.replaceWith(fresh);
@@ -1125,7 +1157,58 @@
 
   function card(p) {
     const box = newEl('div', { class: 'patch' });
-    box.appendChild(newEl('div', { class: 'name', text: p.name }));
+    const key = ovKey(S.appid, p);
+    const cmTitle = String((p.mark && p.mark.title) || '').trim();
+    const fixLine = newEl('div', { class: 'cfix' });
+    const paintFix = () => {
+      const mine = String((ovGet(key) || {}).t || '').trim();
+      const parts = [];
+      if (cmTitle) parts.push('（社区修正：' + cmTitle + '）');
+      if (mine && mine !== cmTitle) parts.push('（修正：' + mine + '）');
+      fixLine.textContent = parts.join(' ');
+      fixLine.style.display = parts.length ? '' : 'none';
+      fixLine.title = '对这条补丁名字的修正，原题不改';
+    };
+    const nameRow = newEl('div', { class: 'name-row' });
+    nameRow.appendChild(newEl('div', { class: 'name', text: p.name }));
+    const qTitle = newEl('span', { class: 'title-q', text: '？', title: '补丁名不对？点这里改（原题不改，单独显示一行「修正」）' });
+    nameRow.appendChild(qTitle);
+    box.appendChild(nameRow);
+    box.appendChild(fixLine);
+
+    const editor = newEl('div', { class: 'tedit' });
+    editor.style.display = 'none';
+    const tIn = newEl('input', { type: 'text', class: 'tedit-in', maxlength: '120' });
+    tIn.placeholder = '这条补丁正确的名字';
+    const tOk = newEl('button', { class: 'tedit-ok', text: '✔', title: '保存修正（只存本机）' });
+    const tNo = newEl('button', { class: 'tedit-no', text: '×', title: '放弃修改' });
+    editor.appendChild(tIn); editor.appendChild(tOk); editor.appendChild(tNo);
+    box.appendChild(editor);
+    paintFix();
+    qTitle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (editor.style.display === 'none') {
+        tIn.value = String((ovGet(key) || {}).t || '').trim() || cmTitle || p.name;
+        editor.style.display = '';
+        tIn.focus(); tIn.select();
+      } else {
+        editor.style.display = 'none';
+      }
+    });
+    tNo.addEventListener('click', (e) => { e.stopPropagation(); editor.style.display = 'none'; });
+    tOk.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const t = tIn.value.replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (!t || t === p.name) {
+        ovMerge(key, { t: '' });
+        paintFix(); editor.style.display = 'none';
+        toast('已清除这条修正');
+        return;
+      }
+      ovMerge(key, { t: t });
+      paintFix(); editor.style.display = 'none';
+      toast('已记下修正，原题不改；提交纠错用菜单「复制我的实测结果」');
+    });
 
     const meta = newEl('div', { class: 'meta' });
     meta.appendChild(newEl('span', { text: sourceLabel(p.url) }));
@@ -1145,7 +1228,7 @@
       const mm = myMismatch(S.appid, p);
       if (mm) cm.appendChild(mm);
       meta.appendChild(cm);
-    } else if (p.mark) {
+    } else if (p.mark && (p.mark.dl || p.mark.post)) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       const cm = newEl('span', {
         class: 'mark ' + (p.mark.dl === 'bak' ? 'mk-bak' : (p.mark.dl === 'alt' ? 'mk-alt' : 'mk-bad')),
@@ -1436,12 +1519,15 @@
               return;
             }
             const cm = communityMark(rowsBy[id], url);
-            // 已经作为社区实测入库、且结论一致：不再导出
-            if (cm && cmKind(cm) === markKind(mine)) { skipped++; return; }
-            picked[k] = {
-              dl: markKind(mine),
-              checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10),
-            };
+            const mt = String(mine.t || '').trim();
+            const cmT = String((cm && cm.title) || '').trim();
+            // 已经作为社区实测入库、结论一致、标题修正也一致：不再导出
+            if (cm && cmKind(cm) === markKind(mine) && (!mt || mt === cmT)) { skipped++; return; }
+            const kind = markKind(mine);
+            const rec = { checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10) };
+            if (kind) rec.dl = kind;
+            if (mt) rec.title = mt;
+            picked[k] = rec;
           });
           const extra = pruned ? ('，顺手清理 ' + pruned + ' 条已入库的') : '';
           const orphanTip = orphan ? ('，跳过 ' + orphan + ' 条（游戏没收录，先去「提交补丁」）') : '';

@@ -73,6 +73,9 @@
         <label><input type="radio" name="res" value="原帖里有另链"> 打不开，但原帖里有别的能用的链接</label>
         <label><input type="radio" name="res" value="能下载但不能装"> 能下载但装不上</label>
       </div>
+
+      <label for="fix">标题修正（可选）</label>
+      <input id="fix" placeholder="面板里的补丁名不对？填正确的名字，原题不改">
     </div>
 
     <div id="batch" class="hidden">
@@ -101,6 +104,7 @@
       <li>下载页打不开、但补丁自带「备用」链接能打开：选「打不开，但补丁的备用链接能打开」。</li>
       <li>下载页打不开、但原帖里还有别的链接能用：选「打不开，但原帖里有别的能用的链接」，并在补充说明里写清是哪条。</li>
       <li>装过之后能不能玩：标注「能下载但装不上」，并写清楚卡在哪一步。</li>
+      <li><b>名字不对</b>：面板里的补丁名其实是别的（比如日配包被当汉化补丁），在「标题修正」里填正确的名字，原题不改，会单独显示「社区修正」。</li>
       <li><b>一次标了好几条</b>：脚本里逐条点「实测?」标完，菜单「复制我的实测结果」，切到上面的「多条补丁」粘贴即可，下面的游戏和结果都不用填。</li>
     </ol>
     <p class="note" style="margin-top:14px">只需要下载页的实际状态，不用上传补丁文件，也不要提交网盘账号。</p>
@@ -146,6 +150,7 @@
       appid: appidOf($('appid').value),
       raw: $('appid').value.trim(),
       name: $('name').value.trim(),
+      fix: $('fix').value.trim(),
       result: resEl ? resEl.value : '',
       note: $('note').value.trim(),
       marks: many ? $('script').value.trim() : '',
@@ -163,6 +168,7 @@
       else lines.push('- 游戏：（未填）');
       lines.push('- 补丁：' + (p.name || '（未填）'));
       lines.push('- 结果：' + p.result);
+      if (p.fix) lines.push('- 标题修正：' + p.fix);
     }
     lines.push('', '### 说明', p.note || '（无）');
     if (p.marks) {

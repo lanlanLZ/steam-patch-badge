@@ -253,8 +253,13 @@ def resolve_sections(text, data_dir):
     if patch is None:
         return [], None, why
     mark = result_to_mark(field_any(sections, bullets, '结果'), field_any(sections, bullets, '补充说明', '说明'))
-    if mark is None:
-        return [], None, '正文里没认出「结果」（能打开 / 打不开 / 原帖里有另链 / 能下载但装不上）'
+    fix = field_any(sections, bullets, '标题修正', '正确名称', '改标题', '名称修正')
+    fix = re.sub(r'\s+', ' ', fix or '').strip()[:120]
+    if mark is None and not fix:
+        return [], None, '正文里没认出「结果」（能打开 / 打不开 / 原帖里有另链 / 能下载但装不上），也没有「标题修正」'
+    mark = dict(mark or {})
+    if fix:
+        mark['title'] = fix
     return patch_keys(appid, patch), {f'{appid}|{patch["u"]}': mark}, ''
 
 

@@ -37,6 +37,12 @@ body:
     validations:
       required: true
   - type: textarea
+    id: fix_title
+    attributes:
+      label: 标题修正（可选）
+      description: 面板里的补丁名不对就填正确的（比如其实是日配包、不是汉化补丁）。合并后显示「社区修正：…」，原题不改。
+      placeholder: 例如：BioShock Infinite/生化奇兵无限 日配官中覆盖包
+  - type: textarea
     id: detail
     attributes:
       label: 补充说明

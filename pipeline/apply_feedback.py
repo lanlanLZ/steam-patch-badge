@@ -75,8 +75,12 @@ def normalize_marks(payload, single_key=None):
             clean['dl'] = 'alt'
         if not clean and 'ok' in mark:
             clean['dl'] = 'ok' if mark.get('ok') else 'dead'
+        # 标题修正：可以单独提交（只改名字，不改「能不能打开」的结论）
+        fix = mark.get('title') if mark.get('title') is not None else mark.get('t')
+        if isinstance(fix, str) and fix.strip():
+            clean['title'] = re.sub(r'\s+', ' ', fix).strip()[:120]
         if not clean:
-            skipped.append(f'{key}（post/dl 都没有合法值）')
+            skipped.append(f'{key}（post/dl/title 都没有合法值）')
             continue
         for field in ('why', 'reason'):
             if isinstance(mark.get(field), str) and mark[field].strip():
