@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从 data/ 生成「实测记录.md」（放在 CHANGELOG.md 旁边）。
+"""从 data/ 生成「TEST_RECORDS.md」（放在 CHANGELOG.md 旁边）。
 
 表格用内嵌 HTML：同一游戏的「游戏名 / APPID / Steam 链接」用 rowspan 合并；
 补丁标题里的标题修正写进补丁格，来源/日期/原因写进实测结果格。
@@ -15,7 +15,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-OUT = os.path.join(ROOT, '实测记录.md')
+OUT = os.path.join(ROOT, 'TEST_RECORDS.md')
 
 
 def result_text(m):
