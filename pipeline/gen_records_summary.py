@@ -125,7 +125,7 @@ def svg(data: dict) -> str:
 
     y = hy + 44
     for appid, e in shown:
-        out.append(f'<line x1="46" y1="{y + 12}" x2="{W-46}" y2="{y + 12}" stroke="{RULE}" '
+        out.append(f'<line x1="46" y1="{y + 30}" x2="{W-46}" y2="{y + 30}" stroke="{RULE}" '
                    f'stroke-width="1" stroke-dasharray="6 6"/>')
         name = e["en"]
         if len(name) > 44:
