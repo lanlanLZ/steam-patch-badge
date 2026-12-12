@@ -381,7 +381,15 @@ def main():
     ov = load_json(OVERRIDES, {}) or {}
     stat = apply_overrides(games, ov)
     prev_flags = load_prev_flags(args.out)
-    version = args.version or find_manager_version(args.config) or '1.2.6'
+    version = args.version or find_manager_version(args.config)
+    if not version:
+        # 本机补丁库没有 version.json 时，沿用现有 data/meta.json 的版本，
+        # 避免把 1.2.8 的数据重新标回 1.2.6
+        try:
+            version = (load_json(os.path.join(args.out, 'meta.json'), {}) or {}).get('upstream') or ''
+        except Exception:
+            version = ''
+    version = version or '1.2.6'
     index, details, meta, marks = build(games, ov, version, prev_flags)
 
     # 分类统计（用于判断域名表够不够）
