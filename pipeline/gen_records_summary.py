@@ -125,34 +125,39 @@ def svg(data: dict) -> str:
 
     y = hy + 44
     for appid, e in shown:
+<<<<<<< HEAD
         out.append(f'<line x1="46" y1="{y + 30}" x2="{W-46}" y2="{y + 30}" stroke="{RULE}" '
                    f'stroke-width="1" stroke-dasharray="6 6"/>')
+=======
+>>>>>>> e138feb (docs: 实测汇总图改成横格纸写法，游戏名合成一行压在虚线上)
         name = e["en"]
-        if len(name) > 44:
-            name = name[:43] + "…"
-        out.append(gs.label(46, y - 2, name, 15, INK, "700"))
         if e["zh"]:
-            out.append(gs.label(46, y + 16, e["zh"], 12, SUB))
-        out.append(gs.label(640, y + 4, str(e["patches"]), 20, INK, "700"))
+            name = f'{name} · {e["zh"]}'
+        if len(name) > 52:
+            name = name[:51] + "…"
+        # 书写线：文字基线正好落在这条线上
+        out.append(f'<line x1="46" y1="{y + 2}" x2="{W-46}" y2="{y + 2}" stroke="{RULE}" '
+                   f'stroke-width="1" stroke-dasharray="6 6"/>')
+        out.append(gs.label(46, y, name, 15, INK, "700"))
+        out.append(gs.label(640, y, str(e["patches"]), 18, INK, "700"))
 
-        # 结果分布：彩色圆点 + 数字
         x = 716
         for kind, col, txt in (("ok", GREEN, GREEN_T), ("bak", AMBER, AMBER_T),
                                ("alt", BLUE, BLUE_T), ("bad", PINK, PINK_T)):
             n = e["kinds"].get(kind, 0)
             if not n:
                 continue
-            out.append(f'<circle cx="{x + 5}" cy="{y - 1}" r="5" fill="{col}" stroke="{INK}" stroke-width="0.8"/>')
-            out.append(gs.label(x + 16, y + 5, str(n), 15, txt, "700"))
-            x += 52
+            out.append(f'<circle cx="{x + 5}" cy="{y - 5}" r="4.5" fill="{col}" stroke="{INK}" stroke-width="0.8"/>')
+            out.append(gs.label(x + 14, y, str(n), 14, txt, "700"))
+            x += 48
 
-        out.append(gs.label(1024, y + 4, e["latest"] or "—", 13, SUB))
+        out.append(gs.label(1024, y, e["latest"] or "—", 13, SUB))
         y += 44
 
     if len(games) > MAX_GAMES:
         out.append(gs.label(46, y + 6, f'只显示最近更新的 {MAX_GAMES} 个游戏，共 {len(games)} 个；其余见 TEST_RECORDS.md', 12))
 
-    out.append(f'<line x1="46" y1="{H-42}" x2="{W-46}" y2="{H-54}" stroke="{RULE}" stroke-width="1.2" '
+    out.append(f'<line x1="46" y1="{H-42}" x2="{W-46}" y2="{H-42}" stroke="{RULE}" stroke-width="1.2" '
                f'stroke-dasharray="6 6"/>')
     out.append(gs.label(46, H - 18,
                         f'生成于 {datetime.now(timezone.utc).strftime("%Y-%m-%d")} UTC · 补丁库 v{data["meta"].get("upstream", "?")} '
