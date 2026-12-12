@@ -237,7 +237,7 @@ def apply_overrides(games, ov):
 
     def apply_mark(target, rec):
         # 只覆盖实测相关字段，其余保持上游
-        target['m'] = {k: rec[k] for k in ('post', 'dl', 'reason', 'checked_at', 'origin', 'title')
+        target['m'] = {k: rec[k] for k in ('post', 'dl', 'reason', 'checked_at', 'origin', 'title', 'note')
                        if k in rec}
 
     for key, rec in marks.items():

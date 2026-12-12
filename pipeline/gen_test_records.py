@@ -47,7 +47,7 @@ def fix_badge(fix):
 
 
 def patch_cell(item):
-    patch, fix, res, extra = item
+    patch, fix, res, extra, note = item
     html = esc(patch) or '（未命名补丁）'
     if fix:
         html += fix_badge(fix)
@@ -73,7 +73,7 @@ def badge_img(res, extra):
 
 
 def result_cell(item):
-    patch, fix, res, extra = item
+    patch, fix, res, extra, note = item
     out = badge_img(res, extra)
     if extra:
         out += '<br><code>{%s}</code>' % esc(extra)
@@ -81,7 +81,8 @@ def result_cell(item):
 
 
 def note_cell(item):
-    return ''
+    note = item[4]
+    return esc(note) if note else ''
 
 
 def main():
@@ -115,13 +116,14 @@ def main():
                 else:
                     res = '可打开'
                     extra = ['作者实测']
-                rows.append((str(appid), name, patch, fix, res, ' · '.join(extra), p.get('u') or ''))
+                note = str(m.get('note')) if m and m.get('note') else ''
+                rows.append((str(appid), name, patch, fix, res, ' · '.join(extra), p.get('u') or '', note))
 
     rows.sort(key=lambda r: (int(r[0]) if r[0].isdigit() else 0, r[2]))
     seen = set()
     uniq = []
     for r in rows:
-        key = (r[0], r[6], r[2], r[3], r[4], r[5])
+        key = (r[0], r[6], r[2], r[3], r[4], r[5], r[7])
         if key in seen:
             continue
         seen.add(key)
@@ -130,10 +132,10 @@ def main():
 
     groups = []
     for row in rows:
-        appid, name, patch, fix, res, extra = row[:6]
+        appid, name, patch, fix, res, extra, _url, note = row
         if not groups or groups[-1][0] != appid:
             groups.append((appid, name, []))
-        groups[-1][2].append((patch, fix, res, extra))
+        groups[-1][2].append((patch, fix, res, extra, note))
 
     lines = [
         '# 实测记录',
