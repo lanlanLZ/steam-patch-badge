@@ -12,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2792 款游戏、4459 条补丁、9 条作者实测、28 条社区实测、7 条标题修正" width="100%">
+  <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2792 款游戏、4459 条补丁、9 条作者实测、44 条社区实测、8 条标题修正" width="100%">
 </p>
 
 本项目为油猴脚本，使用后 Steam 商店页右下角会多一个小角标，可显示该游戏在补丁库有无汉化、R18 等补丁。

@@ -115,21 +115,22 @@ def main():
                 else:
                     res = '可打开'
                     extra = ['作者实测']
-                rows.append((str(appid), name, patch, fix, res, ' · '.join(extra)))
+                rows.append((str(appid), name, patch, fix, res, ' · '.join(extra), p.get('u') or ''))
 
     rows.sort(key=lambda r: (int(r[0]) if r[0].isdigit() else 0, r[2]))
     seen = set()
     uniq = []
     for r in rows:
-        if r in seen:
+        key = (r[0], r[6], r[2], r[3], r[4], r[5])
+        if key in seen:
             continue
-        seen.add(r)
+        seen.add(key)
         uniq.append(r)
     rows = uniq
 
     groups = []
     for row in rows:
-        appid, name, patch, fix, res, extra = row
+        appid, name, patch, fix, res, extra = row[:6]
         if not groups or groups[-1][0] != appid:
             groups.append((appid, name, []))
         groups[-1][2].append((patch, fix, res, extra))
@@ -142,8 +143,12 @@ def main():
         '数据来自 `data/`（补丁库 %s · r%s），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。'
         % (meta.get('upstream', '?'), meta.get('rev', '?')),
         '',
-        '共 %d 条：作者实测 %d 条，社区实测 %d 条。'
-        % (len(rows), sum(1 for r in rows if '作者实测' in r[4]), sum(1 for r in rows if '社区' in r[4])),
+        '共 %d 条补丁实测：作者实测 %d 条，社区反馈 %d 条；其中 %d 条两条都在，合并成一行。'
+        % (len(rows), sum(1 for r in rows if '作者实测' in r[5]),
+           sum(1 for r in rows if '社区' in r[5]),
+           sum(1 for r in rows if '作者实测 + 社区反馈' in r[5])),
+        '',
+        '统计图里的「作者实测 / 社区实测 / 标题修正」跟本表同源、同口径，数字一致。',
         '',
         '<table>',
         '<thead>',
