@@ -1,5 +1,7 @@
 # 实测记录
 
+<img src="docs/statistics/test-records-summary.svg" alt="实测记录汇总" width="100%">
+
 补丁下载页的实际可用性记录。作者自己试过的、社区反馈并被采纳的都在这里，面板上的「作者实测 / 社区实测」就是逐条对应这张表。
 
 数据来自 `data/`（补丁库 1.2.6 · r15），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。

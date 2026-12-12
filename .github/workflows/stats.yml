@@ -1,4 +1,4 @@
-name: 统计图
+name: 统计图与实测记录
 
 on:
   schedule:
@@ -8,6 +8,8 @@ on:
     paths:
       - "data/**"               # 数据更新时顺手重算
       - "pipeline/generate_stats.py"
+      - "pipeline/gen_records_summary.py"
+      - "pipeline/gen_test_records.py"
       - "pipeline/community/overrides.json"
 
 permissions:
@@ -29,17 +31,20 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 生成统计图
-        run: python pipeline/generate_stats.py
+      - name: 生成统计图和实测记录
+        run: |
+          python pipeline/generate_stats.py
+          python pipeline/gen_records_summary.py
+          python pipeline/gen_test_records.py
 
       - name: 有变化就提交
         run: |
-          if git diff --quiet -- docs/statistics/data-stats.svg; then
-            echo "统计图没有变化"
+          if git diff --quiet -- docs/statistics/data-stats.svg docs/statistics/test-records-summary.svg TEST_RECORDS.md; then
+            echo "没有变化"
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/statistics/data-stats.svg
-          git commit -m "chore: 自动更新统计图 [skip ci]"
+          git add docs/statistics/data-stats.svg docs/statistics/test-records-summary.svg TEST_RECORDS.md
+          git commit -m "chore: 自动更新统计图与实测记录 [skip ci]"
           git push
