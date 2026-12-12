@@ -125,11 +125,8 @@ def svg(data: dict) -> str:
 
     y = hy + 44
     for appid, e in shown:
-<<<<<<< HEAD
         out.append(f'<line x1="46" y1="{y + 30}" x2="{W-46}" y2="{y + 30}" stroke="{RULE}" '
                    f'stroke-width="1" stroke-dasharray="6 6"/>')
-=======
->>>>>>> e138feb (docs: 实测汇总图改成横格纸写法，游戏名合成一行压在虚线上)
         name = e["en"]
         if e["zh"]:
             name = f'{name} · {e["zh"]}'
@@ -188,6 +185,13 @@ def main() -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     data = load()
     text = svg(data)
+    if "<<<<<<<" in text or ">>>>>>>" in text:
+        raise SystemExit("生成结果里混进了合并冲突标记，先修冲突再生成")
+    try:
+        import xml.etree.ElementTree as ET
+        ET.fromstring(text)
+    except Exception as e:  # noqa: BLE001
+        raise SystemExit(f"生成的 SVG 不是合法 XML：{e}")
     out.write_text(text, encoding="utf-8", newline="\n")
     print(f"已生成: {out} ({len(text)} bytes, {min(len(data['games']), MAX_GAMES)} 行)")
     return 0
