@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "upstream": "1.2.8",
+  "upstream": "1.2.6",
   "built": "2026-12-12",
   "counts": {
     "games": 2793,
     "patches": 4460
   },
-  "rev": 16,
-  "hash": "00b63f91dfeb"
+  "rev": 17,
+  "hash": "d855c7199df4"
 }
