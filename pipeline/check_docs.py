@@ -133,6 +133,11 @@ def check():
             if g != w:
                 bad.append('index.html 统计图 alt 写 %s=%d，实际 %d' % (name, g, w))
 
+    # 7. 统计图里不应该再有 <text> 回退：说明字形子集缺字，字重会跟别处不一致
+    for svg in ('docs/statistics/data-stats.svg', 'docs/statistics/test-records-summary.svg'):
+        if '<text' in read(svg):
+            bad.append('%s 里还有 <text> 回退，字形子集缺字（会显示成另一种字重）' % svg)
+
     if bad:
         print('文档数字有 %d 处对不上：' % len(bad))
         for item in bad:
