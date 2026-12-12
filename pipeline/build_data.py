@@ -22,6 +22,8 @@ import io
 import json
 import os
 import re
+import json
+import re
 import sys
 from datetime import datetime, timezone
 from urllib.parse import urlsplit, parse_qs
@@ -144,6 +146,35 @@ def normalize(url):
 def key_of(appid, url):
     return hashlib.sha256(f'{appid}|{normalize(url)}'.encode('utf-8')).hexdigest()[:16]
 
+
+
+
+def find_manager_version(config_dir):
+    """从补丁库根目录的 version.json / version.env / version.ini 里读管理器版本。"""
+    bases = [config_dir, os.path.dirname(os.path.abspath(config_dir))]
+    names = ('version.json', 'version.env', 'version.ini')
+    pat = re.compile(r'(\d+\.\d+\.\d+)')
+    for base in bases:
+        for name in names:
+            path = os.path.join(base, name)
+            if not os.path.isfile(path):
+                continue
+            try:
+                text = io.open(path, encoding='utf-8', errors='ignore').read(4096)
+            except Exception:
+                continue
+            if name.endswith('.json'):
+                try:
+                    obj = json.loads(text)
+                    val = str(obj.get('version') or obj.get('Version') or '')
+                    if pat.fullmatch(val.strip()):
+                        return val.strip()
+                except Exception:
+                    pass
+            m = pat.search(text)
+            if m:
+                return m.group(1)
+    return ''
 
 def load_upstream(config_dir):
     games = {}
@@ -332,7 +363,7 @@ def build(games, ov, version, prev_flags=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--config', default=os.environ.get('SPL_CONFIG_DIR') or DEFAULT_CONFIG)
-    ap.add_argument('--version', default=os.environ.get('SPL_MANAGER_VERSION') or '1.2.6')
+    ap.add_argument('--version', default=os.environ.get('SPL_MANAGER_VERSION') or '')
     ap.add_argument('--out', default=DEFAULT_OUT)
     ap.add_argument('--check', action='store_true', help='只统计，不写文件')
     args = ap.parse_args()
@@ -350,7 +381,8 @@ def main():
     ov = load_json(OVERRIDES, {}) or {}
     stat = apply_overrides(games, ov)
     prev_flags = load_prev_flags(args.out)
-    index, details, meta, marks = build(games, ov, args.version, prev_flags)
+    version = args.version or find_manager_version(args.config) or '1.2.6'
+    index, details, meta, marks = build(games, ov, version, prev_flags)
 
     # 分类统计（用于判断域名表够不够）
     unknown_hosts = {}
@@ -361,7 +393,7 @@ def main():
                     h = host_of(u) or '(空)'
                     unknown_hosts[h] = unknown_hosts.get(h, 0) + 1
 
-    print(f'上游 {args.version}：{up["games"]} 款 / {up["patches"]} 条'
+    print(f'上游 {version}：{up["games"]} 款 / {up["patches"]} 条'
           f'（汉化 {up["zh"]} / R18 {up["r18"]}，超 {MAX_PATCHES} 条丢弃 {up["dropped"]}）')
     print(f'浮层：标记 {len(ov.get("marks") or {})} 条 → 应用 {stat["applied"]}'
           f'（别名重连 {stat["rematched"]}、继承 {stat["partial"]}），失配 {stat["missed"]}')
@@ -400,7 +432,7 @@ def main():
     raw = os.path.getsize(idx_path)
     gz = len(gzip.compress(json.dumps(index, ensure_ascii=False).encode('utf-8'), 9))
     sample = details[sorted(details)[0]] if details else None
-    print(f'数据版本：{args.version} · r{rev}（schema {SCHEMA}）')
+    print(f'数据版本：{version} · r{rev}（schema {SCHEMA}）')
     print(f'index.json {human(raw)}（gzip {human(gz)}），详情 {len(buckets)} 个桶，'
           f'桶均值 {human(sum(os.path.getsize(os.path.join(args.out, "g", f)) for f in os.listdir(os.path.join(args.out, "g"))) / max(1, len(buckets)))}')
     print(f'输出目录：{args.out}')
