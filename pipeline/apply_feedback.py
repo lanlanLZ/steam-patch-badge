@@ -95,12 +95,21 @@ def merge(data, marks, issue=None):
     current = data.setdefault('marks', {})
     added, updated = [], []
     for key, mark in marks.items():
-        if key in current and isinstance(current[key], dict):
-            current[key].update(mark)
+        old = current.get(key) if isinstance(current.get(key), dict) else None
+        old_note = (old or {}).get('note') or ''
+        clean = dict(mark)
+        clean.pop('note', None)          # 备注由这里统一管，不接受外部传值
+        if old is not None:
+            old.update(clean)
             updated.append(key)
         else:
-            current[key] = dict(mark)
+            current[key] = clean
             added.append(key)
+        if old_note.startswith('已更新'):
+            # 之前标过「数据更新过」，现在有人重测了 → 自动改成已重测
+            current[key]['note'] = '已更新，已重新实测'
+        elif old_note and 'note' not in current[key]:
+            current[key]['note'] = old_note
         current[key]['checked_at'] = today
         current[key]['origin'] = 'issue'
         if issue is not None:
