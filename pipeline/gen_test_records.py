@@ -10,6 +10,7 @@
 """
 import glob
 import io
+import re
 import json
 import os
 
@@ -119,7 +120,22 @@ def main():
                 note = str(m.get('note')) if m and m.get('note') else ''
                 rows.append((str(appid), name, patch, fix, res, ' · '.join(extra), p.get('u') or '', note))
 
-    rows.sort(key=lambda r: (int(r[0]) if r[0].isdigit() else 0, r[2]))
+    # 按「这个游戏最近一次实测日期」倒序排，同一天再按 APPID / 链接，保证同游戏的行聚在一起
+    latest = {}
+    for r in rows:
+        d = ''
+        mm = re.search(r'(\d{4}-\d{2}-\d{2})', r[5])
+        if mm:
+            d = mm.group(1)
+        if d > latest.get(r[0], ''):
+            latest[r[0]] = d
+    count = {}
+    for r in rows:
+        count[r[0]] = count.get(r[0], 0) + 1
+    rows.sort(key=lambda r: (-int((latest.get(r[0]) or '0').replace('-', '') or 0),
+                             -count[r[0]],
+                             int(r[0]) if r[0].isdigit() else 0,
+                             r[6]))
     seen = set()
     uniq = []
     for r in rows:
