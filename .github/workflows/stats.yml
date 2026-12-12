@@ -11,6 +11,9 @@ on:
       - "pipeline/gen_records_summary.py"
       - "pipeline/gen_test_records.py"
       - "pipeline/community/overrides.json"
+      - "pipeline/check_docs.py"
+      - "README.md"
+      - "index.html"
 
 permissions:
   contents: write
@@ -48,3 +51,6 @@ jobs:
           git add docs/statistics/data-stats.svg docs/statistics/test-records-summary.svg TEST_RECORDS.md
           git commit -m "chore: 自动更新统计图与实测记录 [skip ci]"
           git push
+
+      - name: 校验文档数字（对不上就让 CI 红）
+        run: python pipeline/check_docs.py
