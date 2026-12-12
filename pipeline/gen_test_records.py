@@ -189,9 +189,9 @@ def main():
         zh = (names.get(appid) or {}).get('zh') or ''
         lines.append(
             '<tr><td rowspan="%d" align="center">%s</td><td rowspan="%d" align="center">%s</td>'
-            '<td rowspan="%d" align="center"><a href="https://store.steampowered.com/app/%s/">商店页</a></td>'
+            '<td rowspan="%d" align="center"><a href="https://store.steampowered.com/app/%s/">商店页</a><br><sub>%s</sub></td>'
             '<td>%s</td><td align="center">%s</td><td align="center">%s</td></tr>'
-            % (span, esc(en), span, esc(zh), span, appid,
+            % (span, esc(en), span, esc(zh), span, appid, appid,
                patch_cell(first), result_cell(first), note_cell(first)))
         for it in items[1:]:
             lines.append('<tr><td>%s</td><td align="center">%s</td><td align="center">%s</td></tr>'
