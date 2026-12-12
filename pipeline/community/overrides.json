@@ -11,16 +11,18 @@
   "aliases": {},
   "marks": {
     "1030300|https://keylol.com/t1014785-1-1": {
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-12",
       "dl": "ok",
-      "issue": 13,
-      "origin": "issue"
+      "issue": 27,
+      "origin": "issue",
+      "title": "《空洞骑士：丝之歌》简体中文民间汉化v1.3.1【修车组】"
     },
     "1030300|https://keylol.com/t1015408-1-1": {
-      "checked_at": "2026-12-10",
+      "checked_at": "2026-12-12",
       "dl": "ok",
-      "issue": 13,
-      "origin": "issue"
+      "issue": 27,
+      "origin": "issue",
+      "title": "《空洞骑士：丝之歌》多平台正版汉化v4.0.0最终版【磨坊组】"
     },
     "1030300|https://pan.quark.cn/s/149a8873cfcf": {
       "checked_at": "2026-12-10",
@@ -233,10 +235,11 @@
       "title": "控制：共振 简体中文本地化修复"
     },
     "371660|https://keylol.com/t848728-1-1": {
-      "checked_at": "2026-12-11",
+      "checked_at": "2026-12-12",
       "dl": "ok",
-      "issue": 23,
-      "origin": "issue"
+      "issue": 27,
+      "origin": "issue",
+      "title": "UPlay Global 版《孤岛惊魂：原始杀戮》汉化"
     },
     "409710|https://keylol.com/t262564-1-1": {
       "checked_at": "2026-12-11",
@@ -288,6 +291,91 @@
       "dl": "ok",
       "issue": 17,
       "origin": "issue"
+    },
+    "261110|http://pan.baidu.com/s/1pJK4315": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "261110|http://pan.baidu.com/s/1sjruh7v": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "261110|http://pan.baidu.com/s/1dD9truL": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "626600|https://pan.quark.cn/s/d9d12c078745?pwd=LiHS": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "1237970|https://keylol.com/t611468-1-1": {
+      "dl": "dead",
+      "title": "泰坦陨落2 英语配音/日语配音中文字幕包",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "586930|https://keylol.com/t256621-1-1": {
+      "dl": "dead",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "108600|https://patch1.ventacorius.com/2013/ALI213-Project.Zomboid.Early.Access.Youleyuan.CHS.Pacth.v1.0.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "4818880|https://oss.moyu.moe/patch/896/adb9aabffd8b9701e5ef6b309302abc3386703f389213b5a24cf52c2a026085c/yzs_chs.zip": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "4818880|https://oss.moyu.moe/patch/896/6216545644bf6eb8bc96ea6f3cd72538ffe0ee4e8b946e49f230a20ad24dc918/枕20150715サクラノ詩櫻の森の上を舞うv562Windowslukibluewell个人汉化V1020200603CHS.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "4818880|https://www.moyu.moe/galgame/133": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "4466710|https://erogejapan.com/r18patch/trap_yuri_tempest/Trap_Yuri_Tempest_Patch_v0922_Installer.zip": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "3639590|https://oss.moyu.moe/patch/5098/8bbf05b18eab77bf5865566838009c419bcee3aef1e4b6f9291ab3240c003645/Nitroplusニトロプラス20040723PhantomINTEGRATIONv45WindowsNODATA20220329CHS.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "3639590|https://oss.moyu.moe/patch/5098/1dcc35882000224b2faf72f8fa35d0ee7928d6bbb962ab66a5493c70ab7f7e7f/Nitroplusニトロプラス20000225Phantom-PHANTOMOFINFERNO-v45Windows1qw1qw1qw萌你妹汉化组V1020140111CHS.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
+    },
+    "2446600|https://pan.baidu.com/s/1knb5-T7pzqwqROJ_qNO7Xg?pwd=6666": {
+      "dl": "alt",
+      "checked_at": "2026-12-12",
+      "origin": "issue",
+      "issue": 27
     }
   },
   "note": "社区实测浮层。构建时先读 SteamPatchLibrary 的原始数据，再把这里的记录按 key 盖上去；上游更新不会动这个文件。",
