@@ -50,7 +50,7 @@ HOST_LABEL = [
     ("keylol", "其乐帖子"),
     ("ventacorius", "Ventacorius"),
     ("ctfile", "城通网盘"),
-    ("moyu", "鲲 · 南游"),
+    ("moyu", "鲲Galgame"),
     ("kagura", "Kagura"),
     ("patch.moe", "patch.moe"),
     ("saikey", "Saikey"),
