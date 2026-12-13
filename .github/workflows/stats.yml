@@ -45,15 +45,39 @@ jobs:
           python pipeline/gen_records_summary.py
           python pipeline/gen_test_records.py
 
+      - name: 缓存霞鹜文楷（缺字时才用）
+        uses: actions/cache@v4
+        with:
+          path: .cache
+          key: lxgw-wenkai-v1.530
+
+      - name: 补齐字形子集（只在出现 <text> 回退时才下载字体）
+        continue-on-error: true
+        run: |
+          if ! grep -q '<text' docs/statistics/*.svg; then
+            echo "统计图没有缺字回退，跳过"
+            exit 0
+          fi
+          FONT="$GITHUB_WORKSPACE/.cache/LXGWWenKai-Regular.ttf"
+          mkdir -p .cache
+          if [ ! -f "$FONT" ]; then
+            curl -L --fail --retry 2 -o "$FONT" \
+              https://github.com/lxgw/LxgwWenKai/releases/download/v1.530/LXGWWenKai-Regular.ttf
+          fi
+          LXGW_FONT="$FONT" python pipeline/extend_glyphs.py
+
+      - name: 文档数字漂移自动修正
+        run: python pipeline/check_docs.py --fix
+
       - name: 有变化就提交
         run: |
-          if git diff --quiet -- data/names.json docs/statistics/data-stats.svg docs/statistics/test-records-summary.svg TEST_RECORDS.md; then
+          if git diff --quiet -- data/names.json docs/statistics/data-stats.svg docs/statistics/test-records-summary.svg pipeline/wenkai_glyphs.py TEST_RECORDS.md README.md index.html; then
             echo "没有变化"
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/names.json docs/statistics/data-stats.svg docs/statistics/test-records-summary.svg TEST_RECORDS.md
+          git add data/names.json docs/statistics/data-stats.svg docs/statistics/test-records-summary.svg pipeline/wenkai_glyphs.py TEST_RECORDS.md README.md index.html
           git commit -m "chore: 自动更新统计图与实测记录 [skip ci]"
           git push
 

@@ -68,6 +68,30 @@ def kb(nbytes):
     return nbytes / 1024.0
 
 
+def apply_fixes(meta, vf, marks, fixes, rows):
+    """把 README / index 里会随数据漂移的数字改成当前值，返回改动条数。"""
+    changed = 0
+    for path in ('README.md', 'index.html'):
+        full = os.path.join(ROOT, path)
+        text = io.open(full, encoding='utf-8').read()
+        orig = text
+        text = re.sub(r'(数据\s*)\d+\.\d+\.\d+(\s*·\s*)[rR]\d+',
+                      lambda m: '%s%s%s%s' % (m.group(1), meta['upstream'], m.group(2), 'r%d' % int(meta['rev'])),
+                      text)
+        cur = r'只列最近更新的 \d+ 个'
+        text = re.sub(cur, '只列最近更新的 %d 个' % max_games(), text)
+        alt_old = r'alt="补丁数据概况：[0-9,]+ 款游戏、[0-9,]+ 条补丁、[0-9,]+ 条作者实测、[0-9,]+ 条社区实测、[0-9,]+ 条标题修正"'
+        alt_new = ('alt="补丁数据概况：%s 款游戏、%s 条补丁、%s 条作者实测、%s 条社区实测、%s 条标题修正"'
+                   % ('{:,}'.format(meta['counts']['games']), '{:,}'.format(meta['counts']['patches']),
+                      '{:,}'.format(vf), '{:,}'.format(len(marks)), '{:,}'.format(fixes)))
+        text = re.sub(alt_old, alt_new, text)
+        if text != orig:
+            io.open(full, 'w', encoding='utf-8', newline='\n').write(text)
+            changed += 1
+            print('已修正 %s 里的漂移数字' % path)
+    return changed
+
+
 def check():
     bad = []
     meta = load_meta()
@@ -137,6 +161,13 @@ def check():
     for svg in ('docs/statistics/data-stats.svg', 'docs/statistics/test-records-summary.svg'):
         if '<text' in read(svg):
             bad.append('%s 里还有 <text> 回退，字形子集缺字（会显示成另一种字重）' % svg)
+
+    if bad and '--fix' in sys.argv:
+        fixed = apply_fixes(meta, vf, marks, fixes, rows)
+        if fixed:
+            print('已自动修正 %d 个文件，重新校验…\n' % fixed)
+            return check()
+        print('自动修正没有解决全部问题，继续报错：')
 
     if bad:
         print('文档数字有 %d 处对不上：' % len(bad))
