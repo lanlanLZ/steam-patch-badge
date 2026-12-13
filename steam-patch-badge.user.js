@@ -3,10 +3,12 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.4.8
+// @version      4.4.9
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
+// @homepageURL  https://github.com/lanlanLZ/steam-patch-badge
+// @supportURL   https://github.com/lanlanLZ/steam-patch-badge/issues
 // @license      MIT
 // @icon         https://lanlanLZ.github.io/steam-patch-badge/docs/logo/icon-128.png
 // @match        https://store.steampowered.com/*
