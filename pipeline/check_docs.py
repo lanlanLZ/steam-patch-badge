@@ -135,7 +135,7 @@ def check():
         bad.append('README 版本表里没有离线版 %s（脚本实际是 %s）' % (offline_ver, offline_ver))
 
     # 5. 实测条数
-    m = re.search(r'共\s*(\d+)\s*条补丁实测：作者实测\s*(\d+)\s*条，社区反馈\s*(\d+)\s*条', rows_text)
+    m = re.search(r'共\s*(?:\d+\s*款游戏、\s*)?(\d+)\s*条补丁实测：作者实测\s*(\d+)\s*条，社区反馈\s*(\d+)\s*条', rows_text)
     if not m:
         bad.append('TEST_RECORDS.md 找不到「共 N 条…作者 A…社区 C」统计句')
     else:

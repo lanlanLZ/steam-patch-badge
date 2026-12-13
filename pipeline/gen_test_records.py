@@ -163,8 +163,8 @@ def main():
         '数据来自 `data/`（补丁库 %s · r%s），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。'
         % (meta.get('upstream', '?'), meta.get('rev', '?')),
         '',
-        '共 %d 条补丁实测：作者实测 %d 条，社区反馈 %d 条；其中 %d 条两条都在，合并成一行。'
-        % (len(rows), sum(1 for r in rows if '作者实测' in r[5]),
+        '共 %d 款游戏、%d 条补丁实测：作者实测 %d 条，社区反馈 %d 条；其中 %d 条两条都在，合并成一行。'
+        % (len({r[0] for r in rows}), len(rows), sum(1 for r in rows if '作者实测' in r[5]),
            sum(1 for r in rows if '社区' in r[5]),
            sum(1 for r in rows if '作者实测 + 社区反馈' in r[5])),
         '',
