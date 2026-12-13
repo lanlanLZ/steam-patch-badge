@@ -100,6 +100,8 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表里还是问�
 
 不想走安装页的话，把仓库里的 `steam-patch-badge.user.js` 拖进浏览器窗口，效果一样。
 
+GitHub 访问慢的话，联网版也可以从 [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) 安装（同一个脚本，由 Greasy Fork 托管更新；离线版不在 GF 上）。
+
 - 装完没出现：先刷新一次，再去 Tampermonkey 面板确认脚本是开着的
 - 地址要对：`store.steampowered.com/` 整站都会注入（商店页出角标，列表页出封面标记）；Steam 社区只有 `steamcommunity.com/app/...` 生效
 - Steam 客户端内置的浏览器不跑油猴，得在 Chrome 或 Edge 里开商店页
