@@ -180,11 +180,9 @@ GitHub 访问慢的话，联网版也可以从 [Greasy Fork](https://greasyfork.
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
 | **4.4.11（联网版）** | 2026-12-14 | 实测新增「补丁失效」：下载正常、但补丁装上没用（版本不符 / 装了还是英文 / 装了无效）单独标紫色「⊗ 补丁失效」，和「打不开」「装不上」分开算；实测点击循环、？说明、反馈模板与社区页选项同步成五类；**约 185 KB** | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
-| **4.4.10（联网版）** | 2026-12-14 | 修「补丁时有时无」：详情读取失败不再画成「无补丁」，显示「读取失败」并自动重试两次；数据源还是旧数据时标「数据未同步」；内置索引没有的游戏会自动拉线上 `index.json` 补上；控制台逐个数据源打印失败原因 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
-| **4.4.9（联网版）** | 2026-12-12 | 数据在线更新，装一次就够，不用等发版；作者/社区实测分开显示。实测分「可打开 / 打不开 / 备用可用 / 原帖有另链」四种；补丁标题后面有「？」，可以就地改名字（修正/社区修正显示在标题下一行；角标面板和侧栏样式都支持）；导出前强制联网核对，已入库的不会再复制出来；角标点开再点一下即可收起。实测颜色：绿=可打开、红=打不开、黄=备用可用、蓝=原帖有另链；封面标记默认右下小标，可切底部条/右上丝带/关；菜单「设置」面板里选项平铺、当前项高亮 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
-2.x（2.0.0–2.2.2）是过渡版本，功能都并进 4.x 了，不再单列；仓库还没打标签，历史版本按提交号取文件，可以在[提交记录](../../commits/main/steam-patch-badge.user.js)里翻。
+表里只放当前要装的两个版本；联网版旧版本（4.4.10、4.4.9 等）的改动记在 `CHANGELOG.md`。2.x（2.0.0–2.2.2）是过渡版本，功能都并进 4.x 了，不再单列；仓库还没打标签，历史版本按提交号取文件，可以在[提交记录](../../commits/main/steam-patch-badge.user.js)里翻。
 
 ## ❓ 常见问题
 
