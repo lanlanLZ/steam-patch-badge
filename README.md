@@ -179,8 +179,10 @@ GitHub 访问慢的话，联网版也可以从 [Greasy Fork](https://greasyfork.
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.4.11（联网版）** | 2026-12-14 | 实测新增「补丁失效」：下载正常、但补丁装上没用（版本不符 / 装了还是英文 / 装了无效）单独标紫色「⊗ 补丁失效」，和「打不开」「装不上」分开算；实测点击循环、？说明、反馈模板与社区页选项同步成五类；**约 185 KB** | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) |
+| **4.4.11（联网版）** | 2026-12-14 | 实测新增「补丁失效」：下载正常、但补丁装上没用（版本不符 / 装了还是英文 / 装了无效）单独标紫色「⊗ 补丁失效」，和「打不开」「装不上」分开算；实测点击循环、？说明、反馈模板与社区页选项同步成五类；**约 185 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
+
+联网版三个入口装的是同一个脚本，由各自站点托管更新（GitHub 直链跟 main、Greasy Fork 跟 GF 站、脚本猫跟脚本猫站），装哪条就跟哪条更新；离线版只有 GitHub 直链。
 
 表里只放当前要装的两个版本；联网版旧版本（4.4.10、4.4.9 等）的改动记在 `CHANGELOG.md`。2.x（2.0.0–2.2.2）是过渡版本，功能都并进 4.x 了，不再单列；仓库还没打标签，历史版本按提交号取文件，可以在[提交记录](../../commits/main/steam-patch-badge.user.js)里翻。
 
