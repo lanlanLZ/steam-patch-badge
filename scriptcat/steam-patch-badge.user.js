@@ -1,0 +1,2878 @@
+// ==UserScript==
+// @name         Steam 汉化补丁角标
+// @downloadURL  https://scriptcat.org/scripts/code/9639/9639.user.js
+// @updateURL    https://scriptcat.org/scripts/code/9639/9639.user.js
+// @namespace    steam-patch-badge
+// @version      4.4.11
+// @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
+// @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
+// @author       L.Z.
+// @homepageURL  https://github.com/lanlanLZ/steam-patch-badge
+// @supportURL   https://github.com/lanlanLZ/steam-patch-badge/issues
+// @license      MIT
+// @icon         https://lanlanLZ.github.io/steam-patch-badge/docs/logo/icon-128.png
+// @match        https://store.steampowered.com/*
+// @match        https://steamcommunity.com/app/*
+// @run-at       document-idle
+// @grant        GM_setClipboard
+// @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @connect      lanlanLZ.github.io
+// @connect      raw.githubusercontent.com
+// @connect      cdn.jsdelivr.net
+// @connect      ghproxy.net
+// @grant        GM_registerMenuCommand
+// @noframes
+// ==/UserScript==
+
+/*
+ * 精简版：索引内嵌在本脚本里（gzip+base64），补丁详情在线读取 data/ 并缓存。
+ * 数据每天更新，脚本本身不用跟着补丁库发版。
+ */
+(function () {
+  const LOGO_B64 = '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';
+  'use strict';
+
+  /* =========================== 内嵌精简索引 ===========================
+   * 只含「appid -> [游戏名, 补丁数, R18 数]」，由 生成脚本.py --slim 写入。
+   * 补丁名、链接这些详情在线读取（GitHub Pages 优先），带本地缓存，断网时角标和数量仍然可用。
+   */
+  const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXCBC7wVhNMeEVKSfW8uBgGBmCUhZjEPGpgkJCCY1qrz'
+    + 'T0ph7h5P+RfO3ja4WyBlnXNzaZESZm5ubrZtj9/e9t/fdWkZ9buK//4u253OmJra9V3Fd74f/D9Ev/v+O1N7/F2F3//9dw+yejID'
+    + 'Df5yf7jM5y/zBVt94Ypy+BP8S3m0orwcOneoXVoaukdiwe+/61YzbZ34z2Aw7Pv+u6Sa6siqHdp3FYGIPwwD+6LfVUQCwf/Pfey/'
+    + 'v/OVl4cCMFLF//iutVNTflLbHj0wflGaVTPTAz/bHn33ve/78v/5PXaMBUO0Y3H5uTW39b9mydYl2Rq2F08LF8f2wtPC6Yiz89zq'
+    + 'G7VzR9997//eJ54K06dqtWTS+F65bRjtD3o0HJZ18JWH2fuLwxPOyEHhdMJeGCZbH+Ev1qc+69Nbe+xd4WyUXA98932AT8XnC8To'
+    + 'M7d0LdmuGA+V20nD7KlQarq6dRO+DF4vesaCtCcZ+mC/7YNpWk8nyfWs9H5fjI1lb722ep/Dq6zZLeX3y9dkc8nZv7bfXJNcngy+'
+    + 'h994a+ELRCP0IWvkBTnZsl4dku1zZ2KE7I+Q3SVpcLZizaaRMTI93Zr0CaFy9tp6NZ1RqtUe/IoWo0uTXhKK+NjcD6dxQc5GnZMD'
+    + 'eeyInzVf9Fvv18jgADkatWZOrN638BtyOVPSNcC+cXuyuPIRN+vymlw9L+nBN7d3wN4+L37os1YvyM6Qs91H1l6X9OMffnJk59dh'
+    + 'TvboEYwH8yMj02TjnfO8/8YKRNh3ks1Xxb4XZHTY6R0snPY6a2NypyijgUJ+jSxewmoXTs+BjAqnl4XTZbkf3837WrIN1krJGEpN'
+    + 'UqJRX5gPRHLD5PClc5B3jpdJ7s3vF7mqTs1MGQ96knpG+/1iRCIRmCB9Jt6h4SZwGqpQqrWHekrP6I81paYd/m+kpBdFy9neWH2f'
+    + 'i3svycpEvP2xmmrT/kI2F+yjj3b+o/Xq4C9kepecHdv5t+T6k/ewv5xvR7VqPlIqtXRGV80eqd3nZ4N/6X3mfFok4wvFt7i2v18s'
+    + 'FGff2v1nsHjk2a5S1fNAM5U7Kb2jMwPzvZVU053dhp7KfOkd9b7PHwhzAp+/dNY2rN4dOKPW00V7dpj0zttXmwrZHHcOnknvZ4sc'
+    + 'VxIZ03hEF+WWmtEqlKZuzVRxIZR7avJRj6lr8kPBKH2srqvLMDNqUmnR1GQXzOueSldUua+aaal/iK36HT3V0W50pfEt8S41mTUr'
+    + '4Mm2R0YKGv7xdN07Mv6Qj02sPt5wtzHeWtfU+CfpMzkbaTLb0kpDFg+Vrv1Jel84yI/L+IT1YR4o4n68JRG/X0IL/nCYfcStusZ4'
+    + 'vXIr3tgaT/ys3Kurq1PKlJaahniitaalplqaFDsOZGnDys3BYjqjR4WL1QBu1fC4/XIF3lOtp9v07qSWVmAYaGjR9FSbaqboStLX'
+    + 'u4NF2b7fVjNJ+Hrltla6ZFFfgLd3PUhqyi3ceKU5mYU+we+DvI/f5eYJHZa1QWvXtcdqUh4mwPnK5KlzdQhnuHC2La1BlK1yolNN'
+    + 'PVL8UkMsyo/yUT/8sfqmrIEdP3xgvdqjmXQDb8GEFX/JNwXKuXypNUAAPOHkWgGTSz5KG6kOnDrv6Y+wN1uf9q3T0+LAJTntR95y'
+    + 'ni/2rlqvzuyZLY8XBAJ8P2NlQClaGdl844x8gJ/W3hj8tI/6gNN5kw8EhSA4eO4sjxRPN6yPG5TZf4YtsReGrOVe+2DYW6VAqJxx'
+    + 'xHgyU3bL1P4rq6XadE3ajkA4GJRJmBK44v/njCMQ5csBMsP5PGjnd8jZqXM9ZY9OlXRiZGX3vbOfHpL9NZLbVFpNXU2yZYbj5PUO'
+    + 'sgETNbfjSku8vv7nkiZOn7Aib/JkZqiQz8vNIc7FPl5ap28Y3/WWGBaYLTHQMZm+xNXaWZSb+ZED5g880J4YtdaBtV86ExO4a0PP'
+    + 'i/NvpN4BTtytaltGbwP+UAmKT1uncl//VTXbJZkN2gt7rTM6jpL/8gL3HkZcXIQzRbYmPe0iGAuwri2w2KZSpYPWcls3k2mP/oDN'
+    + 'sFlWIm3e1zOdcCQqFDwf9QZwiRbjgZGR3h7iWk6pNMCjK40Z5OuWyJqPdThcehooui71WE/reDCBb6q6tOmhUMhlqZ3AHJVa/ZEm'
+    + 'vTIUZe8E1k6Gz52dDedwCYZLd2ttGQMmrT58mJQpL8QXvlUzTRWoAlq8JiHIF99aoyPk+RjoZaDakPldby9CkTCbT1NKN/V0lzRy'
+    + 'tJypa4wWyOYOEIw1Ml44HS9cLDj7m87VCzK9Lg0leBIQAVAA0sjTazhR5KrPWhoHWS+NHYsx5kqmrrDr9TIZfwdcU/kJuTUeIq9v'
+    + 'GMQWW2G1W9dS0reHfVxxck4+OicDqIFMjAIT+inb1U0HodzH7e3nMuM20JiWgp0xUNL63eYQo59qPfUo2/WvxeFp8nqbHE4WZ4b/'
+    + 'TeoWCIc5DaXaexQ11a5kgH6o+G7RKAVIrwxyjbchC680lVojm5ZOa1joMNbwJ2u4n+l21sAq2ZvyVhU68V3cG8SjhcS/YL+/kHqE'
+    + 'w2yBrN0j59mRs9FHhj5KzZGwp9UDP4J5ayBYb6lmF51+FWidSXlWEU6C5OyCPL0mi3vI2GE54bEOMAZg6fylCxvlzBF3R3mc/kFp'
+    + 'NrV2FZa3RGaHYz62GIk78frqCiXeAQcDdhuXrzIJ9gU8ppduSYzvvLWUI5dHsABkYLIMzoT18go3++qyTO7MCbm1U08r9fhldSDy'
+    + 'euhfpcnGwuzr7iYzeheoMkq8vUs31SROiB7zhKonS/qH/6B/NTCt9pSRRZXLmwco6ow+YFkpu/caglxmghGxv45q/PlQ4XKRvJWU'
+    + '6oifi7Lq/8CTQ8UdnBzcgWpT7QB16z+yoCQqlWAQtqOkLd2KSJAz8b1tZ2MQrBxnfS8gNYdD7OMToDa1xOuURG1TddP9RuWekmiu'
+    + 'qaqL10t9o362r8W+Wef6zJpYt4/X+SHmc41yjmsdThdnj609EKIjTt9Le3HFX9KLbWLx3RxZe4lcfAWFAppIg2cl/djcCufzTv8x'
+    + 'aFHFzamS5oh0DHCY/WM0DJ+OWP3beCqWNmBJSx6ICulK3iyAUQbHCoSbM/kBmKHXD5QkRjZ62yMtg2ZEi94uceSon5teldkOODTA'
+    + '09PO/Dv4Qw5eOLu93oJF+TEDC+8/gVkrfzO6Hhi6RHpgJ7Kt1VSQPC1qMtkjN/rYa24ZRuYBtCmJtk7DkCgxFuDaWKN+u7ZVSdTd'
+    + 'bpT3C0xybthRY4nsDqKFOzcBJqy9uEgGT3+/6JN6h0PceAPVrfcV8uq9MSCyBKhheAhqDdM0zBKFOBYJsQWtuptobWpQmlqqa1qU'
+    + 'hnhdtRKo9it1mT+nFVVppIpog9qht0lvi3BbDA3SrWF75I1zsBfA14F0THUAZ4RDm+pIK4ESao6JFatJt6ndmvLQBM3KNd6kmUU5'
+    + 'H61FQzDxRIN9pH+tafa7o8GxFJNYelc4fUX2NouLT5V7RvIHSbNFi4vTQ13jz0pDTWu8Hnjl3fp69nel5W5DZX2NNKqfH7n6pkRr'
+    + 'RaKhrr5G6dLA7AH9UPmL0g1T1tOSGwI1LaZSa2bSAKYHunAXmpiNGvxPT0sjs+MAx74tm1SVJlPvkBQJKt755/SSKapmPX8Oyyq9'
+    + 'KRxlFNECjPYB6NuVOpAcVXeqsmaaMjtkvvUgtoAi1ZRCLt8482fWwUtqJy/AT/v8mCzj8XIOBmF86fV8Met/iP+gNBqyFgpt4qxe'
+    + 'rOK8NnfgyBf7t70ePp84nEt5UEdAsbDfv3T2D10LAP6LcXJ+kwfmgpbJqWfJwvOcfu8Zehv9kirUHJkyV5cGxYuzyxaD2k3uc8DP'
+    + '2YtnV62ZMTDRgAiAEO82Vtfcqom31lTLFOjz8a+sxK1Kw+Aq0nYmAxRLJg+tsyupa4yf/1ot2Q3KJZzgKqTBVqMLz9ITbw6c4YBR'
+    + '1W486TCNbKo9rTD10TC9AQUhxh9DvxT7MiYnb4HeCIpoGuZdnLu2X2zb8+doZZ5Pg9nD3DQlX+H3xbhYyE0jd7hcJUdH5OqEbMBB'
+    + 'eGatrklz8/sYT0+0Uqv6YRJn7g7k596KwsUK7ur0JZgryIQPT62+50x/cTmrD+QH+4Kq7AMw+Q0z2S4NFfWH/+98fX75oZiQOPhC'
+    + 'RhrS4fXHOIsqnO7BEbfzb9ESWVqGhRK2r1LdkwLJ3COzNl/Ax+Xi16zBk57Qixsj1XCmU7Js9wX83LFCLracT4uFPHfTkEVPP4ZO'
+    + '3Ev39VvKpbeEuNJT0yW5dOR2fqrt/gvQUa2lA3iPtXLgzFzZI2fS22KcKcaRWbc03wajMdtudJiqtAtBHycykMbwp3Cx6hwce2Nw'
+    + 'XeQnzdRBGClO72dgCeTFlkKe7dovQaDOkrMZeyQnDejns+OmuDW3BTQJP9HRNLdlD80XNya8dQsG+WFoAVWqRwEDp9HIyM3CQu5f'
+    + 'LZwNos53fSE3c3uXjA/A+L9fPCucDoMG7BqFPm7ANT1GZmu2S4+GApz8zqfJ6bL16gBopFZt19IlhBGM8BHI1RpaTifvSig8GOHb'
+    + '3nj7rlLXLmnRPu4BSxhJoDsTGFOtZhoaNdnpSUAPgYKGpPuqKFdMqTmqdYCajp0rs11llYbUTTjRYSWsuRXrqB8scqWuKt5yNyH3'
+    + '4kpLq5YG2QEMo02aW6icq8rW6amVm6RG0wLYDNarWVDwQN8r5HeU4osra2LLuV4kY69gbX6+W3a7rqyp9k9KdVZLKg0GqO6of8JM'
+    + '1bYeIUqwDQxgpawejCil5rGRzKISXCa7gXwhTnNVYHNngUNSjVZu5gZ1BnidbAlCC98NoNPiej+Sw8gbxRk+LvYuw8RR35ketg/2'
+    + 'rcUP0kOCj5KDM3TPXo8Dz3QmJsjOe6kT12Rd7zyqBO6EguUBriJmVKGASz4A6MAtphjoddXqkxRzEbiDh7mLoBmdHElNfag0gwWR'
+    + 'kbUCEOYB4T1krKO49AEEMR7K/ILs+UYHfsz1NSlxM9OJflLGJ0AFa1WTmjQuF2DATcnmcfHs0H55QvbeeHI2FBXW3uZOsXfIuXyP'
+    + '9mNuU/n9YtzKTVl7W2S1v3g1jwL4fNR15kCr9JJYiB+m3gW77xNo+RLPDvPlT2S7Uc8zelBSS/wMbFfu4MoN2X1XxcWT4vN1+AlU'
+    + 'SSZPvM8OizhLg9bWqXqubqpwdqmm9NHhkOiqdhpZWKIuaaXBHOZG5eiQc90HpN2qgepgPEmVyMxwhJvd3GUNK3sLtPIKrodJHxDx'
+    + '84Nb11gNmnFLXVxqC/DYQCE/QTYngfGjLn7RiwoV41Oin5+LhtcH9vRK4XqtcH4IVm6xdwoIG+ZYCWQDgl/VM50VeJzT6iMtVcKq'
+    + 'IgEeXQF90D7PkbNza+Aj6til/mvqdx6RZ8h9cTfc3B51R4S71FrutXKveEiPt0W4HtcAKq/OHL+qUgkaEmhglXCYOrWk9K5YOXep'
+    + 'x+taa5lGczfVaaBSaqKb1LOHQPHidnerBppUA+gPnT0e1UZ9XMzcNTPZR2ykai1tJNUSF6sv6uf+7eLSODkdIEuHZGgdiXhy2pqY'
+    + 'w6dqfmlTH7NABjV7HsBGV6pMYXNHCURdlc1s786m4I33NBOUgIdAElK/IPeKF057YbcxSvfsCHaADI47x2dkbJBMvYPdAYO0ur6K'
+    + '7wIj7qhw4fiAcSvNLU0/1VS1KrU19XVNCWn8MPeKk+EDcvgSDG4ynCdT4z/e6YHl1pFCu4ysRJpgVLJhnU+b9sQBfjjV0ZDdbx0X'
+    + 'Fz4Dx7ee9ZKlvPKP3heKs7ZVOO2TZhXjXu17WioLy5I0jHbllmmkMiDSPCEbE25nXM/7BvqJHmalZYn5+MdhGCGjaq7TLKE9Rj8c'
+    + 'nC75PMXEWpDDCzJ5YK1v23179jkqcY3aL6BNgy5c80tGT7W5QRP30Sh3CBZn3+LqX+4612d19/CMlwhVJouBbExVZ270KpDTSiKj'
+    + 'gWjD/jBm2B1TeGSvJjDMvXhJ8tssFOHsX90IRWAAmcsKsLkyWrtyG19RAeOn/ovKjX+1jtbs2RkMEi0f/Jt7yvx01lfzzuAVU1yZ'
+    + 'o9/9NFCTuPKIoeunn0HXAY2HevAD7NX+cj932LhbizHYiQnZ2+EvD/DFtS9nwQIAvYd8WLRyc2B7AVFgxPbqBGQOaJI0kjtM1gcE'
+    + 'w89Va1p7Us8oeorvslKvPuiBg5vplHcB3sFNN7roGNOuVWGjpQ4h7mpt1oCUuuCHy1H86KPi8uJXrcR1LuQ4rCjsIoz9MKPEsxmD'
+    + 'CVvxvE9wBuvkyALjRritKIHfpHBh7NwcskJJgKCPp9pNTU1LE+DGz9WqvThrj02AOiG9OMhFDkImelKa1ML9t2/ek8FRq3e5cPnG'
+    + '6nsjDRvm2keiEzEMT2Se4vcJN1ylCsSU7UkrYIIK15B4A1eiK7Ng31fQ1iTI2E69+6ugk5+Hk79exHuMi4LN2p3UMto3nvQLh8Pu'
+    + 'mjW6gjb7y5UgP1s0vhiU1Tzszw+jRNbIeShlew7NeIcGv62D86Gn9ZtxUBiF+4DioDH3KE3ZjCsF/P6gP8b9Pqb+q5EC1n0b1Cpp'
+    + 'yiHh5TpYtPPX5HDS/nAFGgq6U++mTKDKpNL6xCihXniGDZrQVOoONoDms5JHEL4r5MY50Mu69do58PQzmHAkyllA1pSeioiQKegB'
+    + 's1v2aD/IZ9BU4dsLZ2tgx8KBKy5ckes5sviaXA9JA8Z4FJ7sX4PJbe2PkhfjFMYAxwNYTA3sd6nd4hcEpbaZyIOMZLvcxo3kOyn0'
+    + 'P8EOZOi+P3wIB7teclj6Ax40IZ0Bc6UppcmNnOpwVUdn0cu6O/f75Wvr/bpzPUEGRwqnx+Twipwcg1IOf2TQDDzMN6Y4s4SM+urM'
+    + 'vphD2uh/D+YGGelHi11HFyTsaU17hwYcVM2oyZ50pmSzAgIHANSINv/ZKBBb5EtvL33/hLUwi2xs4pxMTeMvFy+L84PUXhXkBUoT'
+    + 'p5CPh2R5uzi/60xdSuMLF4ZzvFscnrRmciT/EnfsfB5hLvkdnKeahjk+fKi1ZSoozzC6tHa1hIhhGP9XwwRKn+W+T7/3SFD4//gp'
+    + 'kW0ObOeOrL3zQn6NuUIClEsDo0h0q23a1yNG3Ugy6Nqj/cWNeVzzzTeo4g+Pk9xnWBtUNrNmyshm/vF0HdFfarue1pQWrUtFi09r'
+    + 'v/Fl3G65Vd90v6Ylodg7ozR2Lt4aDERDXlimEqjxvqY0qO0SJQVDIsg7cgVqjT1/bn2cAXVF6hHm69fYpCXqErinF72gwwFfrwK7'
+    + 'BWivcLn0+8XYf5Q90IFAcvb796CC2e9WS4gl5Gmx+2y95DbuxiVX+87lQXHjtbM2xhgdJcU200gbwCtvJal/G9hdNokRrhsv4LIr'
+    + 'XvfvnjOMtwW466rF6Mhqwmz2e8wsFOKS+f79GsV/x++Xno34ROzjJdmaZpEOsjJgH31k9qEMs/IjFowt5/wCWAEsTAH7bL3/YC0t'
+    + 'wtrZW3vkRd+3ND54lrtFqK4Hhx4ZTEWpu7jBAHKUZxcTaJqrXmBshdNxMjSOMDbgxobMMcJ+Hvq2XvfBBHCNL7d9MarXAV08NEyg'
+    + 'W40TmPuQewrA4EmrkjsA2LDg7uwIvHvtfFoE88QaGCSvlsjIjhzx8INWyf1hZpuaQggS+i/g5WVlpS+McJPB6t0FUQEdmlJmT6mM'
+    + 'cGONdt8BWLvW8lVxZhgPDhj4sDjNsGrpGw9wK4vkXyAM7RDjuNbrk+LLPjwqftHJL4H8yEV/cfZcBu/5I8Jdh4ccrKZmE8yu1A05'
+    + 'HfFxjcHZ6C8uzKPP6jQnNwsjYmQaWCSQFJw21P12+gpnq0zZg3MFhFVc+sC996X4DT+HFdxuqauWxg1zg42cbJGxVVgQjwlwoGCL'
+    + '7lFR3ASupmalyCn04nojjFtdX6P81HSnpsU1M7A5yD3G087VCDoUFz98DQQBORsQVtgECxYy5ybZGcLPmRojR4OguVjH59IXcRwB'
+    + 'DXIgE1W7JEyW+4kx7rO2B/qti3cgVMjBhTNzBYPLQ3EcWAHsza2PoFsX8iPU4PrIog2F8/c4j9UZLmncx3hEhMpPa3mL5A7d3bBm'
+    + 'B4vbQ0DPZV8dWU5YwsWpSJ4naOM8JZ5KGQqIyqDcxlc702C01xvAkYGZ5UAMgr1gT78GrgLszz5/6lxeksGTknXgGrYHAfTghhVu'
+    + '3AWUOfmwRoWHo1p7bCRxsqiA1vzSbUh9goIJU5rFoOTcEJoiI2OexImKqJY1t2JPDSD7z6HqYM3ukMEj8nwMpDyNLCLERzV5SKgJ'
+    + 'zLsWrTv7IKm3lX6LMJHtxWl79AisIQZhtZdGyX5OWuYI1zTAnEDDdHcQyAvUFXtplaHT5K5cP6yH/UhTa/eenkxq1GskiD0a42wG'
+    + 'wdAZYG6m9IkxzqrA5CxurIBcZiiA4uYUmRhkUonM76LqjTK5AZ9GpCTw6yzo9Rkl/U3xBHY6I/O7jZU18dZ4JZyx//GkUwdlP6k+'
+    + '0JL/U+oaEKxoahG/8/KChWb4X2Bj+kaVHxWMJMGCb52xn8jT4FQODHqfGQvx05BQb6uu70DSJuSuMQ+v2GCYmaxq9ijxdFqH75JN'
+    + 'xFhEgqkjiMrTzQNg37L33W9qqa9Wmm4p8ZZW5ae624n4faX57t/+Vl/jOVQCCBpzRwLTIonGKsPWSUMKVHy98RiBYvCD2V9UxkmD'
+    + 'CQXfhbG2aA8MM6WgJxM0T4oB9Yb1lQuw+dUER3WfDpPxCdCIlTJ7aghW27k+IfvvXK9NmUshGIniahd69pGnNqqZrKkh5PB2J2LZ'
+    + '7mhat+aZH0JZB6tHU5PYDT85/gSlqnxOA3C+Il+pqoWLVRq2z91QWZlHBbeJW4uy5wSG4gviQjaAOtxjAs0cbI0mz/gx/cxNsJDh'
+    + 'wCNa7XQMpOS3lBR8UAbDF3t7kcdj8FjqwZ0lRx9hLCTcrWGyPY/Kj4ialfRm87wNKs8T2DFv1dxgmzNxBDY7coeXK2RvzhqDrZr1'
+    + '+gXLuSeh7pdEbY2CPktvfGgM/FMQo1Lz19aWuM8VYfgEYwBfBka+DLz50n/wZeDtl/63XwYGvgzkXJcPwl6DLuJucdY5voBlA7Ht'
+    + 'TH6AbwZNDLgTvvHDojQbPwcWUKk4gVaSUAxRvTy4KJxtf3PZ4cESi+M8Zy0hDt1Zf8fkJjq1KcXiejOKPn9f8ryrxcKRwAUYPrBm'
+    + 'KU5wdrCkX1REJMC2JDtTv9j7a2T/8y9U/f34jQ/iju/8FMktiwQRr1nEfzbR1GRuGza9P/hMHn+y31w7n5+Rra3i4gmobajnfZi3'
+    + 'LlZLurJdL85dk80FdKZRgJP16cS66Lc+9ZUQZTDM1aDi0Kj1dLJwdgQ9vIMXjETY8lahMJXFeCAY9XHdYHnLGX4L1jJZl74wJHBH'
+    + 'eorxgmZQbHW1AsUfIuoo0lVPUTCeINhQuUgo2ZwkuwPk7LhwvgHT9fR6MK35PoB+6PT2sSghmFronBwcAE7Q3AnGodEJRq/SqD1R'
+    + 'akxVFjfwfFiABZ45o5Oo5/+cVur+WsGCh2a2S2k0fpFN1AB3C94C0V1l9qDnfG8T/ZMDz4p7/b7S0f3crkSgLwiIjCZHUwNcAlsf'
+    + '12FXkAHvTSG2e2KUKlOrZHJMGirAmWml0fVAacnC6tN0iofZ1COpV4gbd7f0ZFunJK6FK8M+H3IGXpPcEOjdCPq3Tk6sD2PAyZ39'
+    + 'vDRMRGDq1STowd5Z5k6ZVoQ4gW7U1vPnNJhDSfQiw2pgEKTayCKiOA48N/P3fen9MZ8nOKuzqQ4N9K9KLYUwM+nFsaBLJ10gAmo1'
+    + '1WTaN3+/C8ndzJPpy2L/PjnZd55OW+MrhYvNH5ubEgh/qkSXLAi+LrVD8zxFgfC3SfDv+0zOJFSEuMCvW/UuSVgDffBX5oEZ7hXX'
+    + 'QeidKw1qCmiW6k5S17DwymWy7T3K33fQWa+293inIBzhGA4mbl1IsTRJkahTsgIM/MXHiIkMpcXXwHDIyDjodvb+rDV3YG2MOM+O'
+    + '7I+vvDdGhO7dqqldDznuLQULI9FGJMBjv2Tq1FnrZWIEKRG4J1jBI3CYp2UABT4Q+uoB/z99IsgpimKQqzUaRhPrFglxIYtjjXyw'
+    + 'V66dp9KBiwgvE2P9LGmLBpxRemD0pXfZ2d/nZuDiFcgGsEOkJRCik0xuWgOgQF+gQ7jKRA5WCZuutxlGRgkqFUpd5h+982kl/sDI'
+    + 'ZigZlBz8SEzoAouLGGG5nsW0u+Lgc+to1ekfKS6v8xgFOhF5fksgGuDIY+fyPYhlbutRCUQmhtBwktlvVMAOkKccHRUXroC7I7I+'
+    + 'a3YZ2VQGkZ3ehKIhHtiMo+cnTU3WpgcIbngkdYpyjl5lZrVkpkdJ/FdWQtcEXC262TTa9Q7V89gHYiIE4nweBJZuP/1sTeyi1keF'
+    + 'oUJOB2DnQRniJ2N+3O77VLhYoIdJU/khq0yC+sbOi/TSUGm8Csh4cQ8l8tJh4RSxt+6SBMtDQZESMokonY9r5PLoW0IxWB4WyurY'
+    + 'O7I7VzibgkEpdMmzKIPlMYFAPTo30cvF4CWNmtHd2ZPRfmSuBrK3zdMN2VMI3+Qgnk/ov325770WviYsa3oUGGHNTAObkPcW+/EP'
+    + 'Gbx0ej9yIL2bqjAwRiYX5VQFfCB6QxcRpjZD/Jd0jQmkkLUwe0O9CMJnc7KiBj2DN8PewTlyrq7gKMlduQuyqqmlOVGj3IpXtTa1'
+    + '/CwthQAn1oB9rD5Exo+Yg7TUQ2gCDXcTdVV3E39SCvk8WdqFDSn2esGooC/G8UfkcMFaGilcfnSWlgoXx6CAlyDqoCN35pBJOO6L'
+    + 'X6eDgo7DAzBk/j1oiixFTPnNOZxwdnuRrjbHC+fDaPo9ew6mn3Mw+5v0cJA7hTgcrLj4FggNfz47gp+oj83OeNP2hzmHBsoHlaH4'
+    + 'oY9cTCr2zjSiGShQ2dnZIAdD9tbrwuWSYn0YsZfXEPn4dheYkzN4pYCQStQlKpTKpkZQw5taaxrgVzXxBu+L/WGRu0z305r9DJrP'
+    + '75RKrMPjwmkvpqF4Uwr4uHKAxgFLD0i1S81gL/FwZUqEOd22ANfiEWp58tp++an48sBa7sXI2Wi/N6NAUGR4vJuz3+Sd3GFxbuXH'
+    + 'WhAot5KalpE6hvjyMFb3j7nB4vMVO3f0J2/BgULYO7ntSJHWShnQWn29Uteo1Mcrf26pa2ytlR4JcsWmVu1p1zTJtQstPJTV0NSI'
+    + '2Y5K7d1G/F9LXaJG6hXlMe9mBKUq8VSPUpnNZCSfZDAY47FAChFQk4jrUtCJyfSDVuoDSWpyulxCM+UUuyAwTL9ISybDeZ4NM7Lz'
+    + 'B+CFYCgqeQluq92oTV4PFBfmZTUyGBY+EWd/015aIc/HrNy0c5hjueu/X/TJPuRg2M91vcL5OajwsMZw6jDrES1u0ItagDaMrtIX'
+    + 'CHQQs5eQP+xNKWUOmAj5KbY9Zd6kwyLTsFY1tS7uSJCaRWjxtoYI1LTcFOX4ADdPpaZbbxNQHDdeIeHaghEfd7clfgaCqGmtuyMB'
+    + '4YMRPz+6hcsZsvmUbPeDKEFfvaE0JzG6VK+D8EGYfcn3RiKc81TpWhIUfBCvHRoKc3ts3z6fJ5tHjEui9w5R5bP2AYYGleq/ymNw'
+    + 'uersbGMIkYdSuNwHdSfid73gSg1V/r2HoxGuFVj7o/ZFnuwPk31M8a3E/OWUcjeF6YHp0klHRRII89YW8pvkxTiLzZLDC8wYeT3L'
+    + 'fCDeMzERMSpcrlojvWhsr2wV+16gj+HdlnOwbM0MFvKevyMY83HPyj0t9UCVBgqINL33F/bEG0yyo3IT5lzzWE9Kx+S2emOxY0Eh'
+    + 'wAd3yfSc1fcZnsZvvQt88FZNfX3T/YT8AFiK3Li901hHk0jq4/dqaIUDKr2Qiy/MIiSWOq4xz/zSS04C2gyyg16XwjWUow5gT3ID'
+    + 'xjqdQPYMdL65pNSk9I4uVaQDu8QlVLF4Oq2m0zoG7qtMTWsHE7VCqdZNmuuIvwRd0cUhBMWz/q8NJZHhkNB/+fu+ck/rUNMSHwv5'
+    + 'QlwRs9a3uSfq9Vvvu3xhYYcMfizkJ5ADUI2STM5ZuSnQKWBVnet5a21D3tAQD8oxrz7LJ7gnvTMaDMjtsJw772831VdLqxATRGf3'
+    + 'vSODT8nFinP92mv3+7k+EE8hvE7tNkD/rFCqOtVu1A183sv8ghASGVPvZtng0COEnfWubgOjUtJCBtlDXHlF6BPN1kb7Ir9tnRyR'
+    + 'g+fWyKi18rRwvQ/y/S/SlAQs8r6Kif0ShNWtHSLvC/NFtmjwfup+EPMNCMhKA+ZJ39JN6FVvdOjpjN4mDRks5zw/ke2A+f07GH09'
+    + 'TEtnOwDijmsvz8fsZS+/JBTyCbPr+hN5tss4iP28136+C4znW/ICH+E+w5Ez6+U52XkJJwq0R3twjIxP+Es6cjV3K2c9vWYsrKQ5'
+    + '6DqFDsEeeYv2FByHtZclnbgTjmajkd0lqqFvgJbvjB+U9At7hDvsOtZKenAWMLRauBwnz1bIJqroJT247k6xL2R3mGyfW8eLzszV'
+    + 'jTmJHO7tfZgWSyBzDmbs/ouSTtxumbmyL4Zh4l+bWiHX80NGh4uzBxiKz1+TzTclPUQK/jnZX7bHJvCI5V7/xrisM/wRfvtbSf+Q'
+    + 'CFoisG3nPTkdK5wusyn8hqDp3hEmW0uf4mszuQic2QLLY+Od1CwwW/bBCDlZdyYP7KmPxaH3cg++TSxH9rGa0lWFV/dAyGBSa2NH'
+    + 'KiDoLsL185pfmEderRCe+SrDNLNwbtslKo2KnPv1QTK+BusOFrdSRgZfwnfQtJpjoFbExxxueEpCKOyPBb+RKXAD1KgzXE/iEZil'
+    + 'Vd47w+GAgDdp7S5sn4oYL3FOepfQlhNaJqNpnj8JUQZRL+nuvi5pxdAmcj73XqJJRjmgNyg0c9QOtSPR80zPCrl+Ti62rFfSAYgE'
+    + '/QIAgMK+WktmS+VORORQJ/QUhx8nEP3Gs/VlP2ooIlIssGLNmzyeqeExiqF0Jy60qESbqT5oV9seSTkdIOC4+kWuMZ29eDWPMXSg'
+    + '2M0dcpojU7ni4hBqSHWNP8WV2/G66prGCjDP09SD51KL7PgAuRSNualZoDlQ85qnBp8Dg8o7w2/JyZE1MWZN7BTyQ4gszg1LUxK+'
+    + 'SzQXEMtVrz/0SgsBgQlmRA0vDCP3fjOoAj0j5RKojeQWC6evSk51NCqSi0/fWB9HWPkeqVkEx2vV7u4e5W9l1aoH5wYOxOfZ2mNi'
+    + 'xBgke+cDzUTEFFgKZkrr8YABCM/wPiEWKHfdyGQHowVk6dBbwJhwf4N9RpNrUM0QqgKQhnCNYZapkU0r1ab+WA54gQHA5aD1as/e'
+    + '35MaBGDEGbmyZ7acrWt08NNaBlInCZqDzg3KnZ2DPILND19+GTgnzz7KBB0uF+gce/7Smt1CdDMiQZ5aAx/BhPUGxhorPFFxC4EG'
+    + '4wPAKtFPcbIFpq/Ve27NHZC+BfRwnHm7EHZVKzcrFBWPyzOgUmvkmpHojy4uN5HB4DTHIsn8TMyC53+pHR3ALOLJpI6cT2oWFTIa'
+    + 'sm2eXywcCIvsI0xZNLUniKg3JIx3OBgQqeOXS87aGMtwX7hRqclztfCHwr6oXAlhGkRFDi22gUHMe6QGr7cSQeEPxpDF1QTZnkcE'
+    + '6syYNF6UC1cUq5Mf0OG2M8RVBQZ+3p7H1T89lUaNcmFKxndIfga7jpzBnng9QEvmOWEiMUW5ZWKNNTL/Bnbbmlu1X557kwgJLRAT'
+    + 'M89Gi8+3vHWEMxUQcHY7j3kLQIo3CmGhX9xLzxgZRQhgrQ7vTZXC/8IuTAu0c3tnzvp0QlZWFBY1ZFKXUQd8MdikxcFxWjNHTDMs'
+    + 'wi3CMEY7mRwekd4V59MheQ4UHuITCot0JzwSVFY7EyMYhbkYBk3oW8wnHBbJ787lPll8LTVE+eo0ocS92w2cQ1V+0pCjSnMTYrS4'
+    + '+NlF/SM4gglCmjX+Nzj9MnARH+LLsb7zjYcyhhL/FcR2yRLCM1xrAe4oP/PP5TCWFNAeozuDjsaZE3wzx2Kzann2+23r1TAFcCYz'
+    + 'qplNlZh6YS6X7mnJxyCkheHkzS3i5y7QBj2ltaH3UISC0tIrg5xbJbpNA8sdSM9HOP4IAeBqqsf7EkyB9XoJjaWPVYpypxfl1FWZ'
+    + 'VNs1pSWbSiEmpSbViRyj3TM+3JGE79we7SevlrhuOj6MVZtGP4IStLtUXPrAIGgouQYGmYcWlbiRHU8bwipvIoX0iamjJyDEXxH1'
+    + '8YB1zS9GBw0QomtJRe+SN4+o0HpBP0tl24xuXf2xcHpY3PpcnOGFCryvjIqSWolO7YEqAp+Y8Sf1EcXPqE5zQU/sMmPcVu5amndQ'
+    + 'KBNUkFofL0n+RYmoiMYEzmFqzM7vgEGKsJlHnnYW5kGT2y1NdxurlcqWeGNVrTsTgZs3f8GSbViYSGoKBDwVEqVAUuuhWN8HSa1C'
+    + 'uZvMmCrVtX7xVipSLsJnLG0KiCSt4RK4zjvmsVOc0XH7zZn16Y3duyC9McqPeIOexnRiw2zXyPgJ6DNyHxEA9nmRNLcxFhJgf9AW'
+    + '/l36yV10dEkiPpEjhQCwh5hP4Q0Bg3Cpc7Ri5U7IwCdyeAr2rXV8js6W9rLyClq1Q0dWY1IAm3wGETnpuxHn/A89hXjjnW1rf7ik'
+    + 'r184hhuyqbbORxg01Tv0jFQdKOIPciGIEo9Cn8HcJM/ekmfohy/5Kr+I8SFPHf0I2uaNxB4Biaoye2gRCbFpAVFtwDkcsBf2C6fn'
+    + 'iJS/nmQqpvR4QHoclahOULcxyOwOJCZbaWaxol+TifVFgU6kLqL0TSumzaDNQ3FJ7brn7IoExBZjkYmVPByQ4gsQiB+siXU43MW5'
+    + 'FWlK3E5pbmqpkbELYhNK8gOk1sBXGGPv9aIck4dhktuiQh14RiY3gTidy+MQ8KPi/KBcvJHBoOghwBI8CpgKoDmllXsVaGyZepcS'
+    + 'TzEn401gVEC8KeK5LylSX5q92Eh7egVTtE6OgSWA2oBA7lIUrvCzYjW2801UYahqipHi/DrqQ3vbVu45KgE5YOldqOj9C09Dw7pM'
+    + 'IJJQowMVHP9RoirAyALKO75mj4yhHrZxqICqid6w+V38t5sIz54IlUci7qlrM7qAh6QepYwnqZvfB+Lja30ZOKW1POl9mes/sE4o'
+    + 'EHpqzJkaQ/ArzSFGREtNKqOBstqp6aonCiIwa26CZOF79czfvPd6qO6TI7K5VMyfk0OJ/EGw8XqS2XTmX2j1GqUM4/0HcGTQQLWn'
+    + '3rITJ79OaFSNBi3BWJLRDevBCdjpGyNLefyOyVFyus2gBd4oEZE9aV1j6IkGNd7IDpwIVmhjPS6GiufTNBg/yRRlrFtw+bpwOWPv'
+    + 'jbB4r1v0h3pu3cmEuXbgXE9jMS2h5NqbF4Xzt94+wn8hkU9jgUG+cVi4mMMXDp5jMvirM3Ih7VNU4J/+VtPSpCR0VHKkAxUVyWbO'
+    + '6wFn5cz1aleBmPnKlw22uYhEDudBpcTJTYzKri7sEfuKdmg1wzP85/Z+cXFQ6h0V8X4K0iV724WzVdA+ZxKgHoEKVa2ldVODf8uP'
+    + 'cJFM811ZumttE3rRQXUAlZNBwoH5fUOHjURjIj3wkha92X6FxY6mJmSjJOIas9aHefJslQzu2h/PSW622fPQRGJBHsAQxVJFaZi0'
+    + 'UqYwVEjx/QU5OyV7c9QC97sP8ukn9EY9odOUrXpE997znPV8GmIlqzq1h1gbxH17tFwo+j9rrHoaLZvBH4yWi4A8OnZGpplXUmoO'
+    + 'egWu4OCnPJsQmxit1AKt/DmhNMdbWn9WWqRnQzeexZiHgUWhQIrc081MVpNmGeOhdO6ozx3CRzD7Ds51Y3OVfT7/j95tb3Ra54sx'
+    + 'd+xkrU67aMV/DK4rWEnj0wn+av+a7K8rtdVuhVfvpVg4g5vkn8n5OV37gGjjwbdUOmN0d6Mapdw2zA7pYT+viUT2PwEDikXkJqHn'
+    + 'ja+hF+zqhLqlFtCttP/ZmsUzcxtEaobVD2T5yirKHr0EcRf1ifgwk+4MLgGaBSI9t65lLEIUVCFRIsF8rCUpNifRrcOYZaB5leCz'
+    + 'Q2J0Ub8P6/PMrfCFvHhpn0/QGgULlSoIYhAy1eguML13+cM+l2hwg2g5SXRvbuxbr2cZqFPqLQr0IayBvoOCkfAvyNv2NoAhk819'
+    + '76v9ArgGkyKDI+T5KzKzVtxGALW1d85iUc7yZzdqEA2EuQ5yHww0Wls3q3ekDA+xGw24AHx8eqp4PgE81dk/pJGy3DIIBkQuvFul'
+    + 'PDbwfUA8FPrDh7Zy1vHWtx8K/9FD1lp/cXv+Gw8FAxwqynLJWo0nEtI7GgxzI6/ORH9gFp1dXhtX9OzZQbBGnMvPhfwoneDkW2tp'
+    + 'xOr77BzvWs82sXTR3hzsAHKysfPi/LocCIxyBQZTF9oNU203pDeIk1kTV1B1a02gfnG/xWNwUX6KinMfyNVace4TeT3q7IwUh2ji'
+    + 'DdanTMPhMfX2Gxj1ElIPhYX6s/m2cLXsfHpFnj+3lg6owwtE3FtMoFkFdW3nS6+XmgGPhUuMRaUWyT+dUR5i8oRXQjoaESlB9dm2'
+    + 'R3rGkCy8aCQYdOWQM35gn09anyZAvqDqRX0rDEqNsNnxA+vwmMwMkfysxytAzolyKasg6xHz6JfeLOq63dY7aNqD+1qRGY/4Var0'
+    + 'gbrAgeyiB+fOraCFdnvmXjQqCoDZ85dwRBDlczGF6JrTMc4VeD+BSpOTkEA7wxrwBzMUuehJPOwdkTy+9aDzfo/5GE/AepJhE9BR'
+    + 'aBWXE2CHFK6PkNQHkLgYNkvqGuG6Tryxtamxsh5YsNcYEyh7UVzq1SEcDW/pYuUitU3SWxlCHWumbvexjYE1l8YUBTeprzKbSvVg'
+    + 'yYbHWo9qtsu9uDVdfHPkwscxkft4US66FYXT7OfoB7MNLR80+ySPKXTgW9SCKc3M42pIvDIW4vGAGEZuk1gYLmPKIKBozK1rfzhp'
+    + 'rQ2gnpRftc9fuGNwp0CNamY6FT+yXvFsjHtKEnpSS2Hl4WSShnvasJ5Zh0ugsMzcrWutTBVO31oz82QRvY/W5RIZ3LKmlqyVLel1'
+    + 'EV4lhFX4qQeT/OtqdjEE5HDXkw4nT6nNokaVxlLJFPKDUBJTygqO+ULcf8sLI1bAyG2P2ulJ5Bse85eHvOgQfMOf0WWllCEHWN/G'
+    + 'hMb8ENk6Aw5Q5o3rFyFVkbFMht7L1b6BILiqYJ8vF9c+Y12s3BzCjnUjISLrXpV10OgE8IGW/y8O4h0IhfxLdO73fQaNV+oaEKLt'
+    + 'dJnebbBF1geskV5vLQOiunA1JnamlRbDYLXf3OaICElgRiNNIy1uTIBKz8oxlHTl4NjXeWt21MofOGsoQOGjrKXFwtma1DUYE+gX'
+    + 'zAhl8pnXr5t8VrgaZ7aCNbhuHZ/fyJzEh7kX82yw2L9Bllbgy+S4EfbgLvORcecqdwNafMNtD+dDVAmm5RHTCiY2wtarmMLgSbJY'
+    + 'sJyLaA5YWTq0R9b9tA4z8nMBg5dS5mNBH9eP/5bteqArvKajH68ySIEp3N2pSsMHOW+rBHI2VfRZKQ206J/HVkHfFiaLVPAaAxnW'
+    + 'szl7Y1eueB0LijoetKwZJj/KA4mqMTeqgkoCUIobAwcRJQCBBl6MM2nn6jexsI9jNKpq402J/6e2Jl6tNDbFa10/cAzM67BUKkZO'
+    + '04E24UDLtrVlH2TTSnM2k9GSUo8gp0K3h1sRJslrLfOOIVGRZnDE2j0qzr4lO++s+X0sIijdJBILC+92vZbpVGndTHRBe/ONuOH/'
+    + 'wXdghFqzg0DufsXa23FODvi/vOWJiOyPer0LZ+cOF3A7RAJfG5KHk/bVM29SkZAIUrPQGfPS5qbI1Di5nPkN8V5vrp2BV9b7NXrj'
+    + 'jYgtsaejwlbAsmrsLac5+90orfrldQr7uCKKtYIqaBze+45oyC2R+Y2EZ6UMy3oA5SKYvszbfdBxPKhlvWE8knTDGOg1PK9zZQBO'
+    + 'qzUyZ706UMrAisJoL0tPRkjvEbkecpMOxXQ5l+DZOX/fR62FGwfQxr2zDGFlj01YI6PSowGRGo58qtSrHosJMuk0urWklk7/ID0o'
+    + 'EMFVJugVVQjUNyXC4Jr/13knche+j2BvYyZX7g2aVhQM72arMRsEedzsIC3Z6XcfFqVe9j8Bo3Fyr4EIfvzZ0HtA3ACzgbd6tez8'
+    + 'kmWv2Os79jVNvsNULT/vUM6/5j+ysOPZLvTHZVPtZrbLG6PcJxhbDhTwPOpIn0at1QvYeyxbcyvboVYoDVrSaNeZKciqVsl1wHEQ'
+    + 'ngVrmDQPVRRilHuIwier087ECyBNOFiFyxdSD059zvK8s7xauFpFoPXctf1yjoHcEWeo0kBj3HzUqXbRKxdKZ8E9YE16kqZVSS1c'
+    + 'g27QsPqTgem+ekmrqGS1hXXOVi+ozwtx5tRWoY5Ouluz5HRJskzgUR6f+mtVUwOGn7SuHuGKlMbnmoUIkCllrIAc5s8IfwfvGeYQ'
+    + 'IUyhA3sbjEUQyV3unRLYgztz5Ztd8IIYLZ01zdJ4Ohbx4idBLkqOitzA6lc1AWjvqJvG+urAed4PLNTp7bXP+uzFRUnIQld+OKtU'
+    + 'hE7jzQZ/8d7q87soUZZJwysSnM2Q/BI5HCJDi36pdyDgJso4A0PW67dwlP1y4h+t9I+avoHIFj987df5fzAO3+O4boKVDWZqT1tJ'
+    + '5RDoIZK6nM/PMLXx8zOGyWc7gR5rKs5N7/yIoFa13tJKTY32ko31caOt9OKfklfylK37RhINzYym88rK+AVNeEmD4GnYNyLV6y9c'
+    + 'r1k02YBMHdibeV6Xg/eM8SWrNh7pXfKGi5phddSVJ/2eh2Vuq0l6Bwocnsd6Uv+VehjTUiojdOWe6xYd3Sstahvz399NPcDK0agX'
+    + 'BNyeXC63YeQBLz+RXihqE3pXDmntKLhVJZ1BlZ3+tV1/+FAz0Th4gkVqv1fqlCdYUACOaLcJu93GrmvogKG/V9IGNqMR8UCDQUyD'
+    + 'wWoYQQqkvFQPzZ0KR4eAjqt3GO1yQ0DkWphapfGL3CIu4AF2cx/0oT+nlXgXxhHh31IFUHclosLKAnXivmo+VFlufKNh4jlOgQDL'
+    + 'prHar/QKzg+rsPY+sNXqbKYH8xdZye2m7tJNCXAtFQNF6y+w3v7lkTdWgHuCQBVm2UVgOjufMAOVjM2iF310mCIR3dFE6R+VaX9l'
+    + 'AjV2AxPljs+Xo1JP4U5XG120UF7AbXbT0vAjTXoXCpt/UHSJeoUP6Gmr6dEospij6BJAiCn1scLc096bg+Vhz9Z7QAt8ohGXeIKl'
+    + 'R/6F/h/os0epaZae8ZWXkgIiCsREBL6PQYV0GspzH+SnKv5ES4OZysvFeK1hCZup0KRDmMzf96UuwVDJnv6UBTr4tUK5nU2l0fMn'
+    + 'sxZxfQLYo4gvaccsh5SHkMAO/H1G6iHWsVBLWXtQxHu1FMeh0aqP7VoX1mhjUAq5d/SfoBaR7lq0B1oyWfIKge0CWdNppAzqnQ26'
+    + 'bQJTX99cGy+j8P7a+P07SBV+0YNfZFHTGi9L1P21uunu32pE+SFoF0hCzDX+WVM7/6TcN/GmCgkkCuznwQNdWpSQuP6AKbmFy2uG'
+    + '/Pe4qABL06CkdXwFFCV9EZfEt+Bj9I4Uomh0rO/ZkE1mdDwEaaxgJ/XnCnMz3pzUYvQg7CAgzSYs8ODS3YKo0G6/YlfnOL0Dxbdj'
+    + 'HpcKhf1+r95Vj1JLCzd4w3kVuVvRQYjKCj0dpWaaNL+IIKI0EA/WtX2iU2Ji1qxLU25/Lo5uIOyAcjDr9GGJyAhxM1owCV7Do+YX'
+    + 'PSkTQljgYVjIoFpr0zAY7X1zmEOq4BDQkj3eG0RREYTv0yBDJ0agJJMXunBvGQhqvMJxaYNcPceU3wSWO0V/xRNRP9WdD/cOkYlz'
+    + 'aylnTw1Ig4l0JqwjA81752Rq5x+9L+EPllOYOXTWdtH9QutNsPCh93Ck3MX90nIxqtTk435C6haiYlJu5AgB6lvBz/y5o6MdmIcu'
+    + '7XyEM/Cf0zfu3aBN3AfT96q4O4ERlqtFLLuxOOidJeHF1P7ahjDrADDHHxX7eg1MAjJ8bq8eB6QBhTd58cRavEB3Jc0NkyYjCjDj'
+    + 'BUiXR6yCifKbs4WYabyggyL1yfWAc/KR1SJysMTm89+8PY+Efd9Mv5NmEfb/QYIefEpJpRvoy8VPoqerGxhRj9QSC8iFJ8EiAPkj'
+    + 'rWvUvYMF9npm/0f83/ih/8cSpyC1g/FuNpRLHn4bnubKeE2qHc1Ehi0AO7QM2SYwWPMmzMzv3u5T3dTUIDGKqPAyw8lIgR3GL5i5'
+    + 'hVBB5HXNunQsRMDilk9BXVpuYGvWBJpIRmVXzjU9VG6rIG15cTl7vxeMKgn9QZ8K/FHIBwxMa2/MDfmgxXU1z0JYVu9zEQHCMdyQ'
+    + 'FwYBpNJXLMnBX1oBixdLF5xcLoal8Hrg7uw4z/va6hMXj3Krr0KYfWxwCUCCg0Q8MKBU+MFduIh7eSW12ls7QaB64AnswPW9btQw'
+    + 'SjY0yo9fq57qUWgATKLMqBDCKKowmim1xaQi1TrejvwNfOK/gmlVON3DCMveLBhbxd7ef/PeLfznX68NO7Jfrw0vFl+ywjGfCEGl'
+    + 'YYYgUDDLT75QFVR8ailVSZUc8DEOFlubLS6d/rX4os8a/Sh9nS/8TfWVZmDJq+C/uQooSASelO4V0xb/CLoJQ4jrNm+UolbwEsuX'
+    + 'S87SUpzmrvML9oKcB4lIJwg5jrKTbDSsWgw6QLfRpiZ7utOaIs04wNnfYzCR2n8EMSwh3KCZ684NaofJUadUoW3OJtMSycUEiMbu'
+    + '+8QOHovLjuKlF7ywhDhdIie+Sk2lsLqd0Y5KtMSyYwIuhKjs/HVJg3sxNi214PcaIpLHld11g1lW2/sel46JCmKJR1lYpLo0ulMr'
+    + 'FFE28Y7h5S1AZ1GrhF3ybPVNkZGd4rxb5ECUPaKL0QDsUlepKtdAC5X8S+kVXdiZuUxrbjcBR2VkTNMxkVLuAaEaeFG41F94LoGG'
+    + 'QC3iugi7dA8NMoXs56ylRYYMsM9z9vkLcjjkDH+Uhgj8wRA6HwKvHkfHVu6PxlKw0Gt+rDiwK3se8OIrUZ7zk7MzxAppKrfq6mv8'
+    + 'AcVaek/TdbFyoByIEHXL/IhQi4lC1+T1KMl9LlwuMQcvSPE7eqYWLcIGAySbUpXMPnB3GZ7k8aiEpoKN0CFNSeDj4Eyh488vNYma'
+    + 'DgioObsiW8O8HBZvjrl4xvw2FkEYHPsRef7qLBw/UCYU4PuK3Go937S3z+3+s5JuzH3GLg6HvZkDK9Sbt9jNm44dsF/SbabeXWLp'
+    + '4CVaDJ+ko5ZQIXLMsX5rPN0hxU399AIthovpwls7UnjZq/Raf1Sux3NLk67qgtaAS5EYpgejstnIUPXgZ+yo+MqC0ouCUmFUpHCX'
+    + '3/po3QQOKHGLoDifForPj5zrOdKbx0yaqW1r6nXx5TymWJ33Fs5yri7non7Q84LOP+TPqB3V/IJgRE1KiPHjbSe8DlyqLUtBVxRn'
+    + '2cI0cPfLIlHXkgQRTLFooEFQhtkl5cliMXu/C6vkeizXq7GsvKg+lNIemHBmEkZXSlethVmwvxgy6/eLMef1OJnKkYFJ+3gVL9la'
+    + 'wsLtoEXib6jSaE8NsdIa0JmlqBSuPjkLvfbE4Q8//OBNxe8XyFqaAfK/ZkEzdwaWaIUlzuJ9flHxwvm0SSanMaF9y3PO+vwCOJGA'
+    + 'o9jYqtTW1dfLJ8EvAGzABIxuFXXyjMyj/JzV/1GKcYVyK0tzLfmtSxJqGB/md4+04oV+zL3Sipfe1TNykfpFpGtvndyw/WbdGrzC'
+    + '2On4ub2151FGQKSim2oqDeQPamCa8sxbXAjTMmLoGCvZ1IAvLC6/zWFoZ2OQbA5LzYHAN1kxvU66SmFR9hv+BF+AK/gJA84YpqiC'
+    + 'YkHrQcpd+HeNUxfU4HuyuIf8dGmF1x1afkUvgMxmKOflt6okYAceUR3NzPJ7HkJiQFEcHWs5vKGRiv1Dcj2k1FCsJC+wJU1AJBBY'
+    + 's5+Lz1fw6r9BDLrUaz1l1ENcZi0tFxevQAErbszxZJ5nR2XeCCJ9pRpz+DSF/k+6NcbvVtipU+JdYE1LmR7YxgXmLcwKSDNZmM6Y'
+    + 'Hjzdj7VYOBvphoWUG8TdrRf95HK9uPASWKzwhFeAzOM3z8iWL5YsYdSsZVDTSbV16pKO6xP+JGrmcM28UU/9p+qxriAnxWawrh9h'
+    + 'CVmTeigoxo4XKJbG44H4uI7ZpoyzgO7fDNzqITqYsRigrBD7RNkZ+3K2+OY9TcArCRDkWo0Mc5+CDoJJvtxUiPLnQ1wOUNedYdCP'
+    + 'uJtCXBXeEdyqJmUCDQmyFjfQPCuuD5GVFRG4hB7BgJCD4+Sqt9i35VwvkcUrMvqcReak+8qhd8hzYAKzBWuTXrftUj6DjcLxhgVL'
+    + 'S+gWhH8EPIiFjpURpPBPTY/EzUPhsLiwj+LJzq6t51hKCznoyVbx9FKaPA+6/k1LGQqr4CgdvZCQ/p1q+5+bvN+HOUCaQ5Jv6UmW'
+    + 'buW1Cx1vft8FcfLruNdeFuc+eLw1LIrRIYWentrPPlu9fbzM5W/o/Mqf/Whv9xXOtn8kB0/tlyv2wfBv0uNBkbL/fAy9MYi97AWr'
+    + 'hsE96PpvSddSwwNhUW9CozOnsBhgV3X3pOmL6BlzxxVnD3Aib46lUbidqFO2xfMUDGkEkYnAr7Ye+WBtHBVnlqQesa+NKSXkKXNh'
+    + 'firALqdRoTjolw2a5yyHDtwVXlyYIkeDZGgRI/XwwTPTaE7n5qT7ffy+iFuAHX2BeqkmJ0pEy3XOsZpwe0kXv1vaWUSdySDCauyd'
+    + 'OeegF/1EUpNzcGQNTKOpEi4nH/qgCYlvOwd/CtfL1lgfGBp4ryIIp505cjAkB0N9ER73u6PibXOPJHYWEYWPyeYr+pWIeoZNx6TO'
+    + '/c8wB2f9nXXwsnCaI5vvQEtytvvsD7PFmWsKdVjCXOjJ54hfmpr4R+82NaQ+kqfXNEyLA+Itc5Ojzv4bJ/+ucMonzLCZhbMV+I3V'
+    + 'u8MLpuVvzDnM49ZJGp0SjEyaejjm3pQHhwBvX2GBUNYcFcFdzM7feV/cuibLk/AS7w1RcS+Nlcsh3PrwFZl8Z+/0SmOIK+nI0Hkh'
+    + '/76xpqqlSW6N+eTrX+avQI7bM9PSG8R9f9TbmwamiPZjPIPIH2kcwRXQVtycZNmkUjPnPc3xn6vjP3tYC2wRuSptelYSKFFhlC7s'
+    + 'k6sTpVmX6C7KFckGzWzTaNCIWvmesIpxz3mtkaGyuEFHhANLCfZeIe49qOrEi+7NHkQi8HtVeZTNeyWPp7X8cPeHxA818u+5N3Nr'
+    + 'yxl/Ls1AFG76dhUekaDtFuJRyPK2dXyFmcUjZ+Si1xp94RzuKfKLop62gL65ujp0LT7WkgaoUKy8kNSbswHpVkXULo2ktIoxUSga'
+    + 's7x42idfGp7coCYflmEJBokt+LmWxGga2MJtw5AaRX25Qn4NMYGsgMDhOoP3uTSFYXnu06a1vcCe6KGIuD9JQ3Ff5x3NfAAbwu6A'
+    + 'aTbxytcudwsxEizDeCRxg/Ey9oquKrpQwEkb1B7s5bJL6CP8TGaHITi2l6fpx4AP9wG3GbT2VxMNhlFIhJdU4PZ2iyz809rYfmkh'
+    + 'OAQAb7Slle+Ve39V4pIR5hepHjyVEys+oOJULX2EuGueaThVnaqRlp/nhNOc7sFrb1npKtEqgpkIRQJFjLo45dbgN+RR2Ft+n3vz'
+    + 'WbbrAZaHYfFlYBUI5Udyu3nzlt8vLsvGO4CAfliMME3Jubb6G92Dohyf4V3BCjZRWxsa9UBIUle3VpGHxfffgOFzaFHAfcTF4n3j'
+    + 'mIoirDeKZcFjoj4YAi2oa/p2szSPqBefQAiL3BL4PymZ/OIy+iugafQl622y8unef/2NbGdpZ2ICWL3z3lo/xHsRT3Ms1YvWL0Bh'
+    + '843rUOiDPM9tbKk4M8z8cdK9LbSHW3uBfAQbaZwCAl+V9OCovdoapeFua41S23TXK7Lo9/tF0IpZY0AKHgjJL2PYKf/Cgmscqaz8'
+    + 'ORZV3KKADehsgzY0z246dmEYRg13mm4h/OtuA89z/WpIbL0xpmz5wEDRb5wCLILAzCR56lyixEH7RrW5gpcjkb6cBwtatGxaekXE'
+    + 'rUOGjskKBWFGCBli3ij58aiHMKAXPLQbhnSe/YLxfyORlqpUztoYebZb8kDo/ybz1q+QyWfkcLM4PObC176VjFuaieunuKefs6b+'
+    + 'Zwrc01IdGvxe9m/6AwKImUxiNWUvroVQIbcmEwUpiArc34AAikvi5HRnuZFfjairKVXBbEIK9BDxbBpZlU5YwDulpVnReK9g0wOw'
+    + 'xEsojTN9EayoAmmb7MziZKkVhrUYNNONV9FUBuldHPzSUtd4R/ptRABFe7x6g25jVF6xCor2olUCpSnxQ8yq1fv+xW9fvCJnx6B3'
+    + 'yMOwz/wrWHmlaBQQqtwgrYxXVlZ7SCG/QMygZ7LbMJLyIzwZ6Uv/yZeBj1/6z78MDH3p38BbHvDGB/jn8Jf+zS/9+d8vxqTHOC6z'
+    + 'kcImNQpIRFW5VkvKgwdF9f7PbzBX+OpKXO7OvVfQI+yCs+dWWWyZ0mcqY6rpkoCeX9S0aGrLGO0YFK5GNysC7avw8Euv5S6FsQlr'
+    + 'mV46RpMi7KGXdv/IjzS82y5u6wXrm6Yd3jJMSuLSIEIp4LeM87iwch8TYqRuIttnctpaXmM5FfgBiI54YqAxzwRlydkRuQ40OS7x'
+    + 'qAcTUB6r6ZKDAX2+VU0Rs5xFMoff71bCS2RTJoYalSAXRGo33ptGj28ma0rjCjw3L6HASsZ4iyxg0PbVJqJpdt8C56GIX7wA2fhP'
+    + 'Q2lRu7rVDq3ke0JBkXCUwYAa0EGDQeW9pICKImB4YfDlC5T14++wLsBPWbqB2bS4KlAw5VA4KIfx/SU3SEKzqN1CNuhtHCUlCaFZ'
+    + 'FPt1Sxph+deXS2Rxj919KV0FCfy/vASpnMSbqCQFMSxHJiqxSKhSB6vQ5nls/eKGcevTC/jDCr5aR5u0Vi3eMdGlIMrylxJsMjzE'
+    + '9eCbmZBYkWp2stj/FpMhe/uKpyssH5KWxp4szq8zl4hstPrDfpHikkcjmey/Rlt6aYRsrpDr+d8v+mhsH0zqF09Zajv0Iy/WSsdw'
+    + '71AfsLfPGeaFfFjEwiQMnEDxVywmWLJZYa5YMXhCUFqXsCiTm36UMbqlekDuo5GvFjeAmn+6TZNwQX6RnsGK99IKA3j1VkBUPmZ2'
+    + 'bkkRCXiIi12utLL8kDS7rDfo9gn/cxSs1FfUbhHOlXtaSpe1/gjns8ybWVw6tZYH0KU5fGA9f06OF51PJ1gaC84cMJ4e6tDkopEP'
+    + 'WKVqadUs+YYI56HNarcBAvtnyW4TZdzuqxQq0yDdaY+N4v7VVEfZLdMAJbqM6ap0KcAEemIkH/9Ihk6Ky/MV9ugFFmXh7NkdQwAS'
+    + 'i/Pj6A66fFPcmPDIJRLkJ8NaG/jSt+9MHnzpOyju7ztrvV/63lkrL770XX3pH5XHi7p18jB2KbVwysNSCn1XqMbkhoCnYjCAmXAV'
+    + 'eDfWA5D4j0pXR1ROYgBM+LK6pCjP6PWRzOr0Y01CUvkjnKzwpuZPJ1hY/nSUXsyLzJTiVNo0NVVyaiOcYMjKBFldYxWWkeWzGVDA'
+    + 'QWl/ccvaDdVcsicFQohlvzjXr5mOVloDq+TARTkbR20Czk1NCiObGax9XiHdiHUjQuOPiuRc97olrPc6O6P8RlZnMK2S3lfNfm0d'
+    + '92Hl3a2Pv0nzFDfVujFMdFUurpfZY/uFfM67yEDcvFRW8mxUpA7bK1tu+Y/C2Zq1PF1c+cSW8f90Tz0M5N4hO/YO/rAEGmf/8Dd7'
+    + 'u49cj/HE59lJNG8GT3/zlA0wwDgPGbsmU6AKb9irfd6Sxnw8ox0vGsqdkaFD62TYOhkFPukcvSXjE/ZI7kc4hSpI1VvAp37F2gdu'
+    + 'hSqxxOLSg+LVvHzhBdfkL4/IxBC75Uh6xM1q0pKPQYp7/jlQsjlWRpSaX7dHj1BAzK6Sw0tWqU7m4IFyDqykL37mRlHQ+YGxcUrR'
+    + 'jzWTIutlggqI2pjCUVXBcUPoxAGB/q8YT0jrbf8mzS0gbNXtAUSzsC+c/CBNRuizTZWJqrstdWBRNsRv19Fi3wq5yAMVMjuW7H/G'
+    + 'uPDEKNnfxIDbWq80SJhjNGoqm+rjyr26+vr47RppGhFR2YGVF12YJZMn0uNuMaP8gTVAQYqTB9bxItneV34DGQKcjcYdaS0Oev0o'
+    + '83v/Jg8hqooj+pPd+osXjA6eoI9Ob+upqMZad9KUop4pTBMD0P8kUMteJ64QLc6D9kvv++xJ3kSxBXxSfCvxRO3ultxcAZ+4HBuk'
+    + '8kM0Y7zIkzRCSQlw4C3+bzEX7mAJi4fCvPJnlWZmkxqmkHP0JVsScX+rBOprBjaEZiOcEGCdf/F9ZdoHfDGRaTNIhtecpTlncbFw'
+    + 'tep9j7gVDqusbi4gCnWjn6wPUK5Mq6Op7YYpqtm6lhkvqn/fJemQO1zsq9uW8ePv6ElacuNW0sDLCEqOgQAY4K3BvAyx320STqdc'
+    + '3h57z+/gHBx1DkfxDWuiIldDFlN42LXtGFHCOdZq7R1apyHXj4ABufuggeIj8YjWGx1puZ2rsKvH9voEFnyhdMK/N96hlVCKKOLr'
+    + 'ABdcQ9QmGe8je7PAoAunS+Sqj8ExMUGmEx18bl6Gv2SUQLkorrMx56wPIgp0/tKbUsDzYdHirS1aV4oWiAi4Hdj6fel9xuHm/AK4'
+    + 'L72jSvVffT44ffbLXetohIy9ksbl5MbWEpll36fiXr/9atp+doAXPtI1RbstYWSBI2XT3VpbpmTnxNzij+G1KYFM5xWvZdMqEBAG'
+    + 'Irtt9Txv702TU9y+ZlNP4z3nZhveSNpWehQDvOIIujOR0J3rRfgGUQvYGzwS8IoIueBCaRiB7IJjgHr+zpCUtAvNQrsY4UjXO1oq'
+    + '3amXzESY1VJF8Ap2WRlLDKDrXuY5x256ZwNBUXT81YE92o8SM78NlIyVvPByTVDO1F9kZ1pARGadT4vO5TaDdtP1Mv4T87Gq4i2J'
+    + 'G/1FgZX+jcLpW6wVBoodKgaT9N5EjnIMiCxuvHsALf8F+81n63UflhNYoDfJN6pgpxrwTXp3d7YdcQ7uV1GcAsMrlar9eI1h8GYN'
+    + 'rbLb8bp4mbQEolwSA2K6pazQX4AFGZe8LQlGRX3l82kyePll4Nx6eaZ86V1Ca2rlBchZrKP8CfWm4rs50JvY5ejQwRsjVB4QJQoO'
+    + 'wdTD1Mvtc2fiHdZbH1+T+vFoPBnOWy+eFTcWi1fjeHBbW+qqa1pKvjIkfCcSgkfYGAuuq6+hBq/Mu10Tpzfm1DXerlBaau7VNMJv'
+    + 'GqtqSjbNNdFzc8WXm3hRzOmr4sWq/eod0yA61a4uhL4JiCTiqdNY2KtLT2VAbymdXUyk/yLCFx0RnT2Zzi6lOfvrr0nN++AwPw3V'
+    + 'cFAqlDiossmeNNYsaVUxGUKc7rBPxIrfIsxnZqw4j1DnWsPUfy25IRu7itukxsjeFBZkyu8ILDpNNlHYzTWl6crwGPcYgJQAhdKa'
+    + 'fmNfTVgDHzHs/GrWeporXK56hBt2b6Tav2bXyOB1JUujZBIM+Ivxdi2dQWw4rX+GmYoPEaUH4mlcXLZIhwj+wRD+fzKGQgfxe4OE'
+    + '/mCQwP+fQbjdurSCfoNnu9bFO6x2C7L38kXxLdY99EtbJkB/6iMNc18rqPc4oT4wJTYXDrm+zLeg2IEh/GNzWsuCANc61KQEawqE'
+    + 'RSi89zmwAevNU2v7KVj2uGXs6FYaT5I3Nysi7hQ3utRkj1e7CJq4Z7wmaxrdqrhrB0vPUlxI0O0WkSpWh92K1SVELCoW/oThsTug'
+    + 'Bmk00xgPwC2siscuNZWmJTR55nJE+2hzwT76aOcxd9otzi/f5FCNdW9ogQipNj/ZH7Nmjr15RIRjF7EL5++tuYPC6bgzcEnOP1sI'
+    + 'phzy9jJS7p7iaXYXNnBevE9t8y3Jr1grx7QezSWFHM+4qMmAKH6Nd16Dyn/H6HqgZvB/3UlNliDujHiab3NS7QHT4AnCXcQqiPKn'
+    + 'CE5lz6UrWKAB6wG2443gOYRVXfUho6JxC8p4pYWPBMV9IS+X7I+v7IE9vOz7/1Xg787hgPwqDt5h8F+qA2KuCag5UjQ1EAkJeDOt'
+    + 'w1g4PUZt6mTrN+Yrw1ND4yjk4My52iDbZ+gbm57DfPCDY1ht+3wZmqCbZBVEvKtzpnE15w7I1RrZH7Q3r1ilIoaRkqpV4TMhNyW4'
+    + 'iwrruPmIiW9WsxqTJtiJlSYvsGLZtkc81vj11eXQTdSkxXJWVydy/FqaQIS7asnE0+LwGOIWzpcxXLS/a/ftFbyLhaFrNCIBSBBp'
+    + 'nISza8qryjXOeIcKFgdw79taiuePpN1rEOTOXnjVePhQp+l98VR7j8IuAOhJavJXi1vREdcKdGN4SfEBcf/P3VtNIDIwz4PDrb2H'
+    + 'RV3rw8nC6bQ9MkbTYpJqhldg9zp6dUoqVczcAD7WoXqvipbzCFVVp6Gz8h4IraigcQDuCcUcK1b6yHo2Yo3i1arF4QkMR39YJEfX'
+    + 'JS+McnFnj85jEt6HKzDLAlIzfxu/B97b3WhApLJ36G2PVGR4gpOJO56wRszKC3t2UHoqHHBvViycjVkjc8V+etfDxCrZzPPikUyg'
+    + 'ifvMOQyuWk5pgsYw90GyVFya7+k1i8pB1PRLf680g8WY1sqAQtUuqRdXOqt70PjiiOeI2+iWICR9J0FqSunawxL9JMa9ZPGulEbv'
+    + 'lo6Dngqaeorh/pt12XgSJQD/qY6MQs19gC+VdfzafnPMakGj1tCtJbOpRyUuvUBM4DdBlSucjrLUI2/ZY+GYiPVlNEwW6lFSJQBv'
+    + '7BHzeoBBloTZqCCj1V9k0RgTPgLmiV+8JPltiozAos145VyJBRQT90Jg8Gb5Od4x+/Sa3Vn7m3e32uwqeb3OvG8SN4vFuLu48e6d'
+    + 'utZ4orZObguK0khYEj3tquDu9wS9o42auvsBwXIOncS70RQmzT1sBFjyukljSSAXd521XjIyDkSMdv/SgLV1IX9csJw7am9rmQzS'
+    + 'Dy3JVZdRnoAIxoumgUdlaJZUj/wM15DzK2RpxU+1WCBKar2V+DuC5bGIi53CGltZrAWnmQbHnyOwvx2BRrQEZI5BSQPlKL6Gxq33'
+    + 'a+hEOj2WSSTo4w5aexvLJIM2ibz28i26uS4XkK5K07dhqCoT9GnmQsmm9DSmI5UYoEGBvqqjsq5aeyK9jfN+Ru3UJpIaQ241+gwX'
+    + 'MW14L07Ya4+WljETl/Ryz2lQlKsrbswXB0/AAoRjyr0dVab2RD6lQXGXAasLKoAUXiuXP2hCbpL9OWmaEbFkL08wM4Di8q33efLi'
+    + 'qcumgj4uFrAA6xKv/4om28Is2I+ocqHfKNegt7cnecy+Qhx2xNrD+TdM2UkUFD4nucBKEEvAzM4itv7G5YAUSsDQUreSaok7J4i5'
+    + '6zx61oszOc3Zx++cUQ+TiT0C34oEBEq6BF1k6SZeP2N9fIsfOLBb7NtD0Z7LUyQH6nSu1icKWDCcJkI4WqnTSZdESNAf4kSCIdHT'
+    + 'S5axzep024uLZPAUVJVbSazjiucr8ahH+jSht6g9oCL/fZ+HGNLy4OJSDwT81WaTj77hMg4KoA0Z2rI+fGSbxi6uovZZzy/wpV7V'
+    + 'EV59r4S6RAZNYxY4iGryrF3pDdwso3cSjTh9L+3FFRi7LvWfWbzXD3jNAr1EN95lwEfeTZccMD/nF6woMCdwLAuRLnE1Bf1u4Qzz'
+    + 'e+VnIwtaHKgPGi4bgxdIQ3L/PSgXcKS9UsbYIjw922f24mlxYRJvGz+ftucv3UrD9sWmnT9hPnJeS90vHo6IWqB2/wVWZpv/rDgj'
+    + 'V9b6oD36FGW9d4sH7c59TlOXzvEWHrDtVzj+/KV9Ps/u+/Z6B8pFYZmDMyTk6/Hi3LUzMUF23suduNlGzk6d6ylnfIRWAd0m+wug'
+    + 'p+MV6pOfb/yyKmkg065We/5MQVTsU0QCE6vCSg2BXKWWMdUezSw5XwEBe2xqrEG09+AIfDaehb0N51m/VGqednVrzeKN84un9uG1'
+    + '1MwdgHfNB+hoMHVM/IPjnWY3O7ov5MYFTQ4FQ61DaoqK0klp5Tb1aJhp0IoyptYlD8CZVSVmzSmVPcgzsD3otoduxFyqQR5i1rUH'
+    + 'aXXnzCUUZghcriN/nDylhP1YT2PWyfeYgfJDCWsLcrUM7XSlKcXjw2LAoNhkejl7bbVrnaLXm8aHJDPj21fHwSDcXYVq27NFe2ca'
+    + 'yAQTuUEYIzAX7G6pb4BvSvHtbnFxhozPgn5Ms2dPe4sDHrgtKCrmyFVskBFnkxl2uz3qbVHRWdwHyxGgrOiKG8dmxBoUJZfto3O7'
+    + '75399NDOn9nvVjE5dWOUxXVYzQ9rfhvYEpZQ9u7ZxeeFtgbMrdHQTalJVAn4NaP9Kv2aeyEYP6xJdYCWKhtP2IFj0w1a0ibdSbP2'
+    + 'AuWgznzz7o6ctXAMa4yaxMgcsLFAufLVjSDyzsSEy+Dw1OrD7KXiOXB7zxbki8yLztxG1aykQAK0BwPS5cLk4NwauaKXwoyhsUtd'
+    + 'uoWzHK9tzZ8RntK3J8V3g5iQsYfmUCE/Bpqrc/2SLOV/pInl6IqSVkPAjmoa6W3A1XQtmtp7gJJ6sPAXxlDuw/lE0dYMhwyTXm76'
+    + 'JILi9tdqPY13+dG7pxvAWoK/82hAM0o3mkj4xFCc67dYXfaQ3zxmH32EnxJkCcbjDn9adg/rIwbclhhP8cPr1hWKgstmOr+n2lsd'
+    + 'c/on2kxq/rjPuDeudBltJl52F5BexVP78N7XZ73uHjt9C2Ryjt4IBjwqrdyiyIYSWRQSNVNMA77XkNKOgqIQ0EPEtD6Q8z6gSZQO'
+    + 'm8NUwuFpkltgahScDReoIueUQqucUkQhkkDc5qMSHh0uF3o0aEh/Tv1ZSeC7pXbhZoonEnX3apSq2nh9XVWNt4dhESR0kSoNqppC'
+    + '0y3b1oO1TCYW8aJaer7Rzl764Gxdl05BJDctDCNr28+R8XdkaFHq4CXI04y3eAcq2iB7305bq2vsWk1WHpTLFB9/LMyNIKr6UDMY'
+    + 'FiT1RE16GdFBgdYBiUS2JllFYO/rxMWe3YiZdAFHctRWTFL40Pg1egwQ2ZaR+HckyFEt8n3Snpc26Fbs+arM/tIuGf6MdaEppqw4'
+    + 'c42pfPuHbpl9hgIBDdu5HraXe9ktg18jzrybPrpo1ZngTSxEUFzw8RXaOADHUX9ADxWtDiM/wrMRUzqGkWuSekbD62t/1cWtWHGz'
+    + 'q0c+pcIZhArzykqA1oGiiMFACVlwb/Q353JHTWExP1ppTHqC4z+1dpUChGux3BnFeD9AaLC3E1yPYz5Iet2XPL8ox0hVY7D5DrIj'
+    + '+XtFqRsQ/E+wANv/puzNmuJIsnXRvxL90l199kZFzpnsh2vJIERLgDaJpKq6dh5CEBK5lWSqc5CKsmtlDAIymZGQmIUGJg1MEhKQ'
+    + 'TGb7nD9yqjIiMp/6L9y13H15eICq9z7WtEoiPCYPH9bwre/DSmdG3tJws6lOuUWYsqr2q31zeRKG6O+9o8plCIqx/w5LzaRbdHBQ'
+    + 'Otqzt1/bU0Pm4FpldtN1itSmxHo+VnMo6jpXNzCeBeMh/7U8sMSLAp3vTnVc4LSjG8at05M8LA+sLAB9fddWFKl2NAN2T/mcwCiG'
+    + 'oMcmgDUnVHKfSRUHONE0H4be41ksl8c4jrPQRQiez6k7hY7f5CeGsiHPMUI6oebQR3R5Rvutgc/WogNX8Ucuf8davZOomxkJCOPD'
+    + 'RTp/VHPuHSqfv6zMrbhSE36SDmFe4v2czp7ULw+GKeWPEZ/adPz+/QzbNbALwPV5wP1zNhBlL0h918WvSF8GXttooTwyr2iveYmt'
+    + 'VlEVw0FIuwS5C7Apxe+CtciA49qtJNh3DzCrHsWqfoxvYHUqLUfKE1C0qrWtrqEePGoWb030gNPD6l0uJpgD1WKdJ7MtmuxkCMQ6'
+    + 'WMNyGanlDg1lAcCEPXqCKlsMb8yogVKJe24/LUAn+anC4DEaB5zo31DuHiAlHDCh21geUR4S2yW/LhOnThjGQ+WBhIsKQwnj4hsw'
+    + 'B+ZxJ147RwrgiUWmHZWK/5wwcmktFr/f7SKcDVDIqfLsk7k1JemqYl3g+iQETRXKcgpxOti1H7nypgGiiCodr1lPnzKy/GdgmrOY'
+    + '8jgswqJzauPJTlER05TR9Q7G1RhPC3YE8dkDkvKFS3jbx/lK74zzsERvYp6+Q+aW/BwMZnw/8Km7dW5qu17OIzKr9ruilB69WucI'
+    + 'lipy31fr3A8i8B3qmbFvnxmrc/UH3FIAhP/9VrSt6Vazam9K4fnS4QBqHSB0JB9iWCUcGPVC7dQjL0Zb5twO+MC46u3uIV5mecE8'
+    + 'KbIQBBJNxBnXLIPyuKGfAQ8Fwu/Ef4GJjbWnN+ELMv2eNDp5EpSEIAoMUSYYlbO8P0G0OVf/4bD5qY8BmFlAHCxJvOm/5wzDfVuv'
+    + 'cOTsZ+tYRnH+Hpx7MoHyt8H+QOIVxJ3CRL4LNjOWExIPtp+uIZZSxJWMDnOTF9cxt4r4T3DBH/U46opyeEWjjsVT2k+ub+IlLmch'
+    + 'Xgm7xSaujmKHJpLlGljfYC+Aoe+UEbmvQ1WasCB1ErIgmk5jXa/y9jKHMWbl3+Ojnr4rz6PmbX0qh3wL3GnGghq3dxogLmIRl36k'
+    + 'd2Gmhg2V0uGGtbSCgJORI3MV5UXIgZK3FdGyGGYxeN1sffy+etwngQs99Ho1damq1oeX10PythjgcNDafmHtThMmgdWGumFYAa9w'
+    + 'FjjcAWXBFmeRW491ODuRF9bGsaiebyBEZ+Z1vwVxxx/sw0pkbb62RlkgvLU51uSGvgWozMEceWWNnsNX5VkHTtekPJqIYTYkOtNx'
+    + 'te4mIPFsqBBWxyGR8izi+QDve3tLxuXamAKwdsPAylP300QC3kv6CBaYrpNStxDezaOWbMJ19M4elK9f/aDydEAzsfpMjHI6hVKx'
+    + 'wIGAyfudKW6CsuHKdn5XrU6AtO05/A7RXodY4BMFzy+Lyxb6zK5P5xOJJ3vls91fYN84lTS6kIbGVaCIDXnLG00/RdvqY1rzrVi7'
+    + 'Vt/UoNyc1O5Zvg5vXpiWUdPKPEZr2sABTWaQ+pgC3SIlqb4DiY3xAD83Ie01hgStj+t3EymiVXHOiFD+FH9WN8pPEIvP+A7ZpHah'
+    + '0QPEBW29mK4cvsKw1AM9nbuvuzuG5GPX5+2DIwZQHAFTrbKc59BUtk3qyawOBj+rYW80knGehnH3W4Tct4dge6R1jDMpmz+JGzHM'
+    + 'Riurx0zVwNRNM5WjCxX30JrYnjoSusLUE6DKNPCTkMpquddaUkaU30/7PIOEeX/r3bBmjpyB6RdhaIxIjb0wx/fgbExquotR/a5O'
+    + 'lFrMYCBPDfBSMueOgWqfopxub4xzTb4GLA5H7jJXRVaANk0H0L+2Zp4dlL+g/cL2CIquuD5RgBDyrUmjSge/v1NLp+7eVTDHgYDI'
+    + 'EyLPYnGDOZbr7LIL1t4p/v18yhzZZGqBYO9Fc9lUBrzdrPvpaG29Ee9mCPPaFIPMMq69Ju17rKN2HfBkEEJ9j3jOPHQVL5GPxVNd'
+    + '+p+0e2A3X4GttzvuaiWKP5paGutbm7VrDdG29phWda1e81wJ/Iv3SgAW7+amH6pYdAEXCJxn5wOa0gBML3Cl3F0lC5Xd14WzvFfC'
+    + 'orq5rkvHMYpGQgLTYWoX8I/tAbdElijyUiv8FWzkiQ4dXP5f3B0n4k4KXHPBHHxinqzg2U+fMvTmzwL5mkvzcE0tZ0jvSqU6XfMo'
+    + '4HCIDDPyxnfm4KH220wv/NzpgtWtAx46jUSIPSmwdWFtBN8hhznnFdEKr+Xj1/KTGT9szRftwpi32hNgT3M/DrZpfc5ISNOIAUoy'
+    + 'j/XEA17GjQ3VdxQ1tAieOuxnUEZUP7aL52iasgpDJnKMDCGu3FBAxHgbMh1degINAlar34QJ25UBxF+Nv64sDLGFBzW/XXelIgO+'
+    + 'umIb6BEwCtiA4CsTz0UtwHpkYNRGbB7ulZZ4rbnox1Wsfv6O0+86FK4BwtaL/WRritnccU7McUOWAMjXElbSnbY6za9dbYpymBP4'
+    + '2QnwwCQ/tpp3h3MENolFEhtvah5cfZpT2ZT4u/rMEiSyuFAqTvBKE6TgQ30ukXAKBENUWMLrdqaGyttFrC0f/GpOb5bPjrSq/1WA'
+    + 'AWNonQbO43imSrkDYYkYtz8sKu2p+waOSadPQtWSL4IhiluYbFINc77dCDS6KNFjm+MLsLJhjefsptfcLpgbQxjsntvnpcS1YB5z'
+    + 'FhVMfiPBGIl6Ifqo220whiIU8j6euB7PZLDWYwMLmsrD75kw2XHpqPCP05cNja1NsWY1PBggJFFr6pd4Dc88q540PTXRz7UxGRfB'
+    + 'FXuVudM0P2L6fSUSCGe4dKJ4sgtrIeAOCCCA0xEx9ogHqdiEc70TMXvCFmYOFxEQtsgip/Ob5alTBibJYeqKLxpYTuY+W+WmJw5n'
+    + '5eG8RNVcOEMoM6Mgx7qntWm7uG4XjzDgWHn3sXyEpBXl17O4FW3CcrPHMdJqPBEvJvbcrVVzagK5IAWF/ri9smYVesuH75XWvosV'
+    + 'KCxApzybzy8DpPYoVgEjKRQ41Cz9XTpc1n61xyZw8dsZMrdXK70D5Sd7PBfkFI0FiF+7dDJivd1moo4IBLS+5s3VPeGM32bJXeGO'
+    + 'N2SR0LEOPo/IX9L+HhZBvHLfWOlwwRxaMpeKWCzLcfT3kB2XCTtfxY2XkaS456lI4dpLo1yUF7OzT9+ox6k2723l2SvpHzbquSRY'
+    + 'tS4oicAJMb05bj04lxHxh8uyIdxndN4nQpQwpSJWhoLtZ714psiQhcWHinjobkLihfIHjuiNop4iH0NEypQ8wH/8paFHdQwjYWGl'
+    + 'eqprPEHl90LXSf8PzOgy0h3nkPgIKBeKG0jmTzDfHuTQijQSxl2OXvyTHGViS5GK15W+cxQpe90L1pe8arBaxFEqc+dc4IvzQXHo'
+    + '1U/Mfs3/E5Ck9hOZuD66IFUBuFV/yhtvrZmza/XfAKbUwMZxl8i7sYXzsYNU2gezyXr+hjOu4vfkUtXg5+XneBwhjjI7jDBT8Nlw'
+    + '+YY7etr9dCLo0pjWe5B4JYsLuTxINdCMx74RLIgeWO5dfFPBalkik0HC8c4UK39KMk4PhLYhiS/yZiJO+MskZqdgkg5+8fA4XGVg'
+    + 's9K7YJ8USser7vcM+VRhiErx2Nx1ONeCxPWMXCq7h+Uvu2V0zxY4fTOsqxR2dAkPxAwdK4JcnnKQREyuczpMsJDYY1c549jZrvzy'
+    + 'HDH7h/fN6VPpAAu1QcUBprfx0GpYeb5bOflIkibUhx6/MPElYE/zKu9KhTVCvRpOHv+CdaNv1s2jY4H8YKRx6goc9EjRwntMBI+q'
+    + '6lnK9RtxXjhBEN29n4ZVHoO4r8Zho/EyY4ORU4F18m8C3IxcURxki1Exd48GiJl8jQVnJngkXwJxWtNxGSWvBcuvU4XlyB4ToVtr'
+    + '9hXbqUdFqL6AGGg0BZgzwdxjkQ5OG1Ux4+9gnKoGl6yGMA8+mOsvePwDbfT8HJdQxM8W7+gC449CBt26O7JFArwKD/53zQ2N0b86'
+    + 'b0yMbPboO65VWCoWWdk7Ms7ap+/Zyn03HVeixqTTk2UbNVM9UjeIoFfMPFWNlNWVuuRI1Uh60OsNu+u5vU5iJuOOSQXhf37iRsXy'
+    + 'g8IOo4E81iqLk2DEstTiLmrdor1U/ACLTGXg1F5+XT4ftpbX/nHS5xpqXkL7tTS1/C2qNUab6hta0CPOXwhJ+t3vGCIlxVfPsXxY'
+    + '4ODkVYVVgA4kzFuSAhXnisCBKKDkelEBmLbM6jLSD8FYY/GBtELaH/RVC5+Y01nzkL72K6+QF4XuYPAwfC230RxYbdDndeIAMOvP'
+    + 'j8p7r9GbiN/nnxInmuv9fF4qkh8tn34sn26XByZYuI+Fmi4QyQR9khRjo3S0Z23vs/JQ/TESDF1oGInIIgJYrbC4ERZYCW/FPHhM'
+    + 'TwjPmZ/jJ6WJnaK5OyM9lRhP2bWkXOisIJUU3oz/DEMWA5MKf1aQaHWt3f3S8bzM3KEuj0cwst2F0xoNxvH0H/9r9T6sNr/CyPpq'
+    + 'Th7YZzNMFVWw3gT9wkOM5e5iHive4SCmqeywjhXSep1fClraoplHu8kc+oykNiybpcWutd6pb73T4hrsAYFKQ2nE8TxzPhcwUSoy'
+    + 'q/lmIx1HaW1O4+TUHsvnIP1CTjAKU3pilEX6053KHEbuBvdpVAxl72NBJC7U+2/s4mesNN6dgQlUOn1ubxXsM7BbTyXZtcplEwyE'
+    + 'RPfYU/tY/7bUWz6ftpYKdv+R1evYz9hOACWYlg9P45Z3t361lqesF/Pm6TP7yVdrbqe83gfeT6m4AX9WZnrN5+u/ui5CmdcncBEu'
+    + 'NVoF7jaSmp4dmIOwBh1VKe0jVF4NdkUs3p1L6FnFZofjERIFRlEMc2oD1g3r6Za9MW4XNkwMwYl8LmyOhHlubWu7dbO9qbVFQwU9'
+    + '5xsS2MR6+R4f7PUMo5NGBBAK5OSS7rkUDJFmbUOsXZN/KA2o0KJyPCGTWF71OCk+8IrS/CKOluL7qtLRYPl8qcp5dFJbcmm4gM0y'
+    + 'uynVW+A3bvkWjjq+T5h/eseQ2LFRxOfDHKwD9swXGDjcjWEpDWbUMAGD5tSjuKKj4b5OkDqe8+sw1iRWqkuzjr40T2HwWDRD4AzD'
+    + '5sFhm3xFJTc2qzPUEE+MaTeZUOSFHSsUJls9nkSq1xu6gqsAB8DrQDuQTmTI3Fo3F7ec4SQhDH1fsWB8Hvcd8cYswMrr89gtQ3RR'
+    + 'YatjSVl+yhyYZIQ8bDTeT+rorLueMCz2PGupaL3Z5T4im/5cSUKINrlPIYE4c2rRPjvVYEdkHjGifFG3AD2kXpS0X8or70qaLVsz'
+    + '5shipW8WxhbFz+LZCzegxbxUXLXmngmvem8agU6DaOX9OXrzZkNLvdJPlP6H4ZNASI3WhlJ3yiUjRFHz1VreMVdxI6nLPewyRAZY'
+    + 'PqZSL4UKgI+Z3mENeMCM5kyLdccTxvfW/qz9ZtY8WGNKpcJ1wmc827Y/Tqt3jZAjIDYkrSmJ1W8dWdQvSBuP4Wn/VWtGnAFihzsx'
+    + 'fXe2bk28sZY+lgdORa12/kOpOGSNge205+onwp2gVAcz6xHAcfIBf2YHK70z7sZirN1pbbtRr0HvaQ11rS2tzfG6qGY8jGdSncYV'
+    + 'pTURyR/tczYXkTZPYpy3x31hn9j70AbYmisdH5sjr39yFoMIJXmQ8px1EK76U0P2zJ6MLgUjRP0/tWLO7HHpTrZWpDvv6um4O02N'
+    + 'U1m8ebStKXarvaG5IXar9lZ7FLZUGHvWx9dW7wYfPBx9rylLOuFX6o2flSsSP1PpcNrcnawcIgW99WLY3Jq11w7VdiTofAJrf/lp'
+    + 'f6mIrDCVWaTv4HYG2/4a02DDG7rqA4SqvZLw2j5+xsnjcZdOp35Ba02WO3movU9gbNtSqXvZ1MOMcDaisKv2kIUPti8GrxtV3aAQ'
+    + 'CTRbSx8QCUSSwg03W+uuXXHfI6RAQBMcdUTHPJS/K88vKAx04pOFpBfB7PDKmyHwScgGF4Vozc0/KNJyIQ8VuCHKaPEU4VKTDudi'
+    + 'iLLu7QjITCKKJC6EzVpy3SyogON7ZM5+u4kTo7BVfooQIQQGnm6rVn+I8u482I3Pnh+QMW7urNUIGjzXF6KsdHlswPpyUD5jBFLg'
+    + 'mq/Pc+vBK9be/44Wgtu5CHnFJ/kmEURVZfkdmM//fToIh2lUrfKCDUzEjL+Zd/pW4skLO9fFxFPIR6LMgqaz2vlGJLrLuUFwTMGD'
+    + 'MDVs8BDdqfmQj4oIYYRnsmldKSQP+Yhoyy7uYEFIcdV8Nm4tftKqbsA6iBGHmwgfuoM0JVWYc0Ko/gMDP7GHLhD+5gVi0Zao1lDf'
+    + 'hPaS5CII+eT+s3iAxeqTU6J+RDxOhNgOZEXI4nuVCi4k690qy08rhyuysBwOiJVycNccZxhjxTRpQ2VMR92LTVNXH8nKM45c4Dkh'
+    + '9bAYkOd5jL3tDMGuDra6l1UxqBzy3hrtDlLf4FS5647LwkVErmRrHUk0JlbMl6OcZucqCgm7hqnf918zJdS3K93iE0nd2lwy2cOo'
+    + 'Rs3tr9bMeelwBMw9a2kcNgNXc/4sN1pvN/ztVhO4J3/SqqwnK+bkLBajgwXef4wXOH4NPzyWbT2ZrFKvQEjQ4oq1PC2ETsAzX3+B'
+    + 'EmRbg9YA218+niCr0tFrtWwGT3a2ovU8vKN1Aiv4tnJ5AmXM7avhmfpo2/U7ra317r4KOeAzZCk4VL5rQIQqwC4w90YZteAelzWH'
+    + 'RYtp2lyKFSOvH87NizUocC1BkIg0kLx6TLmRqBmq9J1XFs6sAgtNxbqMRFZSHzlNw5TDBIMTAdzgVZ+iuBRnzMpkYZlFdFYme2Hx'
+    + 'ChAPI4o2YzyzRhPQJNig00bC6NR43NLaels6KtTAso6Y3LEJ8EyU+3sJpZGfQy6CjY/l52cosLrJMirEe8n5nZxPQjlh880mNn62'
+    + 'xtEUGNc9OMCdZOiVObTI51tjTu+AKZYwYH3nGk7tuTTMQDWJ6FScKG8YFJ/SnnhnDh5g2QQYmiwkVioW7O09HhpoT/WQ7JUgtKrr'
+    + 'ulA7FwoST/nEB3AQYRsxNzAlW94ZNJ8+xa0IufLyWKjZZcS7a7igqSw6QB1r14MRb0VleLx8PsPBETyNzolvEcnX3IOfJZ7KZVTq'
+    + 'Uup2QtqbgwV7gsX5XuyYB/vlszP7fV/5zRauJXoCPilWOyD4WGBa3RchGpsbunzaG2rwCVoQEmt30lzuN6fGwJlRsYwhojWs/7El'
+    + 'Gmv/UbsTbWtram2LaeEa7QdWWUZll3+cFQ2FiQ8mwyIpGie7xTTOUq85NQHWn7n6zvkaYdLD5PhBLXoXybzB4L6V7FBK4UJhYtFD'
+    + 'kj2mCqHS0GOObxjhsubBJuc95A4MdyHVsB8sbyKvY318Uz6fQEWj/C48mLn9gXmbsp0IJzVzatNrjAGi50JWQj4fioCFFf6A221O'
+    + 'TXDfbKm4obQUZW/l8ae8iDma1sEbdhFshatJNgt77aT429wQDzRq1qd5M//OnPyq0npIL9SdYUUI/d4xN12U+4sVXoYHnEMe4TfK'
+    + 'ArwaIcrHFVG79LT+QG1N0e5Z83AJvUqW8SMbTGGzcK9WYeI5sjem0TwUSFAeJmDji+t8ptMu8xwGFi00sBJ9/Yy1XZOOtoIcd5XF'
+    + 'M3P3hFG2JeMutyRMQoKMSqQTKXCVYyI2WzoZx9DR6gfcDXYn7eIb8xAs4TXuYt1JpRL3iDIXFe0xKV0fBw/IyLjfMSKZECyGaY6h'
+    + '44uwBDUYEPZWk/0wb83tCMYcqTzWBWYWLmJMpC1pqDkCOJOqazAUl8f4N+zF5vqxObQE+y4YOTJyEvaKsRxrbY46j0iw1pbaqOa9'
+    + '7nH4c8JEp8BWaF6y5lXOo7o+ohjCnto+h0FWeb5UWX7j5hf6Fi9cczyNOtVIUH8hnMQuTrw75aUlvnpov9400qyiQCw3jrcYplQy'
+    + 'jwrZxyvWp+Ny76DUfm7LJS5utGFZBc62tPLpZqXvGcZGW2PtWmtbbVO7uzVRKn05QB4puA/h4K/1QP90xsH3YSKXLcbDbA4pldqM'
+    + 'f6tFKLzmcQ1gb8QrCXLAfuF6YuXpL86tfF6ie7p/n+khYEa0w9A8NRdEUai7fCTJVzocr6zPc61A5XrEIY8ixa8c2ns4IH6/OGU+'
+    + 'HZO2CatdSmRZpouLtOppF0APTgxTppmrgZiHA5Vh5PthOeGscReTwa5T/B4SkgJbjgrLkbNoCcyRsXL+Zelkwp4pWoVnmDQ6WHPG'
+    + 'LbEK2BMFe+8zi0bFf3HZ52E/4Yxod7EKwzyMKSkise7J9R0kspLBi61XhywdzUhNUH7ZfX2qo70abWmPxpqiLYjyhikvPrrymoKB'
+    + '/Kdocy3GjL/m7b4tLG+Et0bx8zwe+FNtPNWdy2Kau+HnLCOuu2RPhgk7WWtkHxtGUmvmpBySzJWVAU3zHKW5usSQRy7ujzCJEvKg'
+    + 'bGVp3NqZsQtHLMOXZ6FYRs+QQkJYV9eQbFH5fNjc2yufrgtsvXJpkeCwhwfsgY3K25fQSLM/H5v5WaWRmDLlqTH4QQ6kYlGkiF7M'
+    + 'ssQibKm1BnwdVzg2HKQ8ye6ZXZhnBl0KphF7ez3uAgaFg+Idrddj6NFx92x+U1OVPHhqncdX0HKlCn/NXCnar3v/hY2Xd5o5uKk8'
+    + 'g5fSF+C4Fnd4QRoaGzPD8KP9iuzR088Rl8dl684/QC+Xd87szVFlWQrK4kgwMA+WK0+fYYT69CWsaeW9IXN8BIwNzpWHRoBioOCZ'
+    + 'QZm5KXzmXNgYfQZf/wvca6z8tF9pLfLWnPc+oHRPUPIwV571eat9PhY1zqZTGv+H8tVDFJa4GX+IYqCwU6VktptlIzu1H1M9DoAi'
+    + 'HKJyGgVezN0ne7WI1OKXoMaK7s0Fc0Bu6+xJ0W5icxkXCWImZs9dw6fzJXxiOCRqG6g8uEUXlG84xZKdxmUxqTBRmnF7vby9XTpZ'
+    + 'ID6ZVC7ZIcaa01xkqcHjHvoCxgfSA3KA6R/pSwVUlVCUirhElRlAIMTsIn89HXOPsF2B9xLv1G6L4CGi0VPd2k0qaHQuJ7iSWNym'
+    + 'U+/OiXAj6yF4pIddhpL9DIPJJ75X/zxGKGBMfVpkCoVYU6tV2RvH5t6glZ8qHRZFseb0nPXqyFr6aO7uoWXCzGRk7lt9Z77qR0Eo'
+    + 'ZwyGSXSg7wvieUTNff4OmC8POZfLnTjyS7nnephEvTHDuf2BC3I03mpRrqtQT6O+i3Kul1yVhpqrehJeWgd3wxlSYREnhM+LDv7O'
+    + 's/Im7m1XUevK/RBiNeOMOlg4ejf1WDlMeqBghsxvl3cHrJU1HqdMP8Qo4yMEPt6n4cYJd1Oikswgi40uRnoq1otha24iyMDEjtCD'
+    + 'drvJ3drjU2pWpZEsilSFoeyaR5hAEKP0s332kn8HnEUzR5Veh1cvHJHKSR3GJZo8OCrMu/LitjWL8tilM/isa1wD7M0HTGFvfkU+'
+    + '+lUs0MUQT/GJcnERQriM3uOAGm4fInT5LxkNaUmwSmyBF/MTgyvN64jYUfkDMNV7tO6sjxvW/ictev9+mkMWa3gySWPkLox101De'
+    + 'Jxj4FpINy1copnsRygaHbyWpfE32rlhPb0TbolpdW+vVdi3aUq+hUll7Q/PNGw1a61WtNdbU1hRjSlX50jFTxSyul4rT7itRvTjj'
+    + 'fRYVUXwxQan5bDrXwdcSyk47y4lziZBLEXZqzJo5q9IzQj4ZFsi/ZP4VeyXZoae5hVEll/sIeYB23255cYRVShiMgEO9R6Q6LJ6z'
+    + 'HUHCCZFolF8aVpSIooQOT2EWZzGOsn+E/hNYhZ/6zMFRhhpzkIrgVYupiZqyM59g22A05jPmUB4MFGmgYjux5K73s3T2aGUdYQZS'
+    + 'N8LrD6nbZsQjvjNnG8GcwwrmSW/G0eviZAkoyE2fNUzPE1IIxTF+V5dOPU4qzxsKuQnH2XEkjutkoCgwotCXUU6giWv2PrWe75rL'
+    + 'r8xBx6SNEH0Y2LmIwSW5pqZkZw6+fI9Qa1JXgggVXyIa7DDv6JxFSEYR9kv7OA+7iTXw2YPbPK/9uIqlTJke7YcmUVvll+f5v3Fe'
+    + 'lfebZ1a5kIcR1CIU0aoP5vhA6fgtK+t1doMIuJVByf/KtONwFViYNvuGeQmbV2nrFxBDsDcrM/Par+XzZTDSJGfTr0pTkf1XIW0o'
+    + 'ldaUvIfURcYl6dUIyRHBnEeKCRhBwxMwdhDUvGDmF2FNZOJId3NJDFG0pLQf9bupHOLzU7lf8C/KMJGMVIi8LU6Z469Lh31g+eIV'
+    + 'JOTyuu4uM4pQoRjCNDUeE+nUGnM9aosQBQBQRIT8N5GajfikGuPgabn3829zQ+XtLft4AKFuyB+wsM8PYCBsd9LcmOI6yrCRu+aG'
+    + 'n6R40KTN75lPX5jPX5sTaI+ah8+RwgRFM+gTQ2thHI1t28fz5ZmF8rNlnFBfkNMVicM3HdI8bO2nkD1+t6UTe+kQyWwPt9DHOx8w'
+    + 'Vx0eYWwdIJmdSm/BLH61dlk6YAnhafiNegtq64CLZJkJcnaq9BXQhEDnq3v2EnuCs5FyftjcWrXHN/GfoydaVZTpDjF9o1w225VG'
+    + '8A/msdIZBxSDlwpfuhQGvuFSox/pUhgBgkdp6DEyv/eOmKsvYGv+vXe0SuntcFAmUZeKWDS6JegKb+uJBz2o2eJQULomV4DI5eCT'
+    + 'mJtL5YkCKp2z+anyRGA7UYZ1vFNe6MVuY5IhTguiwWluaqmv0RhrKqsoR4QdVlskuzCucNkwjkgELkoHshp2BHqCDVqlwZt33s3B'
+    + 'GtUI5upjXRnFQSoWXimak6w4YCrPfV6Owf0RM+BXGe+3ywaEE4WUsNHdgeW6CL7cXrZXPpeKhcrSIbTlnqUMpvLf/9nceVpZQsfX'
+    + '6n1qbo/ZZxPKNSMOTIiFdaIo5NWpJ91zk5wG8GBhEyrxGkVW3SzryDPIWRblEGT3ueILxx4m4tnvOTmncjTiVZi36lKJlEKmHAmL'
+    + 'fAGSo35atAZGKlv9fmabciVivxofjISpmLdyiPwJ5Z1Z5Uo+kfG8casl2haParATIzsHYw5yJlGYUsKcgsF6s65VVRbfm9ByaqBK'
+    + 'uRzVXfCK7/xcOY/gZVmDbZ+fyLJvpFdEsw0N3seMklSZtbABqpVamPWbPQafENes+dPK0ZaEfmOXj0+UWHzVPDx0rVkYfychWh7G'
+    + '16z+V+Dp85Cg0lCUQYKH8CCjXWdcGvROpIUkwFMsl8+KvpEZlGXqLwDCImScWSNr5ioKHzQi9fQjQ+W8QkBuUKGmRl6RmzCLVH41'
+    + 'aOOjjfJj+WDHej5d/jLB7o1sa0an0f1QBn7kKRT0Z2MdFnhzbQYt57P5yvym08xDhQQtrVWx600tGA+ahfVq23Uxj1jzrc9vOFsD'
+    + 'dyAU9qib8Lxx3fVinoCAQYB1b64wlOH7Z/gILIlhzXwtz05+X290xFnAk3OrKtR8yt2FEQDf2lxd4t5gVsav1MekWCybe1haMYeZ'
+    + 'WsxVLn5yKB0Y6VJ7On4B3QTnkyuPaM3BU1xxWcSGBggKUnmUogwMppw9xYHNkiUIjhndY3HPeDKbAT/zcQ1W6qHYGxcnEvVo1ENi'
+    + 'Ix3tB2uC51SdZ/GKwGKTFu1GZVVMZVQJXoT7Rmen2kGEN2nrySAnKBfskxhn/C1KzTCkM6r0uZ+BROe47Y2RwN5C6fAMN6uDDbC6'
+    + 'zREmceKl1iJnPvu+3Nv729xgZfmpNbdWPj+t9E6Vt3e/t49PwX+QB8zBTbiAOTWNhQtDn1imSV6M6get3lfWwC4XXIP7ljfemk+f'
+    + 'wsrt9LtPsrVszFl7q9wfVQ4LPRIMkB32c8JlbuY7nSSxBMz0ZWzHmO7jCA4ql0EOCHD8JNDHAXF45WVEGJzTUWFm+tUJjBckLC+c'
+    + 'c97J75n+Oex23Pn6J0ObMB/w4FahD16fMTk01V2visZirtgWthXZZsH7D/NpodfpAz9lpDAy+vGTXXgDk+5XLgtUGTiFfsGo5cie'
+    + 'RHf9+p15uN6RyjxM6D2lw94yM8kUcTq4JMXMXZE5dzBO8QbgBErncKquwhGDTeYZKZ2oe+vpMrpdA5CEqGK3Wm40wEvHGqKug/zo'
+    + 'bSSsj2azescDr9J9tD8vvS+ffjQnueZN/hZ+O0quy2eLEIiIQcStpR0YBuXCmT2BLmD5fM7sLXL9Q6cDAtXCvYHhDt4GzveNjzC3'
+    + 'zN0zMDphE1Sa+kX381RW5dmZNbGmXc2lYR/+vW/j977Pv/eP/t7/+feBcdQiRoHijd/7nznvQsFwwUOzuGu+YXKbu32VmT5OLvTw'
+    + 'oSgqw0RYxwOUK3GtX5I+kTmgWPalpx8oh4WjDzsGI5BwjcSA6J1rhv6ohwmCoBrBfQQGZ7K60pDsLKSiSuMGJLYrpYX4ZvbHdURV'
+    + '7j6xCohBasslaYekIR0UhV1gh7GSggWhEksFZUQ6hGXBLOqHkA50vx+5gqpwoTCl+grDKCQo4Yv8cKhabCHl/Q/oJLxfMXdOWFqT'
+    + 'Pl+IpKNhnSqf5WEVKh2OM12RZYzouuDjrLXnEp8LmNjw47qkiF+xGiBr7Vnp8BBN/405+8MrpV1ArG2Is19kAVVYdXdPzOIzhlvz'
+    + 'iuVSqoNi3XlGl2JkSlZUhmycngkFicQy3clYR5Veodz5wBYrAn1V/oIoP8YhxooGU/dVqjI4QeC/3LoqPzg3o+gt5xvD0bv8ihdm'
+    + '86CoqypbnuQRpQYcc8xi1wxw08kpc1UiV1QjpLrqlWd2EQtAy69nYS9WWoi8Ew/BSO8IL/WTkf4ll9bVtsJGa+nRMxmj+27C6PyT'
+    + 'czhCFT3XGlputjXVaPDf9miTBn+PtbY4nxDa+f8JFvNbYExf+hIYE65DUh88J4fiUKNTPLdr4mgVQ8FTTf3M6rfs40l7aojtHH+k'
+    + 'YKgGXuB0AZS5Fr8PvQGTSrvTBc3h6/Qwv+FaKge2Rl3XFQ94LfEH+oMctJG94qkWK0Dl/azge0iDvfyLOrM9EpXMTP7K/EFlbo/n'
+    + 'RbNdWVjJ1KXZQ7PT3J1DcovRApgMnN2lPt7Wzrkh3FcPi8tfTfRcT7oGPBi0ThTujuNZwgEZLzvdQ23NwykYQr/y5LP1crbymknn'
+    + 'rB8h6mZ7ToaL4ESRau9IdSpXo1qKl32V+anykz0wADFehuXPIr5Zw2qh2fjV6uMJo7vbZSB7CGVafj1WOlnwCRukMYfkGT7X+xLj'
+    + 'HJhF4I9hTcXwpE/oeSTuIbDTRRAKJ1BhoZojwvk4sWLnh+z+oz/IFIn6lp8cjV6/vKIrRovlJojnDogR6RHe0W0DRUThuvXp1EOS'
+    + '43SK1tGOC34zhj65yMmBvxFAZy6WuhB5CPVjjRURnEzFoQ1M1D7LOtEpD5XdLcJjmLP+z21JNyaWzTodySQNLIJzQ3iVR79YxJ9K'
+    + 'Ih0zh+E5MLabOvJYEFsOSWzF0GxnyBVYWxHMVOcam8Kv4BF8a+yFNTHHja36pkatqf1PVVEkbMNCQhnKd31wr1duDplu5ddEE5of'
+    + 'KhU/8FKdVlL05OW+NYKBBcFBsFLBHFBOp60JaS6QPUvIHDMarSURR6KmkkdV0iYwUHRcVTP1ydZ8FPygJ/XOnNZi/KzMYFrhVVkh'
+    + 'DGuoNLoitkEDwhui9M447AV+Jo7S43CQdMMyFxen+OUpkT/mOfD+FyQH7vXUKzawq3pX2kh2GfEsxpI74/dTMn/6DZUrVBf1SA3Z'
+    + '1Q3iCBK8QNoPP9xw3cVHPKRWPxr/sDkox0h3YPwpRoL2+jmoKAZLLUta18OW7uown8cFRWf8HSxthIQdTDJDZoxclEZwJkXtG+qu'
+    + 'tSrvIkIs1sfX5uBA+bRgwYwG0+8ZJoXaGm633rjd0Ab7jtbWUBOta29tcy1wPrF81MK3/eVBGuaKFk1mu1gBktKKMu2jH7GKE0Yz'
+    + 'A6Gw6ZVK5DKaINxxP69YKzh+RVYp+gi9wksUcf1cqDV6UBqnMZXt0rvdfU/Q3Fi0rq3palNdA9dubmqJocNdKNqwofR9td6OO9uG'
+    + 'LyRVHitzn4k9dQHH2/jr8vl7rmuB9D7Lb8zBA/VmfiUhh5+674vSCWQiLJ9ZL5d4aLQuldSRf9r9zOQuDu8gPF6SZHKefQahViCS'
+    + 'MF0Upn73xyH8KgMRNmW0lpSIw15DckStfD4PxjLq+LGwvZU/B7PA+QB+QWShKk5zPw2X13SmMdWsP7jgGeBJEVp57DPM2aFmXlU3'
+    + 'Q9D+j4Q73o7NqUT5YIOJ8i5Bc5/6DCQkOLmP5SMCV9CHFEuTOyIqQZeiSqiJgjmI1Y7lqWVrv4/p97zC4uKDNXhFTJuU91fAaTQ3'
+    + 'RtBqAMOeO5Zgq53PKvFHdkmx6Z29tyd2rJmd0vGc63BIorbPTzDWv/ERiZl+jlW1N0XN8UlzbZJFsKYvXjb8h+fF1fOeus8jMlCs'
+    + 'b2zTux9iOY8wHb+3FvbL84LrV+k/QvOzfHnl6bPK3glfOnDbzYGVc5WTBrmmnl+89vWepPLLYFAhanPYvV/sVj4twccwJ5G8pLWz'
+    + 'U6CGsSQdyffbYfl0j0sqnQfPxXo+FjEnD5haErxGDwzRK5ELjUUMs3S+DZ+/svQJNRI2lzDOxeIp1vN5c/GN0kthn+LLcOp9L3ky'
+    + 'nAr7wjYQIJuQJ7vAjrTmJsp5TPcwuVXqgYAwzqJX2q40XIldsfu2ULiQ6RA3/KC0C9AceLYGPyhVMfuu/OUAXdT1Plj+7MV9a2TP'
+    + '3t/A7NizdTaM/WIYB4LqAm/3fWAZRuxma/Zr6fitoCtO/oJ82djHDWnd1WEBKpMwDz7A6bilYnTsnjulDO3EMmOAu6b8lmrfBZZ+'
+    + '6EAUy/LODYqdT1LsEY/BAryfVZyiamFOtldDdeOuGwep1oElvnGFyM8pR4MUs55bgzUHO+/JZKVvDX6UQgVoJ8yARvDPMFndqSdh'
+    + '21Z3a2oZEvlXBW5SE013p5Ce/2Y6Do5cJvP9ZayKlZ9A+1sGksXFPJSM3UMqXJa4bzMe5u4m4n93kcdiU9JGzi9XFt/DrkB6Q3BM'
+    + 'rK0tBqPPS6XApE9lBf0ZKs1eBWdeMa1CIkjFnQyW+maGssGwVWo7sQay8pvyObKr4s5lzx/b7/vAKmObDqeSZ5FtZud7YSyh156E'
+    + 'v6uFJTSkwiLizUE46PYc4v4d7WDhcQeE47LTwkFHj49JDlElFSreK8ZUxOuACZ4itpEJr5+BV2HNHPMn/lHP6mDU6ZmcxkOJCLCq'
+    + 'g192JHoy7s0zEhDjgucaridzHQ8Sxvdcgskc/FweUcZQhKBdfElj6pmMV+ceq25kVpjg1AnJUwLVskBrfMDcXkCAx9aq9XnTfrVv'
+    + 'zT9jhazHzrZEKJ3WLqxoaVRYYuFYhGZToXQ6jnbR6TMfF1pJGkyfglFRZ+P3UHWDRQcQiO/6NhECN9lzK/aLD3g6pnrRAoNp6PIu'
+    + 'ke2HCqgnSodLlbcT5d0DXJtGsXgfgXJvJ3hEWV7fW018O7vT+KZMZ8t8gjSYdwwNCcx6tKtCfE+eIvZ0cM00yVHgRjIpzxQm9piF'
+    + '0sk68WOkjaTrkuCnCuqYH2Pt16ItiMLWquzjPFZPL62ggt3YC5l/x/ZS3t6e+WKd95pDnyozo0hOgNujvGyQRA0Y3yTDnHzBSkrG'
+    + 'HKhcjig1zfUXKJg3OKrGkNGwFkXju7xPEc3TYTxGiqh6HV21i8l212fxhH2kNZV4BB3UhLKBOCeRm9GIYUjiMosjnCaQJc2pVLor'
+    + '14UOcBwdTebUdqHGR1JtHFQWBr7zhmjbZafwdVusCLcFXIg6ykv9+fTQ2juVmz96PyMfrIlXvLhFUJTXcNE/dTXwesWW2JhLYwEl'
+    + 'k01lQDcsiPvGy2EaTWgkaE1IxKm7joVIQxDjiDtnCEdFIMvqsLn1nBNCibrUgcHy9iezuMEMKTEnvV6JX1+zB7C2jpchXku5PBAv'
+    + 'ucb1PYgu7aG4bSZcwxFaGaWpWEma4yIKo32HsIvfCk+rte813MEWv/5VbS7XaRTmBKOmdDKiVemoIqyhLLwylL0kEi7ybEejguxp'
+    + 't88c3+WcMq7WIsQyu2G9el3Oj4saOTZwlXb0AMPvYT0HG6MCywePRzqY5rqejgT6lM3g7d83LmEQ4SoU/sjPVWZW/dXX0RDYe229'
+    + 'Ha0yT6bNqUXm0KfBK0MySeRyqmbVmEw9GklFOo0L1wsRqRIjYPU4roAXtnyRNDrvRZPZneH1Er06zEFMvZxNwSTlxA2Z7MNc8oG6'
+    + 'S3hJe49xT3bGdRYqYOhheTcBZ6mczduTTA0WfP3tYXMbKxKEQF4ti4gv/GAkmVvjfhWfLDtGHm3Bb7gAX0VaDtbWumqro1owwZiW'
+    + 'zNFVVEx65eS0UMaWoo5wUXSAxsFCLNgnL8AtNCcxTy6I8qLJjp70JYAR3cYvYNNtccaAwGascpT68Wamp6Mr9RBsBa2x9Ua90kJx'
+    + 'etylquXzRdiyL5WqwjYaf+DuHL/AODV1P0xlmHIgBg11IT8lWxEfrz39EomnGJ8E+EWCThCmwMhmGTqB7OK2LrCmWAYC821chl37'
+    + 'M8qbYBk0V5a70Bdh4YmBeY3AUlgtCp84v57T8WKxiLVH27AcFqG9IjbISvO1W0lUmu4yOvGAQ6UBJ5L7WB4dN1ff2YNj4OfhJ3uz'
+    + 'UTpcLk9+4uAu5U4ylzVtHZ1JuAZnNKpLscoHDt1w9SZR/WBIfHIKbsAIuTcry2+cMkI0MIWIYTYbT+juC0SIU6O3z84fWSMfylOb'
+    + 'ZnEWEd7jE3Yh//1N/aEO1vPN+C+/INPLBZEtAiHF9HsGqso9IBkNyYtxk8lTfmuhD1LRrADGGUx7XuCfnSU7SLry5xO4xX45KOff'
+    + 'M9cm2flYT3e6vmpQ2N1YYZ+IdaG+8Q1FmsdHCDt4iawuPuJvvTNCUvea/viBVs8Avu2wo2kx/a76vOSO4gTcxIpXKT0VTSaxj1ht'
+    + 'vqt7w56Ik911uKmQfVlUqAvLuCWVdrS/fFhyUi0diJXP5qfF3wYdd9RLzEKVjyfW57d+Fs86MvMfeIio3sCKm2adZ4b8OB2NDtQY'
+    + 'VS0QWg9hGedd0inIUNOph8piGPGKDxxFzpe4ckDgm3DvT2S7kHOFK1SdLiHBKdMH9bq+DXFblwen7IF+LiauRrbc8tA1GqNNagVr'
+    + 'mOsr/dHzC/wXw5GfsJV/QXIVyJh2DJfDGg7xdkLbXnkNSquuvTQ/IE8kL8W1Z5YQwcqLtNBTd04gmd+TEVbbhsXZ5vpR6WzDfj6j'
+    + 'vrJYUUUlTy2sdGyG8Dg+ifYoFybflmsvuzl9fD6iKEIkxNsPjzLEFo87LXJxZ7RHGZdssXgQXzXVSSq8SF4G/Qf7L667CmR9iOHg'
+    + 'VjySsGZx5AjZOrWJcG7K8wvWYbH8tp9xLnvoQf0iElEZHrFmzjh9OZZF5g/M1RcYBHm6xQlLlHPCvkv0qZJFmmdw7iGnL+NgdahU'
+    + 'VVsTriFihssDqAcLPj1hhTBwibx7XLDZtYr6hGMfTcSNJCwaKYXBw0cSL+ygJo7CJtBmoPBtVok2UEBfvYxX0Bi5monA+c04GsFx'
+    + 'p1rF5yPtcmQ32j/hBEzo1uEsuBk3OsCd4DkwaZAKNy9AFxBFqBw1R0/rdV5VKLgnM+CZ/T3HItAXV3Sf1yvhrSw7B8MAR0DyUZyD'
+    + 'o+zjofLASzM/BF9ds15s2afvXScT7hFJ+s+O7BOWI/w5nkJQXNpFVIvN+QIJB+vgc3b0wDL6RzfGTZY/qwNc9tF1fJdSlN7vLqun'
+    + 'N/1VeVKBQONZBrlUsAwDtyDcTxoWtdlgSWh1GAZP4YWjj/SsnmZ6sSwVrKYf8RyeZUJquRae6I9mUeu5s7Mno3nBRPmDQz7lIlIU'
+    + 'gPHQl06fW88H7dGP1vIa/Gme9eJKNbEIkxrFuc7OeCmAM6/EN+fxLgf4SRGn9P1UNotDGycTvIdzY5+XgM7GzzlYBGKw0jOQCQ9A'
+    + 'gWvLplJWuRVR9CLbHb9+OnUfYd3Te/hz+tTc/sqoFJTVRhajjy1ZA59ZmozR/+mPeM7233Od7vYECtsYNSe/mhMrXD+c5f8exO/i'
+    + 'RtwO00qsaTQzwPb1KCJMJPkj9gq+zvic8SR2FaaNhSwWSXgTGJ7xTEfKGRJUHO6J+Dywy3Z0GV2wg/6CXNN6lnOwxO+mUUWZ9/p9'
+    + 'vRsTPnlsj35Ffrz85QMYbdYKiuOgLurhc0xsvvtoLp6Vjtax5kl984BLalf5PZGjsBo7Vg/Q79UQOHD6HvZWpWHQq7AllPcPrbln'
+    + 'nKHa+nROlAntYAQwAh0mHxJ3Q6TxGiIn3xSLOl0RFPmmW0n9UeoxY0oU1T/Hz+zVM9cVgn7h68EmVBkeK09gsS+HZcFLS8gWuFHV'
+    + 'f8xrwpcf54OFfCJ6fgNFV1pzWQQ8OvcMi+e7Dd4eoh1gBXdTKsiGklEAMeOEPGUJy3ajowtLUWAauQJxPlI/LR0OlA7f8wEGk1vB'
+    + 'UPjCBGS5IHi802f3bV2QOsZS0kdY1HqBGgBGvqQKQ4iOOTVmbWFhpDU3gSms/G7peAT5MhgbfKwn2cHdwHjWgS34iITCej5tTe6j'
+    + 'qTbCtPPaGmJ1txow9tQAI76nE6zHaw6kRD4ArbOuUgnXFhzxXUagKhegKDo8KhYTM4ETs2+BR+GclSRC2VtKlO2CA/X7wDHqfDDl'
+    + 'IVzuNgdx+8tbSx/tnWG/a4zB+d5/kqDTbmrm0Wf0p2e/2u+KvI4H+ToWVHig8jjiC1/LJePGzZSsMfCxwIYAYXaiPaKYDoREI5mL'
+    + 'VDbVkUqoh4VSq54x0LpWj0Qun6iuzX7hHivOXUv0ZuuNhtYWVqlbb7CyONxbLo5wfzVpEYPTCG6owFCAb0rp0NLpkrk8Il8eowZe'
+    + 'JVSKy+3b7V/BoCu/+YCRqcI7c3POHBuE6VkqDqnnCfVc/RcjiSJQzjN4iH0ebj7aL9LMjGuCpZE62T6aEUqO6of1k0KY9Xm3fP7e'
+    + 'PtiUIRA3brAd91F17MKZQalIj8nvlztlRjMgYwr2cd5+UnCK8Dx0mgzCIUsU8VQ77ym5g46Hrb5NFgTJpg0XesbvJRYUAb4vfLYG'
+    + 'BpWqLtaC5ExwiUNMyEm/9aWPiQjLRiJo4fFqN7BckZe2wkTtyCWUoKRfUtwMTNr7r4TqI1NxZEWxjCIdZS6zxoXl3S88jFhDY1Rr'
+    + 'Nu6Dv8/kITFMLCJlaKiBVdWR0WDfsD/sOOf6KPwPHxS2oCqUMMJ8TTfW7qmrkN93afhG29ubbkTVFsJ3yuQexDX2B0IINORtUlqF'
+    + 'yIYbQwzi7oy5h+7Q9a5UQnd54n6/V+A9ee2RxEURTpN62E/mCCf6LY8/rRydS4I43Kje7eFIUMJEfsrO22/7wOtg3vgb++OJvb9R'
+    + 'md3ieVG269SA3XjfgP5LZQyXTeP3Bz1E3DltLTlPZ6+elI7fe10N5ThCMdvDUVkt+1vv8zac9s6u5w94iGn1AC/IIQKSNs15AaIe'
+    + 'tI/3Eci8umCezIKfiDWLcVQt1G6ndZfb7Q+QtGkPHEnVYm4S7KTb8Qwaii1MbDiWzXXGHWvJT7EqrDsvfMKuf7lkbr9UnlZYJ7IB'
+    + 'r4pVG/jcDTj8Wr2FIFGOZ7uQSI7zb2uef/GqFwlKFGjvCnQJV3xuuxCQ9gdEdkpoQkpCFO6AOToN1J7y47UwR4z7ykeQNPAvjsp5'
+    + 'JvnKiJglRWu07XqNEuNghK3u0REMEgDjpJ9L5piTM7g6fB5BY/r0JVccx4V5eRq2QhU6gicLa+uogKCXjT7r+Xz5bNDcOfmVoxRg'
+    + 'JbfmdlDRqbiFkAp1aMPZ4csyqB837MleVyOKwD8FexqNJpankPuFQq0HrcVyebHMbX3eOtyRNMDpHDgY17Ai4npKYFRo7IWqPSFF'
+    + 'xpjvHs71iZyG8cH8Gbl61SkRIpK7eCeC1Vt5tqE2h8Qamh/DcR6lsUx/s+ICe/7YevUaOhFDPVR+46tmjIby7mLTM9dfwFdBteO3'
+    + 'H64ykF48jflSNB61q673EWcIrGRjFwtScf/+20aqP+ywKEiiZj+r4CfgpIwP+KtcfpCfmNi/dTNllhBjO/NMicHSEDQz0e6HXak0'
+    + 'U+7KgAeoWDxEGhHtNrRkSmvW0/cZgr6KgUrpn0574copVYn1usO/4CPhDFgIkBKWFWWoBwNS1bu8XKDKV/ElAhRdRtdqaNHqPa4M'
+    + 'bPI8TPl1b/lJgfH5Je4ZSXi3uMAQt0JvM6k5tc8C1SJSUHsjWt8Qa29ta665LBkGzcIEvf22zXn1WzYnGNzg2VR63ygPHvb8M3CZ'
+    + '1h771oV8NZq1sC00HfMDyuUkKfqLrfLgc44FrpzNl+fPNHCDUlJqtSOt99yLZxwzLUBcFiOfkanxcEJcfTtvjaxifczWW/v1tgo/'
+    + 'DniC4puYK8VScaLxZruZ/woGJTSKIoEujCJdaR0SVhGvO/vPA8yVjJ6oGfYAUXRc4N/z/ncI+Fxgr4BHhDPqcgnOCF7Fw+5cpcdL'
+    + 'rYRzCvaZPbB1IQDJClIy2XhaFM7Si3hFzOy6EOETacKbYCjBuaglxKppWcWUeppA4IoQ1NmkfTprF9+7Y1F/w4IPsLcuY7Idxt5P'
+    + 'hcrxHBcD+B43qUw8gdV+urIPBby0MFpLvdaLXTUwIOWxK71D5psBCUauNVBcDUzNLErD60mtviFa73oCyhnWgh+YwaSLc02fBB6A'
+    + 'k7Hfh6jMnef28QAn2XU+MLEe/ldf06fdVnDdyn2CXllexM0Czjnu3MFPfHisX7lOMC9ZqcysW6+Gy18WMe+NAqf/TN5Uc2XAA6Qp'
+    + 'FK1TErELpcMtDg27FHx0/BMsNYB10DUUaBf44yXJaUvz0lFXDSjqqu6nDAQJ08wgkzx37mBFPdTIT6UA5uoSLLeVoQKsLrDoRDVO'
+    + 'dHMPteY6tcdx5JLAEcaqTmCoIyJRNTgCBMOKZXt+ZprgaVrZ0w9Q8VB5DzHVkHAWUVd3uoy0wVM+WRQBvHLlitOYNCUE4hsZOJy3'
+    + 'DEocDlPsRKKq7VcoMs4FAo6O+advu9noPCcNG7gXhjXTutLDQSlCoWe7mHhr992446AHQlR7yek5BNUBS/U7jcLVlGJe3gWzuvJu'
+    + 'v/Kszxx7xWgV1s35TdSwgMX97YfvUSw80w19W6PdMfSHWLaA9ibt4uo1BRjKz0kxUCcXDBMWQ6r317BOhtXH0LszWn0q+ZesVh93'
+    + '2bUBEqARGs2Mlrrh54cG5dbyXFEBfB+W21SGaDgo9SGw1A2c1Ervqz9ypKC1QFqIWfdqmisooQHMzVVWfq2cIOheYrlkGozxtEtS'
+    + 'sh5Lb2jRCZOZwf1Mraopy6jtuxgmrVPvccR/fQHJJFHH66aNNGVqnVsj39QfFgP6v1EKyHCCMVhiXcWAgYjPo8gv8BSWV6gw4Pd0'
+    + '70cREZnn1TH1CDhETJTy6D4ahfdyyY6sekBImnajR66z7EMzOMZooimtiIaT5DJ8/zf6GCpHpC9IsSq+NVhjw+b4rBCvPCxgRHZj'
+    + 'l4kePEaxTe7MMJ7keLqT5RtSTEEl2YnC2C4wcpCMefXKXnGtrLyWO0MZrA6KesjSySzcvbwxUt6Y4ISaCis0axeWFfYDg5gaWT9S'
+    + 'DxPLCEP5c3+TMc3t84DYZV85WC2WSsQJPFY3vCAVK/KgFi/QQcfm7bPK2wkpnIzVOpjmSf7So13Lwfzu0HHBYzqfrnf0SGqjd9bu'
+    + 'DBdwYdhLJr3I8QSsjibXgTjmFI5rxH+qsz0oQajm9hfk31s7MY8+fd+TivegLMXdeKYjp6xrQVKOLJ/ulI6/8iw+S5/fyz5GjisY'
+    + 'Oa7LeymsPfKqPPnJHvugUmM16ul7cQO2L8mM5ZwWdKIHSWdmg3//TdIuFGABk0UzNzHAAjczT4qq/RL0iUWtvL1Z+XgCKwuuji9Z'
+    + 'DX4q9wCpD7Tr8cdEs+6ns8QgasJsY4YzdGtt8XtKh1DOBfywuK5EMIPEhMwz+fcQs82qkDDKE01365260lbKTOmdWlSxyeAImctH'
+    + 'x7AkalXm6YF5tgmWMzh1lfkpzk9S5fScjJyWz1/ay72l83fW/AKKefQumIOfS8WhdrCicA47IWo4h2Qa2dVYtfoHc/Kg/HoWLG6u'
+    + 'IMmCXfbZhH08jGt573sMNXycKW/vWksfncHvFz2mBO7uRNuuRZubG9qUG4rlCafIPTCjeEm5ctxPCmUskiEJ4pT7+Ek+1mHzlRLQ'
+    + 'pLDGQk6xjnQqgfUGKjxK3kjE8mC6GSyZLNd9cVx8mOupeBX8X/ub/hBWwP/3mp7U7+U6dQ33C1wLO9CG+Z/OeQGRwkdRbhY+rwyP'
+    + 'WX3v2ILxzu47Y1WUsLB2M+WQWEcql+aVpA1slF1I6wQDVLOJE2hzjke1tOi9rKNQj41IgLuwaK7uY6SHuIHNdQcNiZKI3JRb+VwZ'
+    + 'RuTD7RT6Xa4b0qrY/GP7NfCCGH73UpQhGCQmOKa2BmM3A0uPcjgiYgTWxAY4eQx5tmeNOfHgYIgQ3m0Gyic4G2UwJJB13E/6C9oq'
+    + '97t1Yb5E0/GMAmCGxsQEG21qjmrNTddb1SuJFWt+EXzhyuYEVya7lkLyCVEi5Xp3opX97witQWsviSv0HiMR7sBncDEo+PgaNWtZ'
+    + 'CA3MISxXOXzH2DNmKouD6IbMDqLQPAsXaf+fZs/u4xZE7dWj/GqV2X3OyKvcXsy3YLW98RQlbE/ywWqNU45l/uQa62EfBcWYPjyj'
+    + 'RWHagmmureFuTMwl7pJu6+UWy4pfdl5iPclO2Kmy7r07QiUCoopTiyY706l4pwTvYYugjNXNrJjb5+X8OCxzWM03xf+FPUWkww74'
+    + 'Gc8M/d+cSfPFOV9EuhI6ulK1CPBj+KFrrk1bZjRHVszVD/bQCMzBGr7O8AIn2VRAvtSSZjmqKFVdHto0J0bVU4QJZ75Ysj6+ETVl'
+    + 'Hjom/NZPr1GHYP8LJ9yVbI6yF7GpmGr9n8zCBr43M6GVFmTJlDf6SkevOCGgPfIR+qoyuOfc1CPy4FHjPpMNv8CoCA2orpdfgrMH'
+    + '80I3SWbhlDcx34pTRXAlP9z2k7nuX2qEEhL3/PA2GdfQCXkopK0Q4XG2A3Nj1FrutfLbTmNhJyOssdFIxnOO5xfyktXVEm2/1Ra9'
+    + 'UdfaVt9QheICRBVrHX6yVp5hpoTxXHHlLMwuMFCa0zWyqoLpReVFUn0NiWX4taRItesc8Q2/bOPyw4LkDnXT8zPYIVytxZBeP8ZB'
+    + 'PDmHO66jtijb0S5LMadYD0Zckxh0ypeO52GD4HEp8Ey4shptjE7QMuQTU5NDW2N6PJER2GUe9EUNO6eHfX6vZER/jpizBQ4fYYQe'
+    + 'jzCX3EMlfYgEEoTkETqb0leVxa/QRb5qs7iO73W8DN2m3ISCz0wbiLlsTJOxowdtJrCDc9081IHKafi0TPc9d3lrCpFFFcuxKD7H'
+    + 'mWv+7/gT/tUZHn6PX5YGlw6X7ZNhDGOODkBvlXeKsIk6ve73it1Kqhubiy9hWaY12UvthFsVvQ8GIcPaw+vEDdG50do6rTmXdk8q'
+    + 'shdECMjRjYBDARGVrL0RrbuuxVpv3Yg50zpAqrhu5vngP2GeD7qmWZA4E9qNdFq/x6UblQh8KOQhutfiIdqRHIaDmuZ+2UKE8c6m'
+    + 'zN0nnKwygQrfgp0hSO0CVLDNwLPm1rr16jVYkuXdvFQyc3qbSI4azZN1Tr/Ji1yU+xJFQ1NL9IbGBTh+1Jp+cIZ4KCLuyEWfcAUq'
+    + 'KB8UDksQfvnZMi5oOydgHnB61d97e1nd0DurMC4PYViDTSX5GzW0hVeUPpn5ql9Na0n5LKGLQ8ChNpx9LVpbziVGBM1FyvVqKpW9'
+    + 'i6TGSqVNUGlGlvLnU15cdhtFu13AhhDhA/GhFpko7SgSTgqi9U6EVqa6DUQVJRDNhvgl9/lifeVgJB6Rcj1FuLpaIN2szT3z7LVZ'
+    + 'GJd7Qbhasht8Klif1plK/QyP+cjOCRMfT+V4AtdVWN45Uwo6RHd7MLqTuGioiXgoL0ZBnXVnPoV9RD+kygT9i3M7H2WGzNViqVi0'
+    + 'Cr1YEFZAwgP4i9LOE3AcM0EK8y3ojHwk8dEE/gp13hawJulLHytIfNmnOqVhPxHts9kindywQAvQLPIqZ3iEtWkevDGLI3zl+RVl'
+    + 'SmbXkBVzdco8XLf7j8xz1DMxjw7tddRWsQufHO4juIhHqQpVLu513bYdqQ47wHGqRWiOke5CLSvca7KGkVDOEiEt3kVJrdZId+cU'
+    + '5zbsp9IVTPg+P4dntken/iA7GpYgAHP6tHw+ZS2v2CcLzCF1lXSFZaofRReez1tjBWv6nVmcZczXE4ulw9MLaW48w7X6EE9BZfAp'
+    + 'nKe0I6LbWA6LVTRYEhkXdA0YurlMF1PNU+uqwwHyPh4Jjen78XSiCtVZWImB1Jd2TFc4RaxLyprOyoPEso6lR5L6gtF1Yt+tz6NN'
+    + 'MLirgcN2pVp5AFmrrDBDOYeJ65lXgCHYFElBuuJcbaVGa29qj7bElPaUUGvF3E6ihxVFKIdDjmAq+LbVHs3cObYKDFU8qMzOIG0L'
+    + 'vF1Y09qYVtXfXR42NgspzUIaT1nzf8k9NSxdTY5wsJ6+Q8foUvBNCs+YaxuIHM0PY8hudY+EQBesPfBnFng9CdgCErRRm8DqzKsp'
+    + 'zg50eYqrYaFwSCAY/yghdQusFY6El/VfTr+QNnqsI60/lDXQTofg2iRqd5GKKvOn/3ztdEOYKFRuRGt/bGtqab/WimQ11sGexbZI'
+    + 'FqDcdrqDlhKM7B1Pwzi0jzExuiAXI1xjwaVGLGyaFfv/wavT0hQm9nJGxZZK3NOi3YjBuJVR+BXQCAX/dfTEnBorvx7D/DX4/+xu'
+    + 'BeVFw2KtHNmzl3vNwzG0xpdGS8UhsBC11M9G8h54lpq5N2g/+eqcFvGIJENbKmFoPGCP1ujenjXWD04R95atwjbMA/vzC2t33x7c'
+    + 'gL3cfPrcfH7G/7zRdLtBJYgJU6SiOXcfrcVULuFsJhFJM8vHEsKwGQe2WVwx36yUDpHe0doZLxUdsB6ew8drNG0kdbZs6h3p+L24'
+    + 'kg1AiQyxS80OWvlzwQw6u4We/1jReQBB7RLvhOESZ+kJVRnmP7cZHSFxlSmnBQhyDR8XbDr1kIi/CbVvRmT2nb3dCy/j2MbEU67c'
+    + 'VxCsOXSKpAjuupKyY0W83hAx+hfRnBoumjPbpZP90tlbZ0uKIN+6AJg5pSMSuGydzpmrYLQ4gyfiE8bURbmH5hS8a5LEHqBrnFH5'
+    + 'fS6d+J/KFfxEnb48X97dsGd2GVKMDvuJWo6XjHNdaW76gPkP7p/z8LQD3swlO7q0ukTurnIZKhQoHR9bvRvXwIjBYjuttU5pIzwQ'
+    + 'WSktrIftPMyIC1XS/1pdXS2UhB7r2Y6uqm+yB9AHFEEcHnaGznCKRiIBsezWN8Xa26KwkiiHRJoNiQh5BSQS3ilMUpfcLbSjRfyB'
+    + 'WXfC4UfrV1iBEcLuodjb4TiaKDvH5vYy8rJpTazWrd54rIybgLLOcJk+zFky5LuRSD1ko/HSY4gdPvr3nN6S+hmXM0dWTGkVllfm'
+    + 'nCkwe9pglsYzGZ1l66j7BGhNdp9feKFxB4Yage1LxO5TyZzqOMER8Qql4kTp9JX1NV/pXUY3pv8t8vy8ZGzehXHlBDIKnNo1zfcd'
+    + 'FqIMjiNqYGv2r2pj8XE5bb9d2LC2xpzuJmnrZiMd74wjA2KUB5hRlCrp7o8IwZc4Z521vGO/mrHffTWn57ihZB4eWnv91l6f9VFZ'
+    + '4uA0rxIIMifHkDgdzK/ijr20gjoiZ0/R6Rr6BI4O4kbOXJRVkQhRu3OKcix8P/osCz142kFrS2UM2ELvOW8WoWQFhlrX+8o7hfLO'
+    + 'PhPaG7CeTCrtyH/Eur66VPqhVv+D82kjRKQ2OFqeA2cOOdvM6RPzxQKrLOKLSl22K5foyrmmVETEAK6nHsJAyKZQhLMK0QgZ4WJT'
+    + 'UzDuhQFUl8J0atbQ/gaLpLMKY4OQO//Kt2Wz8L58Ns035/9uNrZG49I8dbmsEuTxI8SNj4MfGm8SbWXrPdiGsGgTASEd6VQmw6kx'
+    + '7yulaViaQBqvTNlZFHiqxYLQJkSUrXFk9ks9UE4P0d428cGe3sUY2cv3AgXgMMlBO/Ehbqbi6i9F+rotdiPaUsNUtKTadOtV7UZD'
+    + 'Y0NLvfIcYqsqHa9ZDINtHz8DY7g8MFF+/Zb0huPMbmdzIKPrmIXDePBdRA4pdom/mrgQY/qDXFrXYo/j3WJRp9uRwq1LQrRGpGjZ'
+    + 'Yil44VPfWKXg9KDEgnUi0VQMvIZ4NkPKcG2p1D2lMRnjGWiUqWkxHiMA8rfeJXNtDfUFhpFwsAaZ1pjn/Fvvsnqu2FkwAfWpj5c/'
+    + 'u4xmasebNcZReLRZ7+hi4TVw8UNOI4Hcb+OpF6/8bYQSOB05g1fFe5WTxChSD/vUwyIGifJgJyhUAwsl5kmmilg9MvwZHHdW5Xxq'
+    + 'ruIcR6omLL2QdydCCuba3NUzyvgVwHYWP8zC7MBIKafyV9oEHFbpa6l0/Bf4BJfaOGDhJDOQMQN1R8+y+J18kIgjA1b/WE8/MlwH'
+    + 'wwK5hbAxDKs6jEfOffweR0yQMU28Nk/3XCkLaCMyHlEMByFjVGdGuUBA2ER/M34x7nIXXZwmpofVu1ZZODMH85WZUREkbOjGittk'
+    + 'R48TGaTHJqa6ui49nYgbImj5PQ+9Wytr9pTSS8QPjyDMsQ+Vw7fW57es7PIrVua9mQNvXGkcokJo4wEONcRP5ZQJEvJQwAq2FV5O'
+    + '04v5MuHrL+04ryYzDe0YtuxIGIxF3xBQZWpDW2X+M/xwTndzY0hpQYuVdbpkDq5hIuZoCrlbx9+Uz9+buzPkKUBTsV4x7nUY1jC2'
+    + '2ozO3M/O04cVcWwwnPWsVpvqcbo1LHa9OrBUWdmnoJlTLhCSOTNW5pSm0J/aJCibfIOJJ+i0BEtZiHvriFCCCz7IGUnkss2mc8xt'
+    + 'VdYnjziFQC+TYxitYfUwsNViums9Dz+l82VzZ8h8tq7chqByafAGuxCTDlPlm2ljaCuWtNp4ijFwYNn2ZXI+bOe91M777ZYi+mif'
+    + 'otSAoO7f2bMGphmTuYBmNcbTiAMACwjhVK3JRI9r3Scf0O77Ym2tc85gDKNLagYdfOKbdYo7jOcQlJHRwTEKZkHJwsqZ6KMLn79Z'
+    + 'v+egm8E1F4E4jxfBjQJLy2C0QaURgcCibe3XtPqGqw0tsQbtamtbXYPmv+LhCB+unI7atsZjJEl5qMfTFK/ASwicIZezFR+UYZnQ'
+    + 'upucw5K28wM5AqgULWZw9F+Mr9peupx4aXPnaXm5oM51aXd4PGK7aLiB7Jd++VuRbBCaJYwWg2U0MT6L+lRbY86bk05Uo5HN5Iy4'
+    + 'GLpa1YNUrkppJTZjFE7KkByOsslAAz44RPi2PR2/ayhHiRJ09j3Km6CU5JSAvBx/ZAxifbCtIsTJSMI31q7ryK9fw6pGUo/iyFiQ'
+    + 'yakcE36Pl8rif7oSvdJ+pfWK9v33WhMLIrINnu8D+CyskhYrkO5j5LRJhoD9knqbpTQvZWH9kk/7OrzTfeXXVFzCoqcolIbi35vO'
+    + 't6OANsLklz6Vdw94UYQo7e6E0XMpfwAniSiSeXJUOjwsbxftVwi2ESEblskB35kVSC7z3zC+hC1YPDSrMG1uf3We0O8VI6O54cbV'
+    + 'pmjsHyfj5dFxVH14PmaurMA/yYTHzJzYoJmHcFo6XEYzkqVP0BgovLFH96gaHFqL/HtrLptAo8yxUz1Y0Cr5wQYGzUWksYZnxHrA'
+    + '1Q88oeOMftouwWm4zwplkDnFeQOxmbSDZ9yV4DoF9NUCIhqChnU68zCVzjpLNz0L1eIzijtc21PJh8jcodxAJAN5eNF4lGKhxJZU'
+    + 'PK00CoktEm+ltemY29P8ymFSau/SE/e6U06OAg6RivpVPZGBbb0H6yCcTg8Lk0ysKU4WIKF3OtT6sCDfV7ZsOIv8+9VitDHa1IKx'
+    + 'nqFxGetRPD/WWITiB/PI0/di1nqSR89xZpOD0PE3n5+jlu+TvL16Zj9fMreXUfmPuXnm1Ib7cqJH78TVzxQW6wKGMXLJBz3qeCB4'
+    + 'MMYUOmG81DBdOAFGYDacIrLj90QcttJamCTIH8GiaeKze8lXqgNnpSVaD/Y/4ssHCzyCYy8jAYe5/FpRNMFzPJcRXRjY9ypthAXG'
+    + 'MvSP9QeGcsgvsAjmzhNz+5xzaSuHxfLBLFtOS8Bp12UDkR+vu3a9xfkt1U5z0Q4/iXWolfPQiAok21vboneisBkhbTa88OKCvY6U'
+    + '2qWT9+b6gPVm3dyZQo9sr1/mohSqRXYhSpZOMpXYvD30RH4kLwFAwNLqRmiDVvX7wOTvAx9+H3jz+8Do7/1vqpRnElequ3WzCfs/'
+    + 'qrHYMUwNDBC7yk6VkwT7L4Y0HdvK6/WJ3CCvToQHx2JMrCsTU8RLZDJXc2nHafVSmcpP1xraWmPK730SNrJWmek1x1/bhTFUo3MK'
+    + 'LFgjwa38dsIuvjc3ZszpudLJAvRieaNPPMnU7D9OVpRzxK5O2CoMLiIyTrk1EWV2GgksUu1MkUbeFTBKU8iVq7YOieWrXDjDkpzP'
+    + 'p1iSc35gM8ZMa2nT7Puq3D0kUrZ2cQdL1fPnpcMl6+lHpIrffqO0izgp1IQq6+L3ypJr3PkHn6NFwPKWpeKqfTxsvTgyTybV1gGp'
+    + 'BwXHGCtt3noigQjQQoCg7qQSHWjjSg0lLlGmNhSfJJZMPa5NqY9EvPj1TS2tWl1bU6wp5joqakzSXMv9HlPV0ppua5WzeR4ddloH'
+    + 'RAfhSvrYwSvCgUDYJVyvtT9OOeOeZgVYX/rDLuUsogjhkCth5RbOSkdj8LVYOoP6PEjQOIQrnL5CkoCpU64joTYKECfSbPl0HUnr'
+    + 'BjetqSUkm9mes95smmt5pTX5nubQR2t2EJ10+D5Da/BDVAjQSCiCK1wlrPQAeewwj1rXc9dIo4vAqCrohak4uEVPd8QzmZzzyrQ+'
+    + 'rA3b/UcIKroPXnNatay9Dtc3bFa3HjoHiIDt9ByMIXPyozmzGuIy8wjQZLQmzo1ClBDBJLZgvywdbjDRtn0B6BItxZpcWdpAGBcl'
+    + 'dxnwovthj8r74idN6urqEKbeVj4rlxFiR9+QNPE5G0tILIGslrQurazfIfF6Pz024rwMrCnxCF3SpmQml5ZKcPJBxJPc6UrB7sV0'
+    + 'Hur1zs6e/+dPyiXFnBBa43FBkxFnSnH0RKQG1hxPJHBJ/t9Tqf9TfJ3UHvyf4nlWWZDDAbG/udThUSzYQHnh7GNw+zud0RUOUM6z'
+    + 'O9WZQtb6BWspj2C67UJlq59LfdJBHtVHOkiW2WJv3wwmzkWECFxWjCx44WzuLu7vWJfjPGVE0t71jaLM5+lLFMgd7bdnB8VORe0C'
+    + 'QvTY4IY7jrYapo/g3Eyk6RhX8gNduUlQguthJGHlz/CxUqaMDS6g+WqRMVapg/WTVDl3LWm8sKCzQyqKrfxyXYkhww/CehmqvLvb'
+    + 'QMicVptLJ53IlI8MQeRx0prjGR4P4AQD8rKo7COSo5muNC5XMJ0zyuEAYehTyISMnB6soglTGJks053JYfbKnJpgdRcF5VQReGxK'
+    + 'Y+rQ0L/h6VCID9/pmp5LZg3GIZ1IYMJZ73DWR5+XLHNuaoDXgQiAo09S8xwWLLAq5TaOJ3gkMGVrxurdYAVCR7/1riuNQmKV/L1/'
+    + 'mxkfBWviDZg05uLb3/sOf+/P/9439Hvfs9/7lhUCSDxNLOLdmEtoTz1OagiwSyF50w3ES97PZJWYiI/pzRHDJKy+sNlOfkW3fPi9'
+    + 'PbNnnvXZm6Ne7VdeuCoTp35JTcjop/Au8LVvuHZZn0+gFWIJFC1DEEaX4QQH4KDYn3MPDK0F/gBfv17zVsP2pqb8uNPaDiuHc2W/'
+    + 'RJawClAxLjm3oNJKZJfi3Q/T8WS26gcNTHpzrGifH5d3pjUsKJzsxwTQ9hgqkOU/mOdzpeKQubTJ9pEELBmdWm0PfEz79JM5Ne4a'
+    + 'QYFqWrRkjqQ+rXfANsHkuthCzhzvfxaR9wVEL3q53e+Tvw4omFcJeVXOIxPM+vTZPFiuPH2GIjjgyPROm4cD1ukWL/iAfVp1WLAi'
+    + 'WbijWydYwo8m84i9MQ0OrqsRsfpN8PgIghs2pnhYguPaMLw6WHCd45d84M/HrP2X4OTDz38ewMBHsHFxQatCuZC5lSrXWQFFdcNd'
+    + '+4vSOU62gyeZYlnd3X9BGSqOJzrTXOLxp1RnHDZ0ZSYTzwjS0sDIPt0snx/5kJ+X5Wcc3SJOK1aDPHOISRYEuDFw4fC/Phejr18i'
+    + '6xtvNd1o/1FrbIi2YQqm9XZDW/uttoYqpaWHNMi2za0pdJmUaJOPyl7BIMOEDtJCa1W1BpgtBqvuNLT/wTNGCEbkOkXiRJJqdqiu'
+    + 'VjfMnTH73LHIfGFSsm+t1xqi7Q34jG3I9QMrciarXEx8QCFox/j2cLmV/JE8IR9FbzCp9G1E4vaba5vam1pvxbTmplisqbVFu1rv'
+    + '0cpnBXMVdXEqi4Pm4KG5ueQ6NfAHp/L3beBFL/DE5slaefztn8vzR+CX/BlGpXoVioSmHB6Qm8JIRtrmeDKuJEUkC1y7/ggBG5zI'
+    + 'Czw3WfBzDUVbHimOmY/IcmsTOQNNANymlKMB4byWF1fLSyNg6qpV9xygbx2P2jMrvOzW+TZwJv/0tVWcsATsig4UZFWaUJ1NpXcI'
+    + 'Xp0J0++ZbwbMo2NzZcXVLiT1i2DKyeT04Gf7s4Qv+lEi2q3gikVgOo8/YC1aZ0oK/vn9FKK017ZgfLGP+J5xeBxV+t9+L8h52D+U'
+    + 'cyLCZOD17rC+mLszXB2JM1vCVlztPA8hfaBH01iQ51zIKxXvX72rDO4x7wy1UMyDT/bxpPXptfV8GlZr1f0gcTAWO3ACsX4RzGts'
+    + 'a6pXfhn2uHTIGINSKhF3cBjIniV2MIaN73Z8br8/4qctfKlU/Igx7ZUJzfj5X5wmATEwnRJ2GJy34w+YsFW+fL4Em6s5tMiLeuEa'
+    + 'qgHpD0RE16BdWHyDm/PGR2tlx1zfdhO0Y8WiyFbkkph/ugn/ceanP0jviQJwhU+Y6SxO/wNW/eMd/k81fAOt+TO3Jhk88K6e1rWf'
+    + 'vGxHSzlzCFW3wsSxDFYyUsOPYmKLcbyeWPuL1oudNuUJg9UEjlwz8+/syV6uVWev9zFaTaddkMZDSxxLMXQ1nQaHRf4G3c+3g4Iu'
+    + '7ZPaFSIFxvZvFgW9aqgz2U/ci5zPgcXEdZb7wMwOGukPULddiU04nE1Gp2F0Y+3/ReCT0lZsWLejVR4PrCOJRFW0hvueqPaAMbws'
+    + 'szIFStM5Mxwk0fkXu+WRPUQRbL80104v7LN+wu2Zb5+ZvU/BcIQ25XfPf+XwSyyU3X/TdrPxV2vgteBDXDzk8RZcC7thCP7arnek'
+    + 'OhHSJO9OWgJX2q9Er9y4cv1Kw5W2KzVKbqcOeiuZutuTkCMAlryAUq2Flj68W1cNp4RMph7lpGiTcxuiO3CgQbG/58Bb8HpdbcQb'
+    + 'MtybeT7OuCAnYPR7ZQAvICOBdeA/pFOJf9Wa/tLNlATrUkxwEmvqlIuGJLIiCSPa0WzGQyIiko6z6tcazG3TziEJ/+mtvX7C4MS7'
+    + 'cGNuSN51ggZwVPgjCRREymhVNwztEStx1cA11pgRanQ/dCgg4BSxg99qqYeduaWp8Vq71tRSVduEKbeGn40aJLhxmhPo4SZYi/Gs'
+    + '0ZF1Hs0XltGutNbWgLHIhp/ZaHMcqoCfyEPaoo2wy9ZGb9zQfmhoQZMl1qDAJwLUuxdFuarQWtI7LgHxkLtOSFwpJADgqLJiV/wi'
+    + 'bHkVGed/ahMHgsI3c4JUXbAxqccFuu14F3ZWzjaImZ+zeYcblbcUQTlCMSKQjnCMOvdY4Bj8toplu8mNYOz+Fwos8Fqie10KBt+Z'
+    + 'g+Pl04/gVGDl3sSutVcwx178VXkE/8XwDtzPq1xWAYJwMAk/Ls8XliPDZ5Vfz5qr+1zfHmPktxJZxAll0wYDmoArBB3fdFu1UgOh'
+    + 'sBPyu60nubAim7BZzPfW4ZKUvoAkEL7FN+CfTrehxYSAFKxN0DuVzxMWFdyV4yeVxQPmYpwi2G100up7B95I6fS5vVWozL4v97L0'
+    + 'xOiwtTsjvBS6Aq1y60dgvCDz1OIcpnWWNpGBnzGQYly4/1Vl9pM1+MbaP2bnC885EBbbBNUYtWH1hKSMlvcJVovNAMlEvwGmv61E'
+    + 'OIIEqXMoIpfgHT4pDagIN8W7N8sq042HagthReo9KfjOWV0a30FiAIcP9PecGtsJUgjE2t0vHc87uXCFIiiNcHhkJPfVcHg2fh7n'
+    + 'tqRmrKDt4ThBGS5NP/KoYLwgV6z42s5hSjbwUk2PUw7iJzWU6CMj2aGjZcl4DkVfNCuMX9BUWNROd26Pio1ONKCQu2wwO2qejSoN'
+    + 'gmEPt3e/Vmb3rYMDTKIjZW4v+L2suKBHq+dy6TwIr86KoJ8kQmDVF6E56lh/5MIhJh5SWZ4HE9jrvgjh1BkRDEfCpDP2dq/ThLZW'
+    + 'NAEwrEY3CQjO/h8N/AxIaS1EKZVTAwKeCN3cDKYMvkG+/HWwPHCKZTmMFsP1OBi+VwVzpt+Z46/Npy/M56+/JZvTnAIL77JsDlyH'
+    + 'onlgOLBE8U2mQMM3gHqF5NYxA6EH7ukdBvleSfjgKIb4T1b5YFDkTtmiJxTu23kR6LdMLJop1KO+QHOzc7EIgQTNtf3Kwldes4WE'
+    + '3LszYDCbm4PSgoKmYkEsD4whu8DBB7t4pBwmTUsjGUcikb+lciyUKO8Vqr5IM9LcUN/UcDt6A9Hc/5zhGrWjhIvi8aJhzwAo5uaA'
+    + 'HBiwconUDditgmYNvX7YTmF4NbKsGTX1UsGfmZ+2R1D0iqOQuOipc0+vgBddRs3gKWsr1nKvCpILUfCJBeA5L8m3Mfj0IEERvuhm'
+    + 'n1D0CxekEkPA3Zz02nlVJyfd43jvSv86LO/ya2AW4pvFFnfuKGtzKOQRG5aqWMHo4Jr1OAcq8suFSAv7ZV9lfqr8ZM8cLmoRc3cS'
+    + '+iICN45YhWEGWvHRldWiSqyin933UnFo7KHeYbh4s7B9SIT9u/XHMLkEGacWTaj5zhBhkcbflt8XzNFR+8MrTOU7DcR2ILgao/eN'
+    + 'mkvrQyjsDTsB6rtxJzyfVAWboJ1TYvSo6kbukSYo4YpbouyE9Q2xyPNZjgKqVKqHs9CtLAiNST0obTipoTBFta2Xs6VD9l1Xl/j7'
+    + 'i0janZSKGw17ZCHWJoKyyjuz/zgZx02epMqtt9tY+P32ZTn/kuFzRD+HRX7TPFhjNabErioOil39j0QklZYicpVMpjQvhpTlEUaw'
+    + 'K2ygBEvmNt2u0ZzeaUAbV8mTgNFDxBNTKNpdnv7CqE7mS8i7iNWnWICqsgmJ0wRCF4nlrzLD2TlGys7Iedg7Y5+NcGJq69W0Ui+E'
+    + 'rLnc3Ho/XXn3EaFQr8ZhRjOt4Dlz8Q1LX+WSWe3PevfDf+NgGpYXvQtdow7esNQlePXafPmUCd5+sJ+gmKPdj2nGOlgPOo1EDQqz'
+    + 'oJQdTrCrbgFnuIj3D54GLobx5ML0tx4IjjvXY9+MJZzUiEg4LGZNy1Uk/1rcElHJtN6BZQmdWi2yanelEsZ3lflxu7hx0RSHeeCE'
+    + 'k10MTRp82hjKvHVf1COTsMKI1xO6rFXqhJgiJCV6Tc9U1RpGUowVpQHxwpmrxYaW+qaWxgtFaf84GbMX98vDn62lXnNqAo7+4wRm'
+    + 'UNEJlkW8IZfMihb8jlfn4DOtfDZHNu2ZY+eFkcRPZIyXyqhLn2+LNzeofRoRUC1RXMcygIyToy6lBDgjlMcRSo5M808ZqBHJRNZ+'
+    + 'tfU7c3IHLJTS4Tgi5hiXq7UE/tFRZXBceTS/gMA0w07JFBbBA0srmt/QQiz9DH36l/+/sm/timLJtv0r2V9ud98zcFOPrMriW4mI'
+    + 'bAU8gL0f3xJItZqiiltFXZo9xjnDonyAKOBjqwg+UFTUrSCiIs8x+v6TU2Q9PvVfuGtGxMqIAnv3OWPs4dbKyFdkxIoVa801Z691'
+    + 'IvmDxgslbBWY60r2nOvrbtGafl2pzF9pSwQmZKN1+Eh5U9j6E6bp6jvqQRopf9Z9opKKQisLfKjZNDBA2PPlRHHCN5Y0Oid8REAu'
+    + 'fEQ4roEpECcpjUGTmr4TKmy6DT+6yLIVIKtt9dF6LComd+8EHQpGaeV8S7KSFgiKCRQ0zaOhvDaDQ1Z3f36goEMgdnNIoY6OF+jF'
+    + 'RkGHRaefLEDgKp0aObzc2+xqyWrCkbyYhmeMmBkyYxp0bOSJ6YDCL9XuPqzdeSQVEaSUm2lF7GbbTiQOZTYYDGXEe+3mGJfkast8'
+    + '2Ox3dHSArT2X4eUx2T+uMe90ifCh3ZFxKM5sN+SNDgG8QEYmL2UncrpZIpAPfLEPENX0BK1klYV1XX0ctA2p4BYt7GMZODLSX0Zc'
+    + 'CCnOMeOyIc6rAFj9E33Ew1TnZ1xwA4rXaigbtkNcR5TH96/O7yGgOL9Xnd7RTWivFmGIO8q8jrF0RtCE1sOwDii15bE2tQgOAlDH'
+    + 'HfZs7QAI1yNliLi3RezGUjvxvOBI4TPCavU/2/tT66nuprPJ3l5wM2UGXYEegIw3Jhxy+kBnzV2tfJquX5sVY0CPlXBUrfddKa+n'
+    + 'JVkYpfuPugLmE1EtbFYLZ/FFiPTMrovqCr4Kb/u+6SRXHl6rbJUMJ9kOcDsyO90GSPVANpMdhoBT20heMI0Fbbl4ZtQjo0LLTnbk'
+    + 'YkptlpLpAdqbpvJBElt9ZaDfj4u6tkhwFUdDcqSL9osQLVXzMuyE9FBGv4lJIETuW0AOm2HQWPBgEUb4Vz4VK5/eyLzkdz+IYrt8'
+    + 'Vu957AhPs+NeRsDPBEMvDQj6TH30ffOQk15aLBffV1a+0p8Hm9Pl4ttycTV4uEiU+ThlxXlYX9tWB/rGstbZLE0Fmq35kZRR0Qoe'
+    + 'bRXDQARt1LvQSLRtR1iSKZm54KUVsZfBiWlHHNaKANheZYA7/lX+F5FvFJQI3hGDUMiOcImnqtQj063taZSVHs8gedKay54ftdq7'
+    + 'MYinH1emp2gTZyzBIABnL+8NFFDWdiS9pr4co1F/p0H8Ww0ix5oFjDaf8cZpios96bhFv36jYBvrlwIaSdU97DoyerNJS5V6qaQo'
+    + 'jGWHvm8s1YCstKMJFSdL5obHrU5dsGfDA2KCjOodJDJrL7fqV2+D0i89hoCETC2nlKSGOo0BEiDiPo8QXnArxnn1eHCdBySlCPhN'
+    + 'yTkd1CEDm12Fzh+t/5s/ZiX7/mL1gBX1b8aV7COC4UqYSAArj+qFt6jdn/QJDC+arhVnASHF7hrW76JWv/r2rXrxDggy926D/ixD'
+    + '07knO2ZVP9JW/r5+rHBQPYbnEsg08qHv1XeeVu+9DRvtWDvv6WZ18mrP2Xb0aV93pyX+avRlVDUUUa1U3lLFQ2QeJNpAgrto/dfX'
+    + 'Zm4elV23zmVGs1qamzbyIXYhQVGr9ka0LGGsYeXFVvm8aXSYDfD3g8s4tccbzaX6Cw0zPRaNxHWX6J9jNs+5/nGkWUTynz5zTjAs'
+    + 'wp3NyPhBfijojlhcbXq/LVlFO8UWUd8gAKTd6fHhEc2AbcdDKmEnnCyxCnxXu71Z+bAryX3ktwSg6t5XfRLTyrfTNmWYXN5Rz7hi'
+    + 'rLnBuY8YR1QnB+5kMuPmBi6OM5WhiTQOzlHami51Im1pMrSBDd48ztFjKFXnhfZszojh0/FEw6NE9ZkqgvK9ewF7wCSwmFjtmySL'
+    + 'JZmFxswmTnB+J/q08L7yYMZcWOMMBj0NVv8cUKWjKYNhHBT+h1FjIM8RHpnNTZQD9BM+IobSGVCgDGfzgg/lRLIrySg0GzI6KmST'
+    + 'GWSF8NZ0tjBotYLmAlqvgTpC8BBOSPnlagEQrqYq9NONwiqWxwU3pwAiBC+xVLePcDNl4OXW64SX93L6dRGJ0LvWDLjARExJN4hG'
+    + 'mzVGAf6TDkvYjq3qsJXycos2skYblckNkmBKiBhpMamrZrTlCsq0+4vIs3ruEFb/6ovH9c13UOu7u61bxxhqDH1RMjNtBRpQHo1F'
+    + 'gHKZHCPMjdWEai9kyINE+Q9qBgo6j0tN2FXAO0ivt0XSMlo9qdGCUIP+pyFnkRZibuTa9Kz5e0gNF81VLxZ/Lz3gjbpmQxUUKgCu'
+    + '0p8254wTD8eOAEK8H/9NEH0PjWetH92MO1iwxE8BQSWdpiZq9xBozyHMyeMiEWEMNgSLThcyKcRUpWUke4aKeeVX605M2Iz8F7tJ'
+    + 'STIsZdaVnVAxdv3czPMNUgAIwQKiYFxQxcGqW89Ah7j/AYIwpQDAbguOIsVUnpWEVjmJjlVXSLAw4CGiSOd3iCIdc9VKsCQf7ZON'
+    + 'HJIdxAA6humTIepMnkDGM8ZLguEk7S7qvH/5JS0kTFuzw/3uKDKfmYbrxZUbIKrfVNflzcPyPaB60jiDE3G1BQGeSuBgs66ordQt'
+    + 'GL3emwYpF0bnaSM3SMeZNCA1nEzlgFwxjqlsKNl6uuhQEHCl9ULFHGlZA659UB8JMaCezLNrfY/p/Pf3AefYSV5GRlGckzK1lelU'
+    + 'Jkz9bYdMtW0csFmoNiVJSnJkUYzDykNsz6XOj4ogiz6mjGVfsgdsGr0Yx997gynVyWRoxL+SAzShhscbniZiZDnhX5inYSqIf3cX'
+    + 'RpFwNM5SHSNEj/DWzBptPBOzJostAHlfKOM1jqq36RHKEGnjgFqfpFQlzbORIVHBp1vwuMTN83I45FQq56TKY7T151IBnCrWHNNs'
+    + '5i7K11VlNaqyjVGEdipeLv1AwSgeaSRSo+XOmDx0is0BknS6N3Uhox8zkM+787k2tS7VYoyjKjB9NjsK1h5XH4mrnJ9Bf6l9XDqs'
+    + 'VrNwSCSu9HnK2eoqDHvCJaO1UM6WxkhprDmhK4XhKHz6UtmYFpoyIi6KRJEo/7Wip787dcIMsvAjMFwTwUU9KEKsutbjuWlyvnIp'
+    + 'KYkb5sNqR1+9vFRfmP+vB1ere8v0COAlWiwdbK7rllw88AOtDyj5JsN3ym1Q3IiFuNi4kQa43fCdY0GpdWOb8JFW0W+0ihgN1A7y'
+    + 'BCBmovLMOKaCOL3JtjMd7fr3qIJ496Uy4+TkptLGOcoP/ZludlxIKYWNYyp1F8Rb28hBtKTSxFFukViIvT+JY0NKaOmuPspiMSDr'
+    + 'ZlbMavFT/d1E/flM5SHEzboHB8dgbFvkco/NiRH9EUok7IbTdOxxR/W0Ug6wXBv0Oyh/T+IXOhtC2XRMDfvjYM/odfvNYxy8qz2/'
+    + 'AgnulaXK9BN/fsX609lWS8iMiooT7oM/6xO5Ou24lxkcD4xwB30txXijmzKrcnXjLahY5j8btVs46hxKL3amBqUtVA6ebsupU4Es'
+    + 'OsHoFt05LDt+SM9E6M6/Rv3T5AJ9kH+ma0LnqzqTPhfUUoPGakbHVGayq/v4ua5ke/KPvZaCeINSyQUGSTdmGZjO7p4Tp5LnzANx'
+    + 'PUbbyNYEhyI6Qm/1UkcEDhCDCgRlG+DEKlSapV0udcP3tMfL6IwlWkfYQxXFygyiyhtN1AxCOT12/bo8mx3W370DL5pgsSrIXXFm'
+    + 'wDisvmjgw8gci27AhOv1hRXkegQnjRBFT+UFqFOoV4ZNkx9h7ZgecmURtUXdkvL6PM4yGi+o/DdTPMD6izboEYawjIk0qMjNkX0C'
+    + 'ksrwVqlZgnWqhC04XpAc+71jKdpFySyQvmY8qDQVHEli+5rRa0zESQQUiDKTXN+bb7Zqb+5UBXu7vwjiZITUXk6II99ZP9FG7BfX'
+    + 'ajZiMTHmr5QLMWwZdX8T/JZ8Xnhw+e/8hd3qDISKK8XXtU9zEHLZWq7fndcs0eJKUZYLQV3B+ZTcKeKyw2a6JhbQrZyEq5bNiBog'
+    + '2R+occMo8fJZzXUWi9rxQPi7UrwtZb7VwiZmm3qTgEYC6e7pncqjW4hiri3Wty9XPmprGHUU0r1RmLFFO9nfJvXDicwTQ5ufP+YF'
+    + '7tI4qpBdIhc2LoikaCdpAZrUJHC/lqBEPas0adpd8xUd5f9Hw44gL+kvjLvIvLrD/ZqSjiwkgweuP6hd2fu5u6sNfGvgX2sDNrYX'
+    + 'f9Wt7aNgTLBMHs3f8gkJnfs9XiDrUGixfmzt7kRiTiQ+zqc0VW6M7Wzl3jVBwfJQ0q6KHLimP7VY78/NNUhbxWjWhn4/sESO68m0'
+    + 'R4+qgLHiHx6tJNgUZ7SsgP5CMVYHhujQE9DCJDMDKShptlJLzxQXIsdODYNTKVDG0FCEfmEGplDCVk9lC5gHF4/FrL58YTh1MZvL'
+    + '9mdNqxzjrwbVC1Gy5O+XcNNRpDjoVRp1s2LxiEFDxvkHZP74eFT5OicFxLnL6km2t+mjHOA6pI6tnZx4jFm3l274k1uhRDQsngbO'
+    + 'Ka3U8t+6B5zmwOiSwcoiSuBdBM9yW4Y2GCJbqf0Eh9MgotLTA9IlwAzFFGYguJIg2euU0cRW+rLGDjLmRA+1jQAkKyqQeMDk0ik9'
+    + 'KB3+SqPDrvFrzPiVwxudZDnG6Y3BgTYlvGFUf9/+YH4DOlFF2O99ov8CMkIALryxC14mNZBvbM8QsvV5WuBFHcoq7fPJFPpXNi1Z'
+    + 'IAJgtXAM9PNxoEOGNQQIWMY8pGy2bsjgqef+7p36g3X/5ttAwDqmonj8luAkyyD8FI0HRi/RzNU3ovhYAc+7hzVKAEo6CV3xI3VR'
+    + 'w4CkqldUC4A/+ehg+/kJT+hJyl4EORztHBbIx5yqrN2q39/QFw2rDyO6Pj/qomKcA0wqS9clsx58G0arIuuBwdHT16svF1V+DKT7'
+    + '7q2SA+xPvj7Yesj6vQ/BuMvFjwBNPHhS21uTSuUo7vdQBpMik+lecK0OSWnAhdgDKCoyB34ipqIUMpmPiTRAtmmSvGp/56vkSzXH'
+    + 'QMJhdHB2KGWJP2jBgrQlMBkgn/yDvnZCgTbq819qc7v+WtG/uYbn316vPS+i1ousBH6ZPAlBs17aZiEh04/rAW9KA6Xh1ow+qd9+'
+    + 'Vr9TpMW9tnKJiUdRlt3tNvBjcrklDOCzOwebuzTW4lJ5jfrRaKWW6r6TnWrTncrB09fDJt4cVqlSLC+nO7rasdQIy4SF5o+JuNV+'
+    + 'pvt48ozVmexrPaVPY/CmUmj/X0eVMePNKl/SCvI2Lw0ANEhhUGEvom9jWUtqzJinqCBtF6LYY0hw5hSK8SgS9jBXNmSqFZnGvWmo'
+    + 'h4sSARQHnO3u7aNXiLZYXVmrx6PnHDWHCgc9v3cHPQXwE6WeR1bQqGqugOjVjWeH6DwFvS1fNOzo4AdNtlQgZYqEuUrDbz3xF59E'
+    + 'RFYNonNwKU1JT7JKKmGvM7MnaRJmrBPjGReV/v8pN5yKssAlz+Z8IW0xVC8oUidDFWEwj8qyg8GcLqEdjzhPdlPPz/6Wjp9GiZm9'
+    + 'GGbOxEP+8zfYAlFJFuUazYPNbV0NKo5GVJQMUuKPSmHJBkpOIE2cv3p463AD9Cg4i6WBbmzIsoja6hX/9m31Bq3ke4iBJzn9lZKI'
+    + 'MQ1xATl+FFGGECJraK3vFVKBlVY4FbTrh/BaNjuKcF7XMTJQGY9ZfvQ5TDkTCqEmLgiv93hmHjEeKGUfd/td5Dh+yhaCR4wyFOa4'
+    + 'mx7M4SME50UZcyrWbmCkT2cFDj+fdwc0OCIe5RmvKp/+/Vxbbx95jD+SQcXWUo4lZCbShTxQxMkLnhGHjEc5rFWdocXxC8TYUI96'
+    + '119e9OdmQGcoSWx2Zisbj2EBDSQy+ScnaRgMjv9RiEoVQCOjouTmSIpypXYDRuF/BlKwVPRPzVkGj5HRkfsdQNSbOLQogL39OXfA'
+    + '+1PlxrXal9XaxkbgcMbtQLVv5qo/u+5/WantvhepocIFqbNNXZQ3miuU8enxTN7TvjRnNU0uf8SbciBNDM5Wvi0f4KLsiG6gltC7'
+    + 'T/wb9xAuuvLpCLoqHg8rIBa6iNdILgISgVHahYL9ARxC959WPr8kB8f8BIhWiaKS2uNS7clX/+pTUZ87SeO9X+utm2c4zQyM+as3'
+    + '5qW9QZPrno4qVGg7eRLDF6G7qY9FWH5k+UN1UajC3vtam4S2fUdXb3dnV0dSIYQalk1IT3EQeKt6d10iFITIujdwUalyWzYSWbkB'
+    + 'cqlyvDfg0x0FRqrc3atfmiNjIzXhyVRDRJ2BWuY7kqsW42JfyaBQX1iBA7C4IhUdaWtA1lO3D6mFXSrRSLg5vMvLa/4sFHCqMwvV'
+    + 'uTf+iqAFKN6nYS5rAAK7neDZKncLp0VdpL5+9EhNAFa5RgEG3ZqB2QdbN3AbIUMFOuepdX/xebW4JrWZqSOoF3SqjfysnOIQEMj1'
+    + 'izDrypsKJpjzDZfEv1n0b634XzdAprb/yRifNBqUS6yQ+OaBRANEP5kGhsJFDYluxPlRWsgyKaun4AkCkxuQ5tl6JXmljM/mBLSy'
+    + 'gMQKFARyT8Je0CjJ6tQWWion0Lsg0FyAFHojbiPKyglx3UZrT3dv739detp6KtnV1XYGoisiaFJ/BlwLPYPi3zXfPcRaXEoNQJUU'
+    + 'KIzIPyuY4SBlX3a4H2ZDxF0E99KYzMAFzTiK5Q2lclnpyMiIKFTmgVMiK1f9Wqzt/kYO1J/1iQkVL8kjIVjIGwoiDg1ClRH47WXl'
+    + '3jURdStkGvW+nXBYhS8ri9P+LIrpD7a2wEt4kmYeIr1ZwQKTo1+sUyeg9uCNNeLLQ+IykUDbaKX+6Jk/V6pvLgUhZpFDHhW7m+QA'
+    + 'wLujnoq5X8ghQm/OcCfMlUH++mvyL2qfr9MGDv4gPPqeLNDdOXcszTgrfg+WtTpE4Go16yaOYt2Besb92eqNGZRiXpmuzXzwQYYn'
+    + 'J68TiaoqeBWSk+rWweNFuNSkN5tmojk+5ERCRzZeLdqHGVV0W8EJ4C6XlunBrdrstYNNWoMv+zuwoQFllFwuzVcF26RKMO3U310L'
+    + 'JRKOrBccJrvRYsl/6/6MRrgEU+SfDjbJ/35TebddKy35czd4eRZk/J472JYZbLiX3awDI8kxEf07pKXQ6o7gTRUZvz4zHhB6vACH'
+    + '3v612i4MdW8hA+rvbhpTgwAiG46zE3VY0OXLB+g67H+pTb7xr65VJ2BhDzanxfn9yNmlBlwERaBE/DP1kPnCNtv7+oN9cvXJWiMC'
+    + 'tvDY378qx0QTLZ7+3E1YU1CcTCYzKSgkt6usMvt4TXjnLtrUp0XJd4CiMfsHID75xI8+gCVrcRJMF8uLUh79YrZgnSlkXOVJNTwk'
+    + 'KzW0u+n/3V4wYHaOHVHhwbb/U0jROM/+Td+OdQk6IO9wQv/ucMWVwqB1ukHtBx1UK87JM90/YIPoL88KyBLfL2FzEH8EO2coMvSI'
+    + 'KK9qgFyrMmOCQEzWppliv9REkZ34+zdpJ03baMEB/tAQsJrEBlrHH1DmYApf6T6NcY1ipTiHovgb92g2y9lq0UoFYvWp12BOfv/Z'
+    + 'SGKdoI7Ku4WcdTKbz6fSCqykLWWMy4MUi/37t5X3etLHAvkzWv7e3SdnUqrbCeeJLijcPasjY4JOnZijnP6fs1kkhCXhgk4fUgPl'
+    + 'wcqwV9ySoLBAG8Ihj49ZWKZQdbF/PxQ1DqoM988CWqh/ZxF4SasrwvOgw8+mx0ezIzrV7cQDMTyxYw0d8TideEyl9pLSEOsDTNx3'
+    + 'IucODbk5aFWPBS9OXqajknO0WTGBB47DxgnRadBP7s1Upqea/Ns36s9naLqhtIA+3fxKZ/cJ4yQVTvPnfgX917OX/pcX/syEvqHd'
+    + 'wGdvUgw4TiwRM6sNe0c8N6fPPOp4w1UVCGPLf3+D1ivRIVFuztSeVz4cbL2VbLL1X/VACcq4lA40KmAX/fcbuIJoQN5jvFHj5JSG'
+    + '6tJRtd/z1x5WFqcOdj/WFhcPdjZo3SUvVDfjVTmQ90AhyaubwWNA94vLuarFT4JkDQKmF72G7T0Tn/6OAtpfzLYhowhZiCzd0nfk'
+    + '/b15NGwcVkPCv7ZavfWkOvdRyAGJMsOMKYpKLVWwUXLzVp7eqxSFiNDarMGySjarISE3RiuqflL9ySV4dSiv6K/yGoaLupOehooY'
+    + 'JwA6KVq42ee1Z9OMinc4aWIEN+gdjKKrhrdg3/kc1kI95xJcQXi60J867w4BdlwYNg4Hof3AXFhn0wXjGTltrOAi5IVfMQZGQn13'
+    + 'k/267W+g0aD+ox8FNPUFNilbZCAf8ok0v8K0d5LgY0hJ8wbdkpId1fm9ytrs2ValnSS35iKUgtXV+vsXq/7osXSLjQU70cwQdvIG'
+    + 'MvAVZXBK6Bt6AI3qbAG1BeVs2JE60MXq9vXa3pTk0IDXSev7znWa/5WPKPmsfrpaLt4sT0yVJ4rl4iw1KBcvlydulourxvCma9I2'
+    + 'X1bgvqEdRH1x06AKTzRH49FoJBrniXR7XRSTgceGfMci6AjEr+XSarm0U55YLU98LZful0tvyqWP5Yk10ca4GXl+cTseUbO/8vHX'
+    + 'v3+RJGH0fw4mGuVdieZYGGzzthpx/vJrIcUyI+PE5dL1cone6WV5YtdKXkRJdrfkUO8RO6Q8bX8HvIYHYOJouSWtXHpTXbhf+wTN'
+    + 'VoRvJDWdvDMzo5YvXa/eeVl5ulNfL1burVpN1sHmNf/5LTm8y5emeUAnQrQtj8USInxA20vqcYUN/sfOdas9h+8+KX8vT3xCX5Xo'
+    + 'Xa9TL9FfyiWTnRSX0lXBoipMBUR0CwViSWayw256XCQFfsnS3kTkIo1myt2hrbrMaEtBI//2rH/3A7ivFwRJqeiOn841dXUHI5Os'
+    + 'MDNkz1Uu3RPMGjIlHlUNuJigE8VLkgJDl+wICUg7ErfVWlDdvlMpXanuCF23qVu1ycfy7lZTZXlfym80/athezNoSn9v6C/gnGj/'
+    + 'oiilq9sb/qOAVYyO2pEoE1iL3Erw4jIMIHPvTYJh0sNTlCeeiZE8iU8zsYJ/Ft9TW3o0alsvPpVslJ6lfnvwhI77y88an0ll9skr'
+    + 'ztIS358dzeqDykFrO/bTsTayuCAP8SRPGIrnxo2GCokfSPDSVHm/5E8uYwBuvTMaJnQOs1sQMJ1y0+f1cQYTk09P/oRkaIMaxcIu'
+    + '6rtF8COZdtNZcHgFkS4WJTgJ2uZvhIbonom4oyJ8knRDEt7W8Iy3g08QDikqpm6y1yOigAyaNmkNnaAmCWEJRVqYf1NonuSxnmNt'
+    + 'x3qPtYDRCsUAKUmKkNFiz4mAOx/FAP3kwRjrFh2Mx2PhSMSo35584L/6DUA7QdlRW3pxsKkNT5h5/04JuAtDulqMYa5mfdgmq0yr'
+    + 'ipj1O/dAHi/4aIIFBDHH+YnyxO3qxlK5OFfduFx59KShC20F8K/uP5VwR+OQ2hScAlkdlNKB/R/K/kG3iKkHRSimvU16ZuTX+7Or'
+    + '/q6QoyO/7d2Dg9079Tc3jLPoo0Wk4Qdf8eRr6ovk2bP6/eMqnNKwhdc+IzKkYcg1q+xx7dJnTWoqrhBpToS+FU5A7G1r3999Vpl+'
+    + 'AIltsudLK+BBXNgLTE8kpOJM8UHwnUomebIhvsD+HJB/e/+FyNeqbxCJ0CYyIpeJ6rNX/62lGfKJqJ78pyszXTRBNi4ql4sdf/kt'
+    + 'fRn/1VX0qdhKYXP2YJ9cNdBb0o+ledq06fe3v61hqB86Fg0jI8ZiY2vXpb60Uh1be6cvFVdbie/dgSHBxiLjwkFKEYlgZMiDr0Om'
+    + 'W1mNiW3/w5WmLo+2z/16X5WIMEcXhsrCO7XP3N6S0WDdjKvPsVW9QLt7CBtkBo11SGi/kfmVmZEFEP1uztS3b8ngA+0Rg7eIslza'
+    + 'CU/Nf81ylYhyEk4Cm/13yzRFhSaJFdL3ijTD940JO3K8t/VcT0dfm9WZbO9os/7Twl7ixWN8iPU9OPQSNilvzUhvrsNBlY7KbQnC'
+    + 'wnT2QsHT94kyBc+xH451HOsi0yMjd8MNWNEEyEFD5BGL7efXJZBQTe/VPj+XvnFtbVI/gH2Yh05fxFZ2mcWsgwEY5VIblorREY5E'
+    + 'NBZj7cqBIejA4QW0uYvGmLVdwuvaEYDMmFUfiWhc2dZ2sF50NZQ6JJgcS1cmhs1jYSfsROXweoPN29rV2jWjtzkhmuz4h1AR8Z+V'
+    + 'KkvPK0uT+hqJCKhaHRkvKAlG2VLl8wLSMksl8ikrT+5gVXp4jewSgtw3S1hgqc3+cvlSMWiDVRlt3pr2FAWjmiT0EQbF8l7wdHZI'
+    + 'cTTS4BpwM9mUTkLRYFdYzcqnN5WdtxIVEzEjMLK2XcB83XYXfGs8Kgzp0wSKw6OOLdYEVRJItq+0G3hakrtLP1NU9VgfLf+ACokA'
+    + 'EuquRqUqsPK4bNtmBhFwRvlfNw62n9fer+kXsGlfpz7ewealyt231HP1a7fEEhcwKUBaZeOZvyqyIXrDmBAVWAnpwMLavsQervLo'
+    + 'lm4AtE1EGv3q0m+1l0VabGqvrkoDLSjx3lQevUDwu8eD+E0/oj4ozBBcJpPl4kS5SH++rF5eqr28Vy7OlyfIGX5XLpH/tILi8d89'
+    + '3/jEQb5CaX+Dfx5GjHNJgjdoRipCYzm4uWq8BGvIvfxK/1XuX6F9T3CUNhwRFvUoSOpMNeXoCAiOYlLZY1Y41NO0rvo3r1W3XlE/'
+    + 'HmwiJVzboB3kx9rqC//lxMHur+BHfrH7DxGRrlxfFL7tOvZKxf1y8Ql82+Ib/+PncvEtXbM8QSP6FfVJbZ0WsY/k85aLrwXJP3UU'
+    + '7RRKov1ltKFfitPisrpXYuEoT2k3k9E+ZIzFFuqPbtcW5uXgO9icqpdWpLrFyVz2gnXCA50ox5P5VDJxUccRJq726mVlaho1GVtb'
+    + 'aqkCQvyhGoCy+2xlOiH7eu1GbXWLPFZ9NYYCgOjc+JUFkZ9/FIqrksJTWUFgKVVhLyw36k0vmBUGCYb6dXl/K6R+0T+rgFhv2h22'
+    + 'jmfTowJxOjJieoUxrh2QNgI0/1jc30roVfDlGXfUm00zHbH6nafjERensnq3ur8DaY854TBMfhCsZpHgRBWh+PKlsi6mIXSJY+po'
+    + 'iAsXCuNZS/zRh0Jo/dy0i40ZITTcZvIDlhzDFMRZKeoH5C7J2cmB+ATQyr4sMmL67VhIQOFXZFkE55EFva47YKwN8UicOVFQJNpP'
+    + 'i9MQl82K9KggUzZqZRNxIY8Uieq4UXV6olL6SIPv34KRE6cFKUofU2KhAcervHt+8HWqVrxbXXgSRgJi91ntw5K//ArCjavX9Jm2'
+    + 'ihdC/fY8aoFHJYCTX5AprRNNGdplNR18fVT5bQl/3n9Bf5J5py2gbu3QTlLZbmQirnyR+4Wmyufl6u4bhObXZuuGiAGdoVZSs6o/'
+    + 'IjDDtHBsy4VDL6UtwnW7mBIarg3R+yg/gQq5nuk481PrmTbL331dm/9KO2Z/du0Pf9C+f5xF51u9kYuANgrq5YFs2mjhhJyo9M7k'
+    + 'vJIgQxCnb27TcEnShMgEYjiiSNGORmJa4xzYur296va8NPAYZ7A7k/Tn/7tfnvgi4jy0WV72d3cYWahu7jCuCASF8IxVDzvMlAUo'
+    + 'wea7AICQTOXIRc0EgI2Ga7Fpq316W50QJWA312hxFgZGh2Ac5i0+BdKo423JPn0FW0FDqsU9KBG/f0wbIv/9sn73WBCe/ShzMNWp'
+    + 'pYPNr7oBjeOYY4dUMAzc6Zvkh9wmiygDYfRLufQA8a+J/W+GdegKMS758q+uV99Asq5yedbfv3/4Q8RVELS7q6MrebojGBxIU0Vs'
+    + '6TnRNwA+97WoRHr6RX4V/curBw33VigxtWJKihQaecOGKXUYnibFF04Btx4cJHuqSAtvr9NOn2YFOurda90gpIAljfCl/zF+SQKY'
+    + 'HHXRcDgSpSVb7lX2qa/hu5+XqfXa9fnKlUmynWQO4CWK4+RGlCd+wxILyZxfy6XfMEZLU0brLyZMIsGFAajeEcxO1rlMOjWcQq1M'
+    + '2GylIrUZkAV7IL4Kxl2CabnPZPN5kezsHXDTRo09taDtTzwubeDWr/6HCURLyEZM3aRZjcj9qzkMhpkX/vtnWEZkFDYkz7UjTDeA'
+    + 'Lwx2+N3K3b3Kyof688eCR2FSBMpulIu/louz0ASauCnoeMh7aAiUkecdB/eujFZAfFdWNZRLKwh4od9myhO7IjRpnBUPJVBPxnJV'
+    + 'ZAQm5/xZ7TUleLEdSeXctK6c5u5JqKxBchhsAkJFqz8l4pQRbuFgIxT75mc+XrhA/1lyivzr73youfEadJdIQoYJzCCQfI3/+I//'
+    + 'D+6AW1Tr5wEA';
+
+  // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
+  const DATA_SOURCES = [
+    { name: 'Pages', base: 'https://lanlanLZ.github.io/steam-patch-badge/data/' },
+    { name: 'raw', base: 'https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/data/' },
+    { name: 'jsDelivr', base: 'https://cdn.jsdelivr.net/gh/lanlanLZ/steam-patch-badge@main/data/' }
+  ];
+  const CACHE_INDEX = 'spb:d:index';
+  const CACHE_META = 'spb:d:meta';
+  const DETAIL_TTL = 7 * 864e5;   // 详情缓存 7 天
+  const INDEX_TTL = 864e5;        // 索引 1 天
+
+  /* =========================== 常量 =========================== */
+  const DIGEST = 'https://keylol.com/t675265-1-1';
+  const SITE = 'https://lanlanLZ.github.io/steam-patch-badge/';
+  const FORUM = 'https://keylol.com/f257-1';
+  const MAX_CARDS = 8;
+  const STYLE_KEY = 'spb:style';
+  const MARK_KEY = 'spb:markStyle';
+
+  const SOURCE_LABEL = [
+    [/keylol\.com/i, '其乐帖子'],
+    [/pan\.baidu\.com/i, '百度网盘'],
+    [/pan\.quark\.cn/i, '夸克网盘'],
+    [/ctfile\.com/i, '城通网盘'],
+    [/t\.cn/i, 't.cn 跳转'],
+    [/moyu\.moe/i, '鲲·moyu'],
+    [/patch\.moe/i, '官方补丁站'],
+    [/kagura/i, 'Kagura'],
+    [/saikey/i, 'Saikey'],
+    [/ventacorius/i, 'Ventacorius'],
+    [/dropbox/i, 'Dropbox'],
+    [/google/i, 'Google Drive'],
+    [/nekonyan/i, 'NekoNyan'],
+    [/mega\.nz/i, 'MEGA'],
+    [/lanzou/i, '蓝奏云'],
+    [/aliyundrive|alipan/i, '阿里云盘'],
+    [/123pan/i, '123 云盘']
+  ];
+
+  /* =========================== 状态 =========================== */
+  const S = {
+    slim: {}, src: null, loading: null,
+    meta: null,
+    games: {},
+    appid: null,
+    open: false,
+    ui: null,
+    ready: false,
+    style: 'pill'
+  };
+  S.style = loadStyle();
+  S.markStyle = loadMarkStyle();
+  S.sideOpen = loadSideOpen();
+
+  // 显示样式：pill = 右下角角标；side = Steam 右栏信息块。切换后记住，下次打开沿用。
+  function loadStyle() {
+    try { return localStorage.getItem(STYLE_KEY) === 'side' ? 'side' : 'pill'; } catch (e) { return 'pill'; }
+  }
+  function saveStyle(v) {
+    try { localStorage.setItem(STYLE_KEY, v); } catch (e) { /* ignore */ }
+  }
+  function loadSideOpen() {
+    try { return localStorage.getItem('spb:sideopen') === '1'; } catch (e) { return false; }
+  }
+
+  function setStyle(next) {
+    next = next === 'side' ? 'side' : 'pill';
+    if (next === S.style) return;
+    S.style = next;
+    saveStyle(next);
+    detach();
+    S.appid = null;
+    S.ready = false;
+    boot();
+  }
+
+  /* =========================== 工具 =========================== */
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  // 弹窗：琥珀色；opts.sticky 表示一直挂着（长任务用），opts.ms 自定义停留时长
+  function toast(msg, opts) {
+    opts = opts || {};
+    try {
+      if (!document.getElementById('spb-toast-style')) {
+        const st = document.createElement('style');
+        st.id = 'spb-toast-style';
+        st.textContent = '@keyframes spb-busy{0%,100%{opacity:1}50%{opacity:.82}}';
+        document.documentElement.appendChild(st);
+      }
+      let el = document.getElementById('spb-toast');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'spb-toast';
+        el.style.cssText = 'position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#2a1c07;color:#ffd27a;border:1px solid #a9741f;border-radius:10px;padding:9px 14px;font:13px/1.5 "Microsoft YaHei",sans-serif;z-index:2147483647;box-shadow:0 8px 28px rgba(0,0,0,.45),0 0 0 1px rgba(255,210,122,.08);transition:opacity .2s';
+        document.body.appendChild(el);
+      }
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      if (opts.sticky) {
+        el.style.animation = 'spb-busy 1.4s ease-in-out infinite';
+        return;
+      }
+      el.style.animation = 'none';
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, opts.ms || 2800);
+      S.toast = toast;
+    } catch (e) { /* ignore */ }
+  }
+
+  // 复制到剪贴板：篡改猴菜单回调里没有页面焦点，navigator.clipboard 常被拒，
+  // 所以优先用 GM_setClipboard，再退到 execCommand，并如实返回成败
+  function copyText(txt) {
+    return new Promise((resolve) => {
+      try {
+        if (typeof GM_setClipboard === 'function') { GM_setClipboard(txt, 'text'); resolve(true); return; }
+      } catch (e) { /* 继续后退 */ }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => resolve(true), () => resolve(execCopy(txt)));
+          return;
+        }
+      } catch (e) { /* 继续后退 */ }
+      resolve(execCopy(txt));
+    });
+  }
+  function execCopy(txt) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function gmGet(k, def) {
+    try { return typeof GM_getValue === 'function' ? GM_getValue(k, def) : JSON.parse(localStorage.getItem(k) || 'null') ?? def; }
+    catch (e) { return def; }
+  }
+  function gmSet(k, v) {
+    try { if (typeof GM_setValue === 'function') GM_setValue(k, v); else localStorage.setItem(k, JSON.stringify(v)); }
+    catch (e) { /* 配额满了就放弃缓存 */ }
+  }
+
+  async function loadSlim() {
+    if (!INDEX_B64 || INDEX_B64.length < 100) return { meta: {}, slim: {} };
+    let text;
+    const bytes = b64ToBytes(INDEX_B64);
+    if (typeof DecompressionStream === 'function') {
+      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+      text = await new Response(stream).text();
+    } else {
+      text = decodeURIComponent(escape(atob(INDEX_B64)));
+    }
+    const payload = JSON.parse(text);
+    return { meta: payload.meta || {}, slim: payload.games || {} };
+  }
+
+  function httpGet(url, timeout) {
+    return new Promise((resolve, reject) => {
+      if (typeof GM_xmlhttpRequest === 'function') {
+        GM_xmlhttpRequest({
+          method: 'GET', url, timeout: timeout || 6000,
+          headers: { 'Accept': 'application/json' },
+          onload: (r) => (r.status >= 200 && r.status < 300 ? resolve(r.responseText) : reject(new Error('HTTP ' + r.status))),
+          onerror: () => reject(new Error('network')),
+          ontimeout: () => reject(new Error('timeout'))
+        });
+        return;
+      }
+      const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+      const timer = setTimeout(() => ctl && ctl.abort(), timeout || 6000);
+      fetch(url, { signal: ctl ? ctl.signal : undefined })
+        .then((r) => (r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then((t) => { clearTimeout(timer); resolve(t); })
+        .catch((e) => { clearTimeout(timer); reject(e); });
+    });
+  }
+
+  // 依次尝试各数据源，返回 { text, source }
+  async function fetchAny(path) {
+    let lastErr = null;
+    for (const src of DATA_SOURCES) {
+      try {
+        const text = await httpGet(src.base + path);
+        return { text, source: src.name };
+      } catch (e) {
+        lastErr = e;
+        console.info('[汉化角标] 数据源 %s 读取失败：%s（%s）', src.name, (e && e.message) || e, path);
+      }
+    }
+    throw lastErr || new Error('no source');
+  }
+
+  // 拉索引（带 1 天缓存），失败返回 null，不阻塞首屏；force=true 时跳过缓存强拉
+  async function refreshIndex(force) {
+    const cached = gmGet(CACHE_INDEX, null);
+    if (!force && cached && Date.now() - cached.ts < INDEX_TTL) return cached;
+    try {
+      const { text, source } = await fetchAny('index.json' + (force ? '?t=' + Date.now() : ''));
+      const data = JSON.parse(text);
+      const rec = { ts: Date.now(), source, data };
+      gmSet(CACHE_INDEX, rec);
+      return rec;
+    } catch (e) { return cached || null; }
+  }
+
+  // 拉单游戏详情（按桶缓存 7 天）
+  function bucketOf(appid) { return String(Number(appid) % 256); }
+
+  async function ensureDetail(id, force) {
+    const key = 'spb:d:b' + bucketOf(id);
+    const cached = gmGet(key, null);
+    if (!force && cached && cached.rows && cached.rows[id] && Date.now() - cached.ts < DETAIL_TTL) {
+      bgRefreshDetail(id);
+      return { rows: cached.rows[id], source: 'cache', ts: cached.ts };
+    }
+    try {
+      const { text, source } = await fetchAny('g/' + bucketOf(id) + '.json' + (force ? '?t=' + Date.now() : ''));
+      const data = JSON.parse(text);
+      const merged = Object.assign({}, (cached && cached.rows) || {}, data);
+      gmSet(key, { ts: Date.now(), rows: merged });
+      return { rows: merged[id] || null, source, ts: Date.now() };
+    } catch (e) {
+      if (cached && cached.rows && cached.rows[id]) return { rows: cached.rows[id], source: 'cache', ts: cached.ts };
+      throw e;
+    }
+  }
+
+  // 命中缓存时，后台再拉一次同一桶，把「缓存」换成真实源
+  function bgRefreshDetail(id) {
+    S._bg = S._bg || {};
+    const k = bucketOf(id);
+    if (S._bg[k]) return;
+    S._bg[k] = true;
+    ensureDetail(id, true).then((res) => {
+      if (!res || !res.rows) return;
+      const name = (S.games[id] && S.games[id].n) || (S.slim[id] && S.slim[id][0]) || `APPID ${id}`;
+      S.games[id] = { n: name, p: toRows(res.rows) };
+      S.src = res.source;
+      S.srcTs = res.ts;
+      pruneIngestedMarks(res.rows, id);
+      if (id === S.appid && S.ready) render();
+    }).catch(() => {}).then(() => { S._bg[k] = false; });
+  }
+
+  function srcLabel(v) {
+    const k = String(v || '').toLowerCase();
+    if (k === 'pages') return 'Pages';
+    if (k === 'jsdelivr') return 'jsDelivr';
+    if (k === 'cache') return '缓存';
+    return v || '';
+  }
+
+  // 在线数据行 -> 脚本内部的行格式（与离线版一致，渲染代码不用改）
+  function toRows(detail) {
+    if (!detail || !detail.p) return [];
+    return detail.p.map((p) => [
+      p.t || '汉化补丁',
+      p.c || 'language',
+      p.y || 'archive',
+      p.u || '',
+      p.v || '',
+      (p.vf ? 1 : 0) | (p.m && p.m.dl === 'ok' ? 2 : 0) | (p.px ? 4 : 0),
+      p.d || '',
+      (p.alts || []).map((a) => a.u),
+      p.m || null
+    ]);
+  }
+
+  function appid() {
+    const m = location.pathname.match(/\/app\/(\d+)/i);
+    return m ? m[1] : null;
+  }
+
+  function pageTitle() {
+    const el = document.querySelector('#appHubAppName, .apphub_AppName');
+    if (el && el.textContent.trim()) return el.textContent.trim();
+    return (document.title || '').replace(/\s*(on|on)\s+Steam.*$/i, '').replace(/\s*[-–]\s*Steam.*$/i, '').trim();
+  }
+
+  function hostOf(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return ''; }
+  }
+
+  function sourceLabel(url) {
+    const host = hostOf(url);
+    for (const [re, label] of SOURCE_LABEL) if (re.test(host)) return label;
+    return host || '链接';
+  }
+
+  function normPatches(list) {
+    return (list || []).map((p) => ({
+      name: p[0] || '汉化补丁',
+      cat: p[1] || 'language',
+      type: p[2] || 'archive',
+      url: p[3] || '',
+      version: p[4] || '',
+      verified: !!(p[5] & 1),
+      communityOk: !!(p[5] & 2),
+      needsProxy: !!(p[5] & 4),
+      desc: p[6] || '',
+      alt: (p[7] || []).filter((u) => /^https?:\/\//i.test(u)),
+      mark: p[8] || null
+    }));
+  }
+
+  // 社区实测标记（data 里的 m 字段）。压缩成「能打开」一个 bit 会把「打不开」丢掉，
+  // 所以原始标记随行带下来，下面两处渲染分别用社区结论和作者实测。
+  function markText(m) {
+    const reason = String((m && m.reason) || '').trim();
+    if (m && m.dl === 'bak') {
+      return reason ? '社区实测：主链接打不开，备用链接可用（' + reason + '）' : '社区实测：主链接打不开，备用链接可用';
+    }
+    if (m && m.dl === 'alt') {
+      return reason ? '社区实测：原帖里另有可用链接（' + reason + '）' : '社区实测：原帖里另有可用链接';
+    }
+    if (m && m.dl === 'broken') {
+      return reason ? '社区实测：能下载，但补丁已失效（' + reason + '）' : '社区实测：能下载，但补丁已失效';
+    }
+    const why = reason.replace(/^(打不开|装不上)[：:]\s*/, '');
+    return why ? '社区实测：打不开（' + why + '）' : '社区实测：打不开';
+  }
+
+  // 社区实测的显示色与符号：备用/另链是「换个链接还能下」，补丁失效是「下到了但用不了」
+  function markClass(dl) {
+    return dl === 'bak' ? 'mk-bak' : dl === 'alt' ? 'mk-alt' : dl === 'broken' ? 'mk-broken' : 'mk-bad';
+  }
+  function markPrefix(dl) {
+    return (dl === 'alt' || dl === 'bak') ? '↗ ' : dl === 'broken' ? '⊗ ' : '✗ ';
+  }
+
+  function markTitle(m) {
+    const parts = [];
+    if (m && m.reason) parts.push(m.reason);
+    if (m && m.checked_at) parts.push('实测于 ' + m.checked_at);
+    parts.push('来自 GitHub issue 的社区反馈，不是作者实测');
+    return parts.join(' · ');
+  }
+
+  function newEl(tag, props, kids) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const k in props) {
+        if (k === 'text') el.textContent = props[k];
+        else if (k === 'class') el.className = props[k];
+        else el.setAttribute(k, props[k]);
+      }
+    }
+    (Array.isArray(kids) ? kids : kids ? [kids] : []).forEach((k) => k && el.appendChild(k));
+    return el;
+  }
+
+  function fmtDate(iso) {
+    if (!iso) return '';
+    return String(iso).slice(0, 10);
+  }
+
+  function daysSince(iso) {
+    const t = Date.parse(iso);
+    if (isNaN(t)) return 0;
+    return Math.floor((Date.now() - t) / 86400000);
+  }
+
+  /* =========================== 样式 =========================== */
+  const CSS = `
+    :host { all: initial; }
+    .wrap {
+      position: fixed; right: 16px; bottom: 18px; z-index: 2147483000;
+      font: 13px/1.55 "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif;
+      color: #d5dbe3; display: flex; flex-direction: column; align-items: flex-end; gap: 10px;
+    }
+    .pill {
+      display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px;
+      border-radius: 999px; cursor: pointer; user-select: none; white-space: nowrap;
+      background: rgba(18, 25, 34, .92); border: 1px solid rgba(255, 255, 255, .12);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, .45); backdrop-filter: blur(8px);
+      font-size: 13px; font-weight: 600; color: #e6ecf5; transition: transform .12s ease, border-color .12s ease;
+    }
+    .pill:hover { transform: translateY(-1px); border-color: rgba(255, 255, 255, .28); }
+    .dot {
+      width: 10px; height: 10px; border-radius: 50%; flex: none; position: relative;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35);
+    }
+    .dot::after {
+      content: ''; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none;
+    }
+    .pill.ok .dot {
+      background: radial-gradient(circle at 35% 30%, #fff 0 18%, #3df58b 45%, #0c8f45 100%);
+      box-shadow: 0 0 5px 1px rgba(61, 245, 139, .95), 0 0 16px 5px rgba(61, 245, 139, .55), inset 0 0 0 1px rgba(255, 255, 255, .45);
+    }
+    .pill.ok .dot::after { box-shadow: 0 0 0 2px rgba(61, 245, 139, .18); }
+    .pill.r18 .dot {
+      background: radial-gradient(circle at 35% 30%, #fff 0 18%, #ffcb3d 45%, #d88900 100%);
+      box-shadow: 0 0 5px 1px rgba(255, 203, 61, .95), 0 0 16px 5px rgba(255, 203, 61, .5), inset 0 0 0 1px rgba(255, 255, 255, .45);
+    }
+    .pill.r18 .dot::after { box-shadow: 0 0 0 2px rgba(255, 203, 61, .18); }
+    .pill.none .dot {
+      background: radial-gradient(circle at 35% 30%, #fff 0 18%, #e9f0f7 45%, #8fa3b8 100%);
+      box-shadow: 0 0 5px 1px rgba(233, 240, 247, .8), 0 0 14px 4px rgba(233, 240, 247, .38), inset 0 0 0 1px rgba(255, 255, 255, .5);
+    }
+    .pill.none .dot::after { box-shadow: 0 0 0 2px rgba(233, 240, 247, .14); }
+    .pill.off .dot {
+      background: radial-gradient(circle at 35% 30%, #fff 0 18%, #ff8a80 45%, #c62828 100%);
+      box-shadow: 0 0 5px 1px rgba(255, 138, 128, .9), 0 0 14px 4px rgba(255, 138, 128, .45), inset 0 0 0 1px rgba(255, 255, 255, .4);
+    }
+    .caret { font-size: 9px; opacity: .65; margin-left: 1px; }
+    .panel {
+      width: 340px; max-height: 74vh; display: none; flex-direction: column;
+      background: rgba(16, 22, 30, .97); border: 1px solid rgba(255, 255, 255, .13);
+      border-radius: 12px; box-shadow: 0 18px 48px rgba(0, 0, 0, .55);
+      backdrop-filter: blur(10px); overflow: hidden;
+    }
+    .panel.open { display: flex; }
+    .head {
+      display: flex; align-items: center; gap: 8px; padding: 11px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, .08); flex: none;
+    }
+    .head .title { font-size: 13px; font-weight: 700; color: #eef3fa; }
+    .brand {
+      width: 17px; height: 17px; border-radius: 4px; flex: none;
+      object-fit: contain; box-shadow: 0 0 7px rgba(74, 158, 255, .4);
+    }
+    .side .brand { width: 18px; height: 18px; }
+    .chip {
+      font-size: 11px; padding: 1px 7px; border-radius: 999px; flex: none;
+      background: rgba(74, 222, 128, .16); color: #86efac; border: 1px solid rgba(74, 222, 128, .28);
+    }
+    .mark { cursor: pointer; border-bottom: 1px dashed currentColor; }
+    .mark.mk-none { color: #e6a860; }
+    .mark.mk-ok { color: #4ade80; }
+    .mark.mk-bad { color: #f87171; }
+    .mark.mk-bak { color: #fbbf24; }
+    .mark.mk-alt { color: #60a5fa; }
+    .mark.mk-broken { color: #c084fc; }
+    .ok { color: #4ade80; }
+    .chip.r18 { background: rgba(251, 191, 36, .15); color: #fcd34d; border-color: rgba(251, 191, 36, .3); }
+    .chip.tag { font-size: 9.5px; padding: 1px 5px; letter-spacing: .3px; }
+    .chip.none { background: rgba(148, 163, 184, .14); color: #cbd5e1; border-color: rgba(148, 163, 184, .26); }
+    .head .spacer { flex: 1; }
+    .iconbtn {
+      width: 24px; height: 24px; border-radius: 6px; border: 0; cursor: pointer; flex: none;
+      background: transparent; color: #93a3b8; font-size: 13px; line-height: 1;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .iconbtn:hover { background: rgba(255, 255, 255, .09); color: #e6ecf5; }
+    .body { padding: 11px 12px 4px; overflow: auto; }
+    .sub { color: #93a3b8; font-size: 12px; margin-bottom: 9px; word-break: break-all; }
+    .patch {
+      border: 1px solid rgba(255, 255, 255, .085); background: rgba(255, 255, 255, .032);
+      border-radius: 9px; padding: 9px 10px; margin-bottom: 8px;
+    }
+    .patch .name { font-size: 12.5px; font-weight: 600; color: #eef3fa; margin-bottom: 3px; word-break: break-word; }
+    .patch .name-row { display: flex; align-items: flex-start; gap: 4px; }
+    .patch .name-row .name { flex: 1; min-width: 0; }
+    .patch .title-q { flex: none; font-size: 11px; line-height: 15px; cursor: pointer; color: #ffcb3d;
+      border: 1px solid #4a4633; border-radius: 7px; padding: 0 4px; }
+    .patch .title-q:hover { border-color: #ffcb3d; }
+    .patch .cfix { font-size: 11.5px; color: #ffcb3d; margin: -1px 0 4px; line-height: 1.55; word-break: break-word; }
+    .tedit { display: flex; gap: 4px; margin: 2px 0 6px; }
+    .tedit-in { flex: 1; min-width: 0; background: #101823; border: 1px solid #2a394b; color: #eaf1fb;
+      border-radius: 7px; padding: 3px 7px; font: inherit; font-size: 11.5px; }
+    .tedit-ok, .tedit-no { flex: none; cursor: pointer; border-radius: 7px; border: 1px solid #2a394b;
+      background: #16202d; color: #eef3fa; font-size: 11.5px; padding: 1px 7px; }
+    .tedit-ok { color: #3df58b; border-color: #2f5c45; }
+    .tedit-no { color: #ff7b72; border-color: #5c3333; }
+    .patch .meta { color: #93a3b8; font-size: 11.5px; line-height: 1.5; }
+    .patch .meta .warn { color: #fca5a5; }
+    .patch .meta .dim { color: #fbbf24; }
+    .patch .meta .sep { margin: 0 5px; opacity: .5; }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .btn {
+      font: inherit; font-size: 11.5px; padding: 4px 9px; border-radius: 6px; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: #d5dbe3;
+    }
+    .btn:hover { background: rgba(255, 255, 255, .11); }
+    .btn.primary { background: rgba(45, 111, 184, .9); border-color: rgba(45, 111, 184, .9); color: #fff; font-weight: 600; }
+    .btn.primary:hover { background: rgba(55, 126, 205, 1); }
+    .desc {
+      margin-top: 8px; padding: 8px 9px; border-radius: 6px; display: none;
+      background: rgba(0, 0, 0, .32); border: 1px dashed rgba(255, 255, 255, .13);
+      color: #b9c4d2; font-size: 11.5px; white-space: pre-wrap; word-break: break-word;
+    }
+    .desc.open { display: block; }
+    .alt { margin-top: 5px; font-size: 11px; word-break: break-all; }
+    .alt a { color: #7db6f5; text-decoration: none; margin-right: 8px; }
+    .alt a:hover { text-decoration: underline; }
+    .empty { padding: 6px 2px 12px; color: #b9c4d2; font-size: 12px; line-height: 1.7; }
+    .empty a { color: #7db6f5; text-decoration: none; }
+    .empty a:hover { text-decoration: underline; }
+    .searchbox { display: flex; gap: 6px; margin: 8px 0 6px; }
+    .searchbox input {
+      flex: 1; min-width: 0; padding: 5px 8px; border-radius: 6px; font: inherit; font-size: 12px;
+      border: 1px solid rgba(255, 255, 255, .16); background: rgba(0, 0, 0, .3); color: #e6ecf5;
+    }
+    .searchbox input:focus { outline: none; border-color: rgba(125, 182, 245, .6); }
+    .hits { max-height: 168px; overflow: auto; }
+    .hit { display: flex; gap: 6px; padding: 4px 6px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+    .hit:hover { background: rgba(255, 255, 255, .07); }
+    .hit .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hit .cnt { color: #86efac; flex: none; }
+    .foot {
+      display: flex; align-items: center; gap: 8px; padding: 9px 12px; flex: none;
+      border-top: 1px solid rgba(255, 255, 255, .08); color: #8194ab; font-size: 11px;
+    }
+    .foot .spacer { flex: 1; }
+    .foot { flex-direction: column; align-items: stretch; gap: 3px; }
+    .foot .row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .foot .footcol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .foot .src { color: #6c7f94; font-size: 10px; white-space: nowrap; overflow: hidden;
+      text-overflow: ellipsis; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .foot a { color: #7db6f5; text-decoration: none; white-space: nowrap; flex: none; }
+    .foot a:hover { text-decoration: underline; }
+
+    /* ---- 侧栏样式：仿 Steam 右栏信息块 ---- */
+    .side { font: 13px/1.55 "Microsoft YaHei", -apple-system, "Segoe UI", sans-serif; color: #c7d5e0; }
+    .side .card {
+      background: rgba(0, 0, 0, .2); border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 3px; padding: 12px; margin: 0 0 12px;
+    }
+    .side .hd { display: flex; align-items: center; gap: 8px; margin-bottom: 0; cursor: pointer; }
+    .side:not(.collapsed) .hd { margin-bottom: 8px; }
+    .side.collapsed .side-body, .side.collapsed .ft { display: none; }
+    .side .toggle { flex: none; }
+    .side .t { font-size: 14px; font-weight: 700; color: #e6edf3; }
+    .side .sp { flex: 1; }
+    .side .mini {
+      font: inherit; font-size: 11px; padding: 2px 8px; border-radius: 3px; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .06); color: #c7d5e0;
+    }
+    .side .mini:hover { background: rgba(255, 255, 255, .13); }
+    .side .item {
+      display: block; padding: 6px 8px; border-radius: 3px; text-decoration: none;
+      color: inherit; margin: 0 -4px;
+    }
+    .side .item:hover { background: rgba(255, 255, 255, .07); text-decoration: none; }
+    .side .nm { display: block; font-size: 13px; color: #66c0f4; line-height: 1.45; word-break: break-word; }
+    .side .item-row { margin-bottom: 2px; }
+    .side .nm-fix { display: block; font-size: 11px; color: #ffcb3d; margin-top: 1px; line-height: 1.45; word-break: break-word; }
+    .side .nm-q { cursor: pointer; color: #ffcb3d; margin-left: 4px; font-weight: 700; }
+    .side .tedit { margin: 3px 0 7px; }
+    .side .acts { display: flex; gap: 5px; flex-wrap: wrap; margin: 3px 0 4px; }
+    .side .act { cursor: pointer; border-radius: 6px; border: 1px solid #2a394b; background: #16202d;
+      color: #c7d5e0; font-size: 11px; padding: 2px 8px; line-height: 1.5; }
+    .side .act:hover { border-color: #3b5370; color: #e6edf3; }
+    .side .act.p { background: #2b65b7; border-color: #2b65b7; color: #fff; }
+    .side .act.p:hover { background: #3576cf; }
+    .side .desc { display: none; font-size: 11px; color: #a4b1bd; line-height: 1.6;
+      margin: 0 0 6px; white-space: pre-wrap; word-break: break-word; }
+    .side .desc.open { display: block; }
+    .side .alt { font-size: 11px; color: #8f98a0; margin: 0 0 6px; word-break: break-all; }
+    .side .alt a { color: #66c0f4; text-decoration: none; margin-right: 6px; }
+    .side .alt a:hover { text-decoration: underline; }
+    .side .item:hover .nm { text-decoration: underline; }
+    .side .meta { display: block; font-size: 11px; color: #8f98a0; margin-top: 2px; }
+    .side .warn { color: #e6a860; }
+    .side .empty { font-size: 12px; color: #a4b1bd; line-height: 1.75; }
+    .side .empty a { color: #66c0f4; text-decoration: none; }
+    .side .empty a:hover { text-decoration: underline; }
+    .side details.r18box { margin-top: 6px; }
+    .side details.r18box > summary {
+      cursor: pointer; font-size: 12px; color: #e6a860; outline: none; padding: 4px 0;
+    }
+    .side .ft { font-size: 11px; color: #6e7880; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
+    .side .ft a { color: #66c0f4; text-decoration: none; }
+    .side .ft a:hover { text-decoration: underline; }
+    .side .chip {
+      font-size: 11px; padding: 1px 7px; border-radius: 999px; flex: none;
+      background: rgba(74, 222, 128, .16); color: #86efac; border: 1px solid rgba(74, 222, 128, .28);
+    }
+    .side .chip.r18 { background: rgba(255, 190, 61, .16); color: #ffd479; border-color: rgba(255, 190, 61, .32); }
+    .side .chip.none { background: rgba(203, 213, 225, .13); color: #d5dee8; border-color: rgba(203, 213, 225, .25); }
+    .ftswitch {
+      font: inherit; font-size: 10.5px; padding: 0; border: 0; background: transparent;
+      color: #7db6f5; cursor: pointer; flex: none;
+    }
+    .ftswitch:hover { text-decoration: underline; }
+    .stale { color: #fbbf24; }
+  `;
+
+  /* =========================== UI =========================== */
+  function build() {
+    if (S.style === 'side') {
+      if (buildSide()) return;
+      S.style = 'pill';
+      saveStyle('pill');
+    }
+    const host = document.createElement('div');
+    host.id = 'spb-root';
+    const sr = host.attachShadow({ mode: 'open' });
+    sr.appendChild(newEl('style', { text: CSS }));
+
+    const wrap = newEl('div', { class: 'wrap' });
+    const panel = newEl('div', { class: 'panel' });
+    const pill = newEl('div', { class: 'pill' });
+
+    const head = newEl('div', { class: 'head' });
+    const brand = newEl('img', { class: 'brand', src: 'data:image/png;base64,' + LOGO_B64, alt: '', title: 'Steam Patch Badge' });
+    const title = newEl('div', { class: 'title', text: '补丁信息' });
+    const chip = newEl('span', { class: 'chip' });
+    const spacer = newEl('div', { class: 'spacer' });
+    const reload = newEl('button', { class: 'iconbtn', title: '重新读取数据', text: '↻' });
+    const close = newEl('button', { class: 'iconbtn', title: '收起（Esc）', text: '×' });
+    head.append(brand, title, chip, spacer, reload, close);
+
+    const body = newEl('div', { class: 'body' });
+    const foot = newEl('div', { class: 'foot' });
+    panel.append(head, body, foot);
+
+    const dot = newEl('span', { class: 'dot' });
+    const label = newEl('span');
+    const caret = newEl('span', { class: 'caret', text: '▴' });
+    pill.append(dot, label, caret);
+    pill.title = 'Steam Patch Badge · 补丁信息';
+
+    wrap.append(panel, pill);
+    sr.appendChild(wrap);
+    document.documentElement.appendChild(host);
+
+    const ui = { host, sr, wrap, pill, panel, head, chip, body, foot, dot, label, caret, reload, close };
+    ui.mode = 'pill';
+    S.ui = ui;
+
+    pill.addEventListener('click', () => toggle(!(S.ui && S.ui.panel.classList.contains('open'))));
+    close.addEventListener('click', () => toggle(false));
+    reload.addEventListener('click', (e) => { e.stopPropagation(); render(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); }, true);
+    return ui;
+  }
+
+
+  /* =========================== 侧栏样式 =========================== */
+
+  // 右栏里「当前玩家 / 在线人数 / 社区统计」这类块的标题，用来判断插入点
+  const RIGHT_ANCHOR_RE = /当前玩家|在线人数|实时在线|玩家统计|SteamDB 记录/;
+
+  function textOf(el) {
+    return (el.textContent || '').replace(/\s+/g, '');
+  }
+
+  // 找到「语言」信息块最外层的那个块（界面/字幕/音频都在里面才算）
+  function findLanguageAnchor() {
+    // 1) Steam 稳定结构：Languages 块（含 #LanguagesHeader / #languageTable）
+    const lt = document.querySelector('#languageTable') || document.querySelector('#LanguagesHeader');
+    if (lt) {
+      const box = lt.closest('.block') || lt.parentElement || lt;
+      if (box && !box.querySelector('#spb-root')) return box;
+    }
+    // 2) 兜底：全文档按文本找（“语言” + 界面/字幕/音频 至少两个）
+    let best = null;
+    let bestLen = 1e9;
+    const nodes = document.querySelectorAll('div, section, table');
+    for (const el of nodes) {
+      if (el.closest('#spb-root')) continue;
+      if (el.children.length > 60) continue;
+      const t = (el.textContent || '').replace(/\s+/g, '');
+      if (t.length < 4 || t.length > 800) continue;
+      if (!t.includes('语言')) continue;
+      let hits = 0;
+      if (t.includes('界面')) hits++;
+      if (t.includes('字幕')) hits++;
+      if (t.includes('音频')) hits++;
+      if (hits < 2) continue;
+      if (t.length < bestLen) { best = el; bestLen = t.length; }
+    }
+    if (!best) return null;
+    return best.closest('.block') || best.parentElement || best;
+  }
+
+  function findRightColumnAnchor(col) {
+    const blocks = Array.from(col.children);
+    for (const el of blocks) {
+      if (el.id === 'spb-root') continue;
+      const t = (el.textContent || '').slice(0, 80);
+      if (RIGHT_ANCHOR_RE.test(t)) return el;
+    }
+    return null;
+  }
+
+  function buildSide() {
+    const lang = findLanguageAnchor();
+    let anchor = lang;
+    if (!anchor) {
+      const rc = document.querySelector('.rightcol');
+      if (rc) anchor = findRightColumnAnchor(rc) || null;
+    }
+    if (!anchor) {
+      try { console.warn('[SPB] 未找到语言信息块，侧栏样式退回角标'); } catch (e) { /* ignore */ }
+      return false;
+    }
+
+    const host = document.createElement('div');
+    host.id = 'spb-root';
+    host.style.display = 'block';
+    host.style.margin = '12px 0 0';
+
+    // 位置：语言信息块下面（Steam 每个游戏页都有，且不受改版影响）；找不到再退回统计块前 / 右栏末尾
+    anchor.insertAdjacentElement('afterend', host);
+
+    const sr = host.attachShadow({ mode: 'open' });
+    sr.appendChild(newEl('style', { text: CSS }));
+
+    const side = newEl('div', { class: 'side' });
+    const box = newEl('div', { class: 'card' });
+    const hd = newEl('div', { class: 'hd' });
+    const brand = newEl('img', { class: 'brand', src: 'data:image/png;base64,' + LOGO_B64, alt: '', title: 'Steam Patch Badge' });
+    const title = newEl('div', { class: 't', text: '补丁信息' });
+    const chip = newEl('span', { class: 'chip' });
+    const spacer = newEl('div', { class: 'sp' });
+    const tg = newEl('button', { class: 'mini toggle', text: '展开', title: '展开 / 收起补丁信息' });
+    hd.append(brand, title, chip, spacer, tg);
+
+    const body = newEl('div', { class: 'side-body' });
+    const foot = newEl('div', { class: 'ft' });
+    box.append(hd, body, foot);
+    side.appendChild(box);
+    sr.appendChild(side);
+
+    tg.addEventListener('click', (e) => { e.stopPropagation(); applySideState(!S.sideOpen); });
+    hd.addEventListener('click', (e) => {
+      if (e.target === tg || tg.contains(e.target)) return;
+      applySideState(!S.sideOpen);
+    });
+
+    S.ui = { mode: 'side', host, sr, side, chip, body, foot, toggle: tg };
+    applySideState();
+    return S.ui;
+  }
+
+  function toggleR18Tag(show) {
+    const chip = S.ui && S.ui.chip;
+    const host = chip && chip.parentElement;
+    if (!host) return;
+    let tag = host.querySelector('.chip.r18.tag');
+    if (show && !tag) {
+      tag = newEl('span', { class: 'chip r18 tag', text: 'R18', title: '这款游戏还有 R18 / 去码补丁' });
+      chip.after(tag);
+    } else if (!show && tag) {
+      tag.remove();
+    }
+  }
+
+  function applySideState(open) {
+    if (!S.ui || S.ui.mode !== 'side') return;
+    if (typeof open === 'boolean') {
+      S.sideOpen = open;
+      try { localStorage.setItem('spb:sideopen', open ? '1' : '0'); } catch (e) { /* ignore */ }
+    }
+    S.ui.side.classList.toggle('collapsed', !S.sideOpen);
+    S.ui.toggle.textContent = S.sideOpen ? '收起' : '展开';
+  }
+
+  function sideRow(p) {
+    const row = newEl('div', { class: 'item-row' });
+    const key = ovKey(S.appid, p);
+    const cmTitle = String((p.mark && p.mark.title) || '').trim();
+    const a = newEl('a', { class: 'item', href: p.url, target: '_blank', rel: 'noopener noreferrer' });
+    const nm = newEl('span', { class: 'nm', text: p.name });
+    a.appendChild(nm);
+    const fix = newEl('span', { class: 'nm-fix' });
+    const paintFix = () => {
+      const mine = String((ovGet(key) || {}).t || '').trim();
+      const parts = [];
+      if (cmTitle) parts.push('（社区修正：' + cmTitle + '）');
+      if (mine && mine !== cmTitle) parts.push('（修正：' + mine + '）');
+      fix.textContent = parts.join(' ');
+      fix.style.display = parts.length ? '' : 'none';
+      fix.title = '对这条补丁名字的修正，原题不改';
+    };
+    paintFix();
+    a.appendChild(fix);
+    const q = newEl('span', { class: 'nm-q', text: '？', title: '补丁名不对？点这里改（原题不改，单独显示一行「修正」）' });
+    nm.appendChild(q);
+    const editor = newEl('div', { class: 'tedit' });
+    editor.style.display = 'none';
+    const tIn = newEl('input', { type: 'text', class: 'tedit-in', maxlength: '120' });
+    tIn.placeholder = '这条补丁正确的名字';
+    const tOk = newEl('button', { class: 'tedit-ok', text: '✔', title: '保存修正（只存本机）' });
+    const tNo = newEl('button', { class: 'tedit-no', text: '×', title: '放弃修改' });
+    editor.appendChild(tIn); editor.appendChild(tOk); editor.appendChild(tNo);
+    q.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (editor.style.display === 'none') {
+        tIn.value = String((ovGet(key) || {}).t || '').trim() || cmTitle || p.name;
+        editor.style.display = ''; tIn.focus(); tIn.select();
+      } else {
+        editor.style.display = 'none';
+      }
+    });
+    tNo.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); editor.style.display = 'none'; });
+    tOk.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const t = tIn.value.replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (!t || t === p.name) {
+        ovMerge(key, { t: '' }); paintFix(); editor.style.display = 'none'; toast('已清除这条修正'); return;
+      }
+      ovMerge(key, { t: t }); paintFix(); editor.style.display = 'none';
+      toast('已记下修正，原题不改；提交纠错用菜单「复制我的实测结果」');
+    });
+    const meta = newEl('span', { class: 'meta' });
+    meta.appendChild(newEl('span', { text: sourceLabel(p.url) }));
+    meta.appendChild(newEl('span', { text: ' · ' + (p.type === 'installer' ? '安装包' : '压缩包') }));
+    if (p.version) meta.appendChild(newEl('span', { text: ' · ' + p.version }));
+    if (p.verified) {
+      meta.appendChild(newEl('span', { class: 'ok', text: ' · ✓ 作者实测' }));
+    } else if (p.communityOk) {
+      const cm = newEl('span', { class: 'ok', text: ' · ✓ 社区实测', title: markTitle(p.mark) });
+      cm.appendChild(editMarkBtn(S.appid, p));
+      const mm = myMismatch(S.appid, p);
+      if (mm) cm.appendChild(mm);
+      meta.appendChild(cm);
+    } else if (p.mark) {
+      const cm = newEl('span', {
+        class: 'mark ' + markClass(p.mark.dl),
+        text: ' · ' + markPrefix(p.mark.dl) + markText(p.mark),
+        title: markTitle(p.mark)
+      });
+      cm.appendChild(editMarkBtn(S.appid, p));
+      const mm = myMismatch(S.appid, p);
+      if (mm) cm.appendChild(mm);
+      meta.appendChild(cm);
+    } else {
+      meta.appendChild(newEl('span', {
+        class: 'warn',
+        text: ' · 未实测',
+        title: '作者和社区都还没实测过这条，链接能不能用要自己试'
+      }));
+    }
+    if (p.needsProxy) meta.appendChild(newEl('span', { text: ' · 可能需代理' }));
+    a.appendChild(meta);
+
+    const acts = newEl('div', { class: 'acts' });
+    const openBtn = newEl('button', { class: 'act p', text: /keylol\.com/i.test(hostOf(p.url)) ? '打开帖子' : '打开下载页' });
+    openBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.open(p.url, '_blank', 'noopener'); });
+    acts.appendChild(openBtn);
+
+    const copyBtn = newEl('button', { class: 'act', text: '复制链接' });
+    copyBtn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      copyText(p.url).then((ok) => {
+        copyBtn.textContent = ok ? '已复制' : '复制失败';
+        setTimeout(() => { copyBtn.textContent = '复制链接'; }, 1400);
+      });
+    });
+    acts.appendChild(copyBtn);
+
+    let descBox = null;
+    if (p.desc) {
+      descBox = newEl('div', { class: 'desc', text: p.desc });
+      const moreBtn = newEl('button', { class: 'act', text: '说明' });
+      moreBtn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        descBox.classList.toggle('open');
+        moreBtn.textContent = descBox.classList.contains('open') ? '收起说明' : '说明';
+      });
+      acts.appendChild(moreBtn);
+    }
+
+    row.appendChild(a);
+    row.appendChild(acts);
+    if (descBox) row.appendChild(descBox);
+
+    if (p.alt.length) {
+      const alt = newEl('div', { class: 'alt' });
+      alt.appendChild(newEl('span', { text: '备用：' }));
+      p.alt.forEach((u, i) => {
+        alt.appendChild(newEl('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: hostOf(u) || ('备用' + (i + 1)) }));
+      });
+      row.appendChild(alt);
+    }
+    row.appendChild(editor);
+    return row;
+  }
+
+  function paintSide(name, lang, r18) {
+    const ui = S.ui;
+    if (!ui || ui.mode !== 'side') return;
+
+    ui.chip.textContent = lang.length ? `${lang.length + r18.length} 条补丁` : (r18.length ? `${r18.length} 条 R18` : '未收录');
+    ui.chip.className = 'chip' + (lang.length ? '' : (r18.length ? ' r18' : ' none'));
+    toggleR18Tag(!!(lang.length && r18.length));
+
+    clear(ui.body);
+    const mk = (href, text) => newEl('a', { href, target: '_blank', rel: 'noopener noreferrer', text });
+
+    if (!lang.length && !r18.length) {
+      ui.body.appendChild(newEl('div', { class: 'empty', text: `补丁库里暂时没有《${name}》的补丁。` }));
+      const tip = newEl('div', { class: 'empty' });
+      tip.append(mk(DIGEST, '补丁汇总帖'), newEl('span', { text: '　·　' }), mk(FORUM, '其乐汉化版块'));
+      ui.body.appendChild(tip);
+    } else {
+      lang.slice(0, MAX_CARDS).forEach((p) => ui.body.appendChild(sideRow(p)));
+      const shownSide = Math.min(lang.length, MAX_CARDS) + (r18.length ? Math.min(r18.length, MAX_CARDS) : 0);
+      const restSide = lang.length + r18.length - shownSide;
+      if (restSide > 0) {
+        ui.body.appendChild(newEl('div', { class: 'empty', text: `还有 ${restSide} 条未显示` }));
+      }
+      if (r18.length) {
+        const det = newEl('details', { class: 'r18box' });
+        det.appendChild(newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` }));
+        r18.slice(0, MAX_CARDS).forEach((p) => det.appendChild(sideRow(p)));
+        ui.body.appendChild(det);
+      }
+    }
+
+    clear(ui.foot);
+    const r1 = newEl('div', { class: 'ft' });
+    r1.appendChild(newEl('span', { class: 'src', text: dataLines(), title: dataDetail() }));
+    r1.appendChild(newEl('span', { class: 'sp' }));
+    const rf = newEl('button', { class: 'ftswitch', text: '刷新', title: '重新读取补丁数据' });
+    rf.addEventListener('click', (e) => { e.stopPropagation(); render(); });
+    r1.appendChild(rf);
+    r1.appendChild(mk(DIGEST, '汇总帖'));
+    const r2 = newEl('div', { class: 'ft' });
+    const sw = newEl('button', { class: 'ftswitch', text: '角标样式', title: '切回右下角角标' });
+    sw.addEventListener('click', (e) => { e.stopPropagation(); setStyle('pill'); });
+    r2.appendChild(newEl('span', { class: 'sp' }));
+    r2.appendChild(sw);
+    ui.foot.append(r1, r2);
+    applySideState();
+  }
+
+  function toggle(open) {
+    if (!S.ui || S.ui.mode !== 'pill') return;
+    S.open = open;
+    S.ui.panel.classList.toggle('open', open);
+    S.ui.caret.textContent = open ? '▾' : '▴';
+    if (open) {
+      try { sessionStorage.setItem('spb:seen', '1'); } catch (e) { /* ignore */ }
+    }
+  }
+
+  function sourceName() {
+    const m = S.meta || {};
+    return m.manager ? `SteamPatchLibrary v${m.manager}` : 'SteamPatchLibrary（版本未标注）';
+  }
+
+  // 底栏那行：只写「基于谁、哪天的数据」，不写时分，也不写校验码
+  function dataLines() {
+    const m = S.meta || {};
+    return `数据 ${m.upstream || m.manager || '—'}${m.rev ? ' · r' + m.rev : ''}${S.src ? ' · ' + srcLabel(S.src) : ''}`;
+  }
+
+  // 悬停才显示的详细版：多给一个校验码，方便对「是不是真更新了」
+  function dataDetail() {
+    const m = S.meta || {};
+    const parts = [`数据 ${m.upstream || m.manager || '—'}`];
+    if (m.rev) parts.push('r' + m.rev);
+    if (S.src) parts.push(srcLabel(S.src));
+    if (m.built) parts.push(String(m.built).slice(0, 10));
+    return parts.join(' · ');
+  }
+
+  function setPill(kind, text) {
+    S.ui.pill.className = 'pill ' + kind;
+    S.ui.label.textContent = text;
+    S.ui.pill.title = dataDetail();
+  }
+
+  function setChip(text, kind) {
+    S.ui.chip.textContent = text;
+    S.ui.chip.className = 'chip' + (kind ? ' ' + kind : '');
+  }
+
+  function clear(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+
+  /* =========================== 渲染 =========================== */
+  function render() {
+    if (!S.ready) return;
+    const id = S.appid;
+    if (!id) return;
+    const pageName = pageTitle();
+    const slimEntry = S.slim[id];
+    const entry = S.games[id];
+
+    if (!entry && !slimEntry) {
+      // 内置索引可能比线上旧：先问一次在线索引，再决定是不是真的没收录
+      indexLookup(id);
+      if (S.ui && S.ui.mode === 'side') { paintSide(pageName || `APPID ${id}`, [], []); return; }
+      setPill('none', '补丁 · 未收录');
+      setChip('未收录', 'none');
+      toggleR18Tag(false);
+      renderEmpty(id, pageName);
+      return;
+    }
+
+    const name = (entry && entry.n) || (slimEntry && slimEntry[0]) || pageName || `APPID ${id}`;
+    const total = slimEntry ? slimEntry[1] : (entry ? entry.p.length : 0);
+    const hasR18 = slimEntry ? slimEntry[2] > 0 : false;
+
+    if (!entry) {
+      // 只有索引：先给数量和占位，详情异步补上
+      if (S.ui && S.ui.mode === 'side') { paintLoading(name, total, hasR18, 'side'); }
+      else if (!S.ui) { /* build 前不画 */ }
+      else { paintLoading(name, total, hasR18, 'pill'); }
+      ensureDetailFlow(id);
+      return;
+    }
+
+    const list = normPatches(entry.p);
+    const lang = list.filter((p) => p.cat !== 'r18');
+    const r18 = list.filter((p) => p.cat === 'r18');
+
+    if (S.ui && S.ui.mode === 'side') { paintSide(name, lang, r18); return; }
+    if (!S.ui) return;
+
+    if (lang.length) {
+      setPill('ok', `补丁 ${lang.length + r18.length}`);
+      setChip(`${lang.length + r18.length} 条补丁`);
+      toggleR18Tag(r18.length > 0);
+    } else if (r18.length) {
+      toggleR18Tag(false);
+      setPill('r18', `仅 R18 补丁 ${r18.length}`);
+      setChip(`${r18.length} 条 R18`, 'r18');
+    } else if (entry._err) {
+      toggleR18Tag(false);
+      setPill('none', '补丁 · 读取失败');
+      setChip('读取失败', 'none');
+      renderError(id, name, '网络或数据源暂时不通');
+      return;
+    } else if (entry._miss) {
+      toggleR18Tag(false);
+      setPill('none', '补丁 · 数据未同步');
+      setChip('未同步', 'none');
+      renderError(id, name, '数据源里还没有这条记录');
+      return;
+    } else {
+      setPill('none', '汉化 · 无可用条目');
+      setChip('无可用条目', 'none');
+    }
+    renderFound(id, name, lang, r18);
+  }
+
+  // 详情未到时画占位
+  function paintLoading(name, total, hasR18, mode) {
+    if (mode === 'side') {
+      const ui = S.ui;
+      if (!ui || ui.mode !== 'side') return;
+      ui.chip.textContent = `${total} 条补丁`;
+      ui.chip.className = 'chip';
+      toggleR18Tag(hasR18);
+      clear(ui.body);
+      ui.body.appendChild(newEl('div', { class: 'empty', text: `《${name}》共 ${total} 条补丁，正在读取详情…` }));
+      clear(ui.foot);
+      const r1 = newEl('div', { class: 'ft' });
+      r1.appendChild(newEl('span', { class: 'src', text: dataLines(), title: dataDetail() }));
+      r1.appendChild(newEl('span', { class: 'sp' }));
+      const btn = newEl('button', { class: 'ftswitch', text: '刷新', title: '重新读取详情' });
+      btn.addEventListener('click', (e) => { e.stopPropagation(); S.games[S.appid] = null; S.retry = S.retry || {}; S.retry[S.appid] = 0; ensureDetailFlow(S.appid, true); });
+      r1.appendChild(btn);
+      ui.foot.appendChild(r1);
+      applySideState();
+      return;
+    }
+    setPill('ok', `补丁 ${total}`);
+    setChip(`${total} 条补丁`);
+    toggleR18Tag(hasR18);
+    const ui = S.ui;
+    clear(ui.body);
+    ui.body.appendChild(newEl('div', { class: 'sub', text: `《${name}》共 ${total} 条补丁，正在读取详情…` }));
+    renderFoot();
+  }
+
+  function ensureDetailFlow(id, force) {
+    if (!id) return;
+    if (S.loading && S.loading[id] && !force) return;
+    S.loading = S.loading || {};
+    S.loading[id] = true;
+    ensureDetail(id).then((res) => {
+      S.loading[id] = false;
+      if (!res || !res.rows) {
+        // 数据源可能还没同步（CDN 旧桶）：先自动重试，仍没有再明说「未同步」
+        S.detailMiss = S.detailMiss || {}; S.detailMiss[id] = true;
+        if (id === S.appid && S.ready) {
+          if (retryDetail(id)) return;
+          noteDetailMiss(id);
+        }
+        return;
+      }
+      S.retry = S.retry || {}; S.retry[id] = 0;
+      const name = (S.games[id] && S.games[id].n) || (S.slim[id] && S.slim[id][0]) || pageTitle() || `APPID ${id}`;
+      S.games[id] = { n: name, p: toRows(res.rows) };
+      S.src = res.source;
+      S.srcTs = res.ts;
+      const pruned = pruneIngestedMarks(res.rows, id);
+      if (pruned && id === S.appid) toast('已自动清理 ' + pruned + ' 条已入库的本地标记');
+      if (id === S.appid && S.ready) render();
+    }).catch((e) => {
+      S.loading[id] = false;
+      S.games[id] = { n: ((S.slim[id] && S.slim[id][0]) || pageTitle() || ('APPID ' + id)), p: [], _err: String(e) };
+      if (id === S.appid && S.ready) { render(); retryDetail(id); }
+    });
+  }
+
+  // 详情读取失败/没同步时自动重试两次（3s、9s）；界面先显示可重试的失败态
+  function retryDetail(id) {
+    S.retry = S.retry || {};
+    const n = S.retry[id] || 0;
+    if (n >= 2) return false;
+    S.retry[id] = n + 1;
+    setTimeout(() => {
+      if (id !== S.appid || !S.ready) return;
+      delete S.games[id];
+      render();
+    }, n === 0 ? 3000 : 9000);
+    return true;
+  }
+
+  function noteDetailMiss(id) {
+    const name = (S.games[id] && S.games[id].n) || (S.slim[id] && S.slim[id][0]) || pageTitle() || ('APPID ' + id);
+    S.games[id] = { n: name, p: [], _miss: true };
+    if (id === S.appid && S.ready) render();
+  }
+
+  // 内置索引里没有这款游戏：强制拉一次在线索引再试（新入库的游戏不必等脚本更新）
+  function indexLookup(id) {
+    S.lookup = S.lookup || {};
+    if (S.lookup[id]) return;
+    S.lookup[id] = true;
+    refreshIndex(true).then((rec) => {
+      const games = rec && rec.data && rec.data.games;
+      if (games && typeof games === 'object') {
+        Object.keys(games).forEach((k) => { S.slim[k] = games[k]; });
+      }
+      if (id === S.appid && S.ready && (S.games[id] || S.slim[id])) render();
+    }).catch(() => {});
+  }
+
+
+  const OV_KEY = 'spb:ov';
+  function ovAll() { return gmGet(OV_KEY, {}) || {}; }
+  function ovKey(appid, p) { return String(appid || '') + '|' + String(p.url || ''); }
+  function ovGet(k) { return ovAll()[k] || null; }
+  // 本地标记：ok 可打开 / dead 打不开 / bak 备用可用 / alt 原帖有另链 / broken 能下载但补丁失效
+  function markKind(m) {
+    if (!m) return '';
+    if (m.broken || m.dl === 'broken') return 'broken';
+    if (m.bak) return 'bak';
+    if (m.alt) return 'alt';
+    if (m.ok) return 'ok';
+    if (m.dead || m.ok === 0 || m.dl) return 'dead';
+    return '';   // 只存了标题修正，没有「能不能打开」的结论
+  }
+  function cmKind(cm) {
+    if (!cm) return '';
+    if (cm.dl === 'broken') return 'broken';
+    return cm.dl === 'bak' ? 'bak' : (cm.dl === 'alt' ? 'alt' : (cm.dl === 'ok' ? 'ok' : 'dead'));
+  }
+  const SUB_KEY = 'spb:ov-sub';
+  function subAll() { return gmGet(SUB_KEY, {}) || {}; }
+  function subDrop(k) {
+    const subs = subAll();
+    if (subs[k]) { delete subs[k]; gmSet(SUB_KEY, subs); }
+  }
+  function ovSet(k, v) {
+    const all = ovAll();
+    if (v) all[k] = v; else delete all[k];
+    gmSet(OV_KEY, all);
+    if (!v) subDrop(k);
+  }
+  // 只改一部分字段（比如加一条标题修正），已有的结论保留
+  function ovMerge(k, patch) {
+    const all = ovAll();
+    const next = Object.assign({}, all[k] || {}, patch);
+    Object.keys(next).forEach((f) => { if (next[f] === '' || next[f] == null) delete next[f]; });
+    if (Object.keys(next).length) all[k] = next; else delete all[k];
+    gmSet(OV_KEY, all);
+    return next;
+  }
+
+  // 导出本地实测时，判断某条链接是否已经作为社区实测入库（data 行里的 m）
+  function normUrl(u) {
+    return String(u || '').trim().replace(/[?#].*$/, '').replace(/\/+$/, '').toLowerCase();
+  }
+  function communityMark(rows, url) {
+    const n = normUrl(url);
+    const list = (rows && rows.p) || [];
+    // rows.p 既可能是 data/ 里的原始补丁对象（u / m / alts），也可能是 toRows() 出来的数组行
+    const pickUrl = (p) => (Array.isArray(p) ? p[3] : (p && p.u)) || '';
+    const pickMark = (p) => (Array.isArray(p) ? p[8] : (p && p.m)) || null;
+    const pickAlts = (p) => (Array.isArray(p) ? (p[7] || []) : ((p && p.alts) || []));
+    for (let i = 0; i < list.length; i++) {
+      const p = list[i];
+      if (!p) continue;
+      if (normUrl(pickUrl(p)) === n) return pickMark(p);
+      const alts = pickAlts(p);
+      for (let j = 0; j < alts.length; j++) {
+        const a = alts[j];
+        if (normUrl(Array.isArray(a) ? a : (a && a.u)) === n) return pickMark(p);
+      }
+    }
+    return null;
+  }
+
+  // 已入库的本地标记自动清理：数据里的社区结论与本机一致时，删掉本地那条，免得以后重复提交
+  function pruneIngestedMarks(rows, id) {
+    const all = ovAll();
+    const subs = subAll();
+    let n = 0;
+    Object.keys(all).forEach((k) => {
+      const kId = k.slice(0, k.indexOf('|'));
+      if (kId !== String(id)) return;
+      const mine = all[k] || {};
+      const cm = communityMark(rows, k.slice(kId.length + 1));
+      if (!cm) return;
+      // 本地带标题修正时，只有社区标题也一样才清，避免把没提交的修正清掉
+      if (mine.t && String((cm && cm.title) || '') !== String(mine.t)) return;
+      const same = cmKind(cm) === markKind(mine);
+      // 提交过纠错：数据在提交之后重新核对过，就以社区数据为准，本地标记可以清
+      const sub = subs[k];
+      const subAt = sub && String(sub.at || '').slice(0, 10);
+      const rechecked = !!(subAt && cm.checked_at && String(cm.checked_at) >= subAt);
+      if (!same && !rechecked) return;
+      delete all[k];
+      if (subs[k]) delete subs[k];
+      n++;
+    });
+    if (n) { gmSet(OV_KEY, all); gmSet(SUB_KEY, subs); }
+    return n;
+  }
+
+  // 「实测?」一个链接循环：未标 → 可打开 → 打不开 → 备用可用 → 原帖有另链 → 补丁失效 → 未标
+  const CHIP = {
+    ok: { cls: 'mk-ok', text: '✓ 可打开', name: '可打开' },
+    dead: { cls: 'mk-bad', text: '✗ 打不开', name: '打不开' },
+    bak: { cls: 'mk-bak', text: '↗ 备用可用', name: '主链接打不开，备用能打开' },
+    alt: { cls: 'mk-alt', text: '↗ 原帖有另链', name: '原帖里有别的能用的链接' },
+    broken: { cls: 'mk-broken', text: '⊗ 补丁失效', name: '能下载，但补丁已失效' },
+  };
+  function markChip(id, p) {
+    const key = ovKey(id, p);
+    const mark = ovGet(key);
+    const kind = markKind(mark);
+    const c = CHIP[kind];
+    const el = newEl('span', {
+      class: 'mark ' + (c ? c.cls : 'mk-none'),
+      text: c ? c.text : '实测?',
+      title: c
+        ? '你的标记：' + c.name + '（' + new Date(mark.ts).toLocaleDateString() + '）· 点一下切换'
+        : '试过这个下载页？点一下「可打开」，再点「打不开」；有备用链接能打开的点「备用可用」，原帖里另有链接的点「原帖有另链」，下载正常但补丁装了没用的点「补丁失效」',
+    });
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const cur = markKind(ovGet(key));
+      const keep = (ovGet(key) || {}).t ? { t: (ovGet(key) || {}).t } : {};
+      const next = !cur ? Object.assign({ ok: 1, ts: Date.now() }, keep)
+        : cur === 'ok' ? Object.assign({ ok: 0, ts: Date.now() }, keep)
+        : cur === 'dead' ? Object.assign({ bak: 1, ts: Date.now() }, keep)
+        : cur === 'bak' ? Object.assign({ alt: 1, ts: Date.now() }, keep)
+        : cur === 'alt' ? Object.assign({ broken: 1, ts: Date.now() }, keep)
+        : (keep.t ? keep : null);
+      ovSet(key, next);
+      const fresh = markChip(id, p);
+      el.replaceWith(fresh);
+    });
+    return el;
+  }
+
+  // 社区实测后面挂一个「？」：点了按相反结论重建本地标记，方便纠错
+  function editMarkBtn(id, p) {
+    const q = newEl('span', {
+      class: 'qedit',
+      text: '？',
+      title: '不一致？点击修改',
+      style: 'cursor:pointer;font-weight:700;margin-left:1px;color:#ffcb3d',
+    });
+    q.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const m = p && p.mark;
+      const wantOk = !(m && (m.dl === 'ok' || m.dl === 'bak'));
+      ovSet(ovKey(id, p), { ok: wantOk ? 1 : 0, ts: Date.now() });
+      const chip = markChip(id, p);
+      q.replaceWith(chip);
+      toast('已记下你的结论：' + (wantOk ? '可打开' : '打不开') + '（点一下可切换）。提交纠错用菜单「复制我的实测结果」');
+    });
+    return q;
+  }
+
+  // 本机结论和社区不一致时，在标记旁边标出来，提醒可以用「复制我的实测结果」提交纠错
+  function myMismatch(id, p) {
+    const mine = ovGet(ovKey(id, p));
+    const cm = p && p.mark;
+    if (!mine || !cm) return null;
+    if (markKind(mine) === cmKind(cm)) return null;
+    return newEl('span', {
+      class: 'warn',
+      text: '（你的结论：' + CHIP[markKind(mine)].name + '）',
+      title: '和社区实测不一致。提交纠错用菜单「复制我的实测结果」',
+    });
+  }
+
+  function card(p) {
+    const box = newEl('div', { class: 'patch' });
+    const key = ovKey(S.appid, p);
+    const cmTitle = String((p.mark && p.mark.title) || '').trim();
+    const fixLine = newEl('div', { class: 'cfix' });
+    const paintFix = () => {
+      const mine = String((ovGet(key) || {}).t || '').trim();
+      const parts = [];
+      if (cmTitle) parts.push('（社区修正：' + cmTitle + '）');
+      if (mine && mine !== cmTitle) parts.push('（修正：' + mine + '）');
+      fixLine.textContent = parts.join(' ');
+      fixLine.style.display = parts.length ? '' : 'none';
+      fixLine.title = '对这条补丁名字的修正，原题不改';
+    };
+    const nameRow = newEl('div', { class: 'name-row' });
+    nameRow.appendChild(newEl('div', { class: 'name', text: p.name }));
+    const qTitle = newEl('span', { class: 'title-q', text: '？', title: '补丁名不对？点这里改（原题不改，单独显示一行「修正」）' });
+    nameRow.appendChild(qTitle);
+    box.appendChild(nameRow);
+    box.appendChild(fixLine);
+
+    const editor = newEl('div', { class: 'tedit' });
+    editor.style.display = 'none';
+    const tIn = newEl('input', { type: 'text', class: 'tedit-in', maxlength: '120' });
+    tIn.placeholder = '这条补丁正确的名字';
+    const tOk = newEl('button', { class: 'tedit-ok', text: '✔', title: '保存修正（只存本机）' });
+    const tNo = newEl('button', { class: 'tedit-no', text: '×', title: '放弃修改' });
+    editor.appendChild(tIn); editor.appendChild(tOk); editor.appendChild(tNo);
+    box.appendChild(editor);
+    paintFix();
+    qTitle.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (editor.style.display === 'none') {
+        tIn.value = String((ovGet(key) || {}).t || '').trim() || cmTitle || p.name;
+        editor.style.display = '';
+        tIn.focus(); tIn.select();
+      } else {
+        editor.style.display = 'none';
+      }
+    });
+    tNo.addEventListener('click', (e) => { e.stopPropagation(); editor.style.display = 'none'; });
+    tOk.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const t = tIn.value.replace(/\s+/g, ' ').trim().slice(0, 120);
+      if (!t || t === p.name) {
+        ovMerge(key, { t: '' });
+        paintFix(); editor.style.display = 'none';
+        toast('已清除这条修正');
+        return;
+      }
+      ovMerge(key, { t: t });
+      paintFix(); editor.style.display = 'none';
+      toast('已记下修正，原题不改；提交纠错用菜单「复制我的实测结果」');
+    });
+
+    const meta = newEl('div', { class: 'meta' });
+    meta.appendChild(newEl('span', { text: sourceLabel(p.url) }));
+    meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+    meta.appendChild(newEl('span', { text: p.type === 'installer' ? '安装包' : '压缩包' }));
+    if (p.version) {
+      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+      meta.appendChild(newEl('span', { text: p.version }));
+    }
+    if (p.verified) {
+      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+      meta.appendChild(newEl('span', { class: 'ok', text: '✓ 作者实测' }));
+    } else if (p.communityOk) {
+      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+      const cm = newEl('span', { class: 'ok', text: '✓ 社区实测', title: markTitle(p.mark) });
+      cm.appendChild(editMarkBtn(S.appid, p));
+      const mm = myMismatch(S.appid, p);
+      if (mm) cm.appendChild(mm);
+      meta.appendChild(cm);
+    } else if (p.mark && (p.mark.dl || p.mark.post)) {
+      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+      const cm = newEl('span', {
+        class: 'mark ' + markClass(p.mark.dl),
+        text: markPrefix(p.mark.dl) + markText(p.mark),
+        title: markTitle(p.mark),
+      });
+      cm.appendChild(editMarkBtn(S.appid, p));
+      const mm = myMismatch(S.appid, p);
+      if (mm) cm.appendChild(mm);
+      meta.appendChild(cm);
+    } else {
+      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+      meta.appendChild(markChip(S.appid, p));
+    }
+    if (p.needsProxy) {
+      meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
+      meta.appendChild(newEl('span', { class: 'dim', text: '可能需代理' }));
+    }
+    box.appendChild(meta);
+
+    const btns = newEl('div', { class: 'btns' });
+    const open = newEl('button', { class: 'btn primary', text: /keylol\.com/i.test(hostOf(p.url)) ? '打开帖子' : '打开下载页' });
+    open.addEventListener('click', () => window.open(p.url, '_blank', 'noopener'));
+    btns.appendChild(open);
+
+    const copy = newEl('button', { class: 'btn', text: '复制链接' });
+    copy.addEventListener('click', () => {
+      copyText(p.url).then((ok) => {
+        copy.textContent = ok ? '已复制' : '复制失败';
+        setTimeout(() => { copy.textContent = '复制链接'; }, 1400);
+      });
+    });
+    btns.appendChild(copy);
+
+    if (p.desc) {
+      const more = newEl('button', { class: 'btn', text: '说明' });
+      const desc = newEl('div', { class: 'desc', text: p.desc });
+      more.addEventListener('click', () => {
+        desc.classList.toggle('open');
+        more.textContent = desc.classList.contains('open') ? '收起说明' : '说明';
+      });
+      btns.appendChild(more);
+      box.appendChild(btns);
+      box.appendChild(desc);
+    } else {
+      box.appendChild(btns);
+    }
+
+    if (p.alt.length) {
+      const alt = newEl('div', { class: 'alt' });
+      alt.appendChild(newEl('span', { text: '备用：' }));
+      p.alt.forEach((u, i) => {
+        const a = newEl('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: hostOf(u) || `备用${i + 1}` });
+        alt.appendChild(a);
+      });
+      box.appendChild(alt);
+    }
+    return box;
+  }
+
+  function renderFound(id, name, lang, r18) {
+    const ui = S.ui;
+    clear(ui.body);
+
+
+    if (!lang.length && !r18.length) {
+      ui.body.appendChild(newEl('div', { class: 'empty', text: '这条记录里没有可用链接。' }));
+    }
+
+    lang.slice(0, MAX_CARDS).forEach((p) => ui.body.appendChild(card(p)));
+    const shownPill = Math.min(lang.length, MAX_CARDS) + (r18.length ? Math.min(r18.length, MAX_CARDS) : 0);
+    const restPill = lang.length + r18.length - shownPill;
+    if (restPill > 0) {
+      ui.body.appendChild(newEl('div', { class: 'sub', text: `还有 ${restPill} 条补丁未显示` }));
+    }
+
+    if (r18.length) {
+      const det = newEl('details', { class: 'r18box' });
+      det.open = true;
+      const sum = newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` });
+      det.appendChild(sum);
+      r18.slice(0, MAX_CARDS).forEach((p) => det.appendChild(card(p)));
+      ui.body.appendChild(det);
+    }
+    renderFoot();
+  }
+
+  // 详情读取失败 / 数据未同步：不再画成「无补丁」，给一个能重试的失败态
+  function renderError(id, name, why) {
+    const ui = S.ui;
+    clear(ui.body);
+    ui.body.appendChild(newEl('div', { class: 'empty', text: `《${name}》的补丁详情暂时读不到：${why}。` }));
+    const row = newEl('div', { class: 'empty' });
+    const btn = newEl('button', { class: 'ftswitch', text: '重试' });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      S.games[id] = null;
+      S.retry = S.retry || {};
+      S.retry[id] = 0;
+      render();
+    });
+    row.appendChild(btn);
+    ui.body.appendChild(row);
+    renderFoot();
+  }
+
+  function renderEmpty(id, pageName) {
+    const ui = S.ui;
+    clear(ui.body);
+    ui.body.appendChild(newEl('div', { class: 'sub', text: '补丁库里暂时没有这款游戏。' }));
+    if (pageName) ui.body.appendChild(newEl('div', { class: 'sub', text: pageName }));
+
+    // 未收录：直接把游戏名和 APPID 带进反馈页，省得用户再填一遍
+    const qs = '?game=' + encodeURIComponent(pageName || '') + '&appid=' + encodeURIComponent(String(id)) + '&mode=one';
+    const ask = newEl('div', { class: 'empty' });
+    ask.appendChild(newEl('div', { text: '这款游戏其实有汉化？' }));
+    ask.appendChild(newEl('div', {}, [
+      newEl('a', { href: SITE + 'community.html' + qs, target: '_blank', rel: 'noopener noreferrer', text: '提交实测反馈（已带上游戏名和 APPID）' }),
+      newEl('span', { text: '　·　' }),
+      newEl('a', {
+        href: 'https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=' + encodeURIComponent('补丁提交.yml')
+          + '&title=' + encodeURIComponent('补丁：' + (pageName || id)),
+        target: '_blank', rel: 'noopener noreferrer', text: '提交补丁（GitHub 模板）',
+      }),
+    ]));
+    ui.body.appendChild(ask);
+
+    const tip = newEl('div', { class: 'empty' });
+    tip.appendChild(newEl('div', { text: '可以先去这两个地方找：' }));
+    const mk = (href, text) => {
+      const a = newEl('a', { href, target: '_blank', rel: 'noopener noreferrer', text });
+      return a;
+    };
+    tip.appendChild(newEl('div', {}, [mk(DIGEST, '补丁汇总帖'), newEl('span', { text: '　·　' }), mk(FORUM, '其乐汉化版块')]));
+    ui.body.appendChild(tip);
+
+    // 库内同名搜索
+    const box = newEl('div', { class: 'searchbox' });
+    const input = newEl('input', { type: 'text', placeholder: '在库里搜游戏名，例如 巫师' });
+    box.appendChild(input);
+    ui.body.appendChild(box);
+
+    const hits = newEl('div', { class: 'hits' });
+    ui.body.appendChild(hits);
+
+    const run = () => {
+      clear(hits);
+      const q = input.value.trim().toLowerCase();
+      if (q.length < 2) return;
+      const found = [];
+      for (const key in S.slim) {
+        const g = S.slim[key] || [];
+        if (String(g[0] || '').toLowerCase().includes(q)) {
+          found.push({ id: key, name: g[0] || key, count: Number(g[1]) || 0 });
+          if (found.length >= 25) break;
+        }
+      }
+      if (!found.length) {
+        hits.appendChild(newEl('div', { class: 'sub', text: '库里也没有同名游戏。' }));
+        return;
+      }
+      found.forEach((f) => {
+        const row = newEl('div', { class: 'hit', title: `APPID ${f.id}` });
+        row.appendChild(newEl('span', { class: 'nm', text: `${f.name}（${f.id}）` }));
+        row.appendChild(newEl('span', { class: 'cnt', text: `${f.count} 条` }));
+        row.addEventListener('click', () => window.open(`https://store.steampowered.com/app/${f.id}/`, '_blank', 'noopener'));
+        hits.appendChild(row);
+      });
+    };
+    input.addEventListener('input', run);
+    renderFoot();
+  }
+
+  function renderFoot() {
+    const ui = S.ui;
+    clear(ui.foot);
+    const row = newEl('div', { class: 'row' });
+    row.appendChild(newEl('div', { class: 'src', title: dataDetail(), text: dataLines() }));
+    row.appendChild(newEl('div', { class: 'spacer' }));
+    const rf = newEl('button', { class: 'ftswitch', text: '刷新', title: '重新读取补丁详情' });
+    rf.addEventListener('click', (e) => { e.stopPropagation(); S.games[S.appid] = null; S.retry = S.retry || {}; S.retry[S.appid] = 0; ensureDetailFlow(S.appid, true); });
+    row.appendChild(rf);
+    const sw = newEl('button', { class: 'ftswitch', text: '侧栏样式', title: '切换成 Steam 右栏信息块样式' });
+    sw.addEventListener('click', () => setStyle('side'));
+    row.appendChild(sw);
+    ui.foot.appendChild(row);
+  }
+
+
+  /* ===================== 列表页封面标记 ===================== */
+  // 三种样式：chip = 右下小标（默认）；bar = 底部条；ribbon = 右上丝带。off = 关闭。
+  function loadMarkStyle() {
+    try {
+      const v = localStorage.getItem(MARK_KEY);
+      return (v === 'off' || v === 'bar' || v === 'ribbon' || v === 'chip') ? v : 'chip';
+    } catch (e) { return 'chip'; }
+  }
+  function saveMarkStyle(v) { try { localStorage.setItem(MARK_KEY, v); } catch (e) { /* ignore */ } }
+
+  const MARK_CSS = `
+  /* ===== 列表页封面标记（纸片风） ===== */
+  .spb-mark{position:absolute;z-index:6;display:inline-flex;align-items:center;gap:4px;
+    background:#FBF6EA !important;color:#26221C !important;border:1px solid #26221C;border-radius:7px 5px 8px 4px / 5px 8px 4px 7px;
+    padding:2px 6px 2px 5px;font-size:11px;line-height:14px;font-family:KaiTi,STKaiti,"LXGW WenKai",serif;
+    box-shadow:1px 2px 0 rgba(0,0,0,.35);cursor:pointer;text-decoration:none;pointer-events:auto;
+    transform:rotate(-.6deg)}
+  .spb-mark .dot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+  .spb-mark.ok .dot{background:#9BD7A8}
+  .spb-mark.r18 .dot{background:#F5C46B}
+  .spb-mark .g{width:12px;height:12px;flex:none;background:#26221C;
+    -webkit-mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAwIDEwMDAnPjxwYXRoIGQ9J00gODAuOTMgOTIxLjg0IFEgNDguNzggOTE4LjUxIDI0LjM5IDg5NC4xMiBRIDE2LjYzIDg4Ny40NyAxNi42MyA4ODEuOTMgUSAxNi42MyA4NzYuMzkgMzIuNzEgODY4LjA3IFEgNDguNzggODU5Ljc2IDY3LjYzIDgzNS4zNyBRIDE5NC4wMSA2NzEuMjkgMjY4LjI5IDU0My43OSBRIDI4Ny4xNCA1MTMuODYgMjk5LjMzIDUxMy44NiBRIDMwOC4yMCA1MTMuODYgMzA4LjIwIDUzMS4wNCBRIDMwOC4yMCA1NDguMjMgMjU2LjY1IDY1NC4xMCBRIDIwNS4xMCA3NTkuOTggMTMxLjkzIDg3Ni4zOSBRIDExNy41MiA4OTcuNDUgMTA4LjY1IDkwOS42NSBRIDk5Ljc4IDkyMS44NCA4Ni40NyA5MjEuODQgWiBNIDE1Ny40MyA0NjAuNjQgUSA4OC42OSAzOTYuMzQgMTQuNDEgMzQ1LjM0IFEgMC4wMCAzMzUuMzcgMC4wMCAzMjguMTYgUSAwLjAwIDMyMC45NSA4LjMxIDMwNC4zMiBRIDE2LjYzIDI4Ny42OSAyNS41MCAyODcuNjkgUSAzNC4zNyAyODcuNjkgNTQuMzIgMjk5Ljg5IFEgMTA3LjU0IDMyOC43MSAxNjIuOTcgMzcxLjk1IFEgMjE4LjQwIDQxNS4xOSAyMTguNDAgNDI5LjYwIFEgMjE4LjQwIDQ0NC4wMSAyMDMuOTkgNDU4Ljk4IFEgMTg5LjU4IDQ3My45NSAxODEuMjYgNDczLjk1IFEgMTcyLjk1IDQ3My45NSAxNTcuNDMgNDYwLjY0IFogTSAyNTQuOTkgMjQxLjEzIFEgMjA4LjQzIDE4NC41OSAxMjQuMTcgMTA1Ljg4IFEgMTA5Ljc2IDkyLjU3IDExMC44NiA4My4xNSBRIDExMS45NyA3My43MyAxMjIuNTEgNjEuNTMgUSAxMzMuMDQgNDkuMzMgMTQzLjAyIDUwLjQ0IFEgMTUyLjk5IDUxLjU1IDE3NS4xNyA2Ny42MyBRIDE5Ny4zNCA4My43MCAzMDQuODggMTkyLjM1IFEgMzE4LjE4IDIwNi43NiAzMTcuNjMgMjEzLjQxIFEgMzE3LjA3IDIyMC4wNyAzMTAuOTggMjMwLjA0IFEgMzA0Ljg4IDI0MC4wMiAyOTQuOTAgMjQ4Ljg5IFEgMjg0LjkyIDI1Ny43NiAyNzcuMTYgMjU2LjY1IFEgMjY5LjQwIDI1NS41NCAyNTQuOTkgMjQxLjEzIFogTSA3OTQuOTAgMTA0Ljc3IEwgODEwLjQyIDEwMy42NiBRIDgzOC4xNCAxMDMuNjYgODUwLjMzIDEyOS4xNiBRIDg1NS44OCAxMzkuMTQgODU1Ljg4IDE0NS43OSBRIDg1NS44OCAxNTIuNDQgODUwLjMzIDE1OS4wOSBRIDg0NC43OSAxNjUuNzQgODQzLjY4IDE3MC4xOCBRIDc4MS42MCAzNzguNjAgNjU3LjQzIDU2MC40MiBRIDgwMS41NSA3NTIuMjIgOTg3LjgwIDg4NC4xNSBRIDEwMDAuMDAgODkxLjkxIDEwMDAuMDAgOTAwLjIyIFEgMTAwMC4wMCA5MDguNTQgOTc4LjM4IDkyNi4yNyBRIDk1Ni43NiA5NDQuMDEgOTQyLjM1IDk0NC4wMSBRIDkyNy45NCA5NDQuMDEgOTIxLjI5IDkzNy4zNiBRIDc1My44OCA3OTUuNDUgNjE3LjUyIDYxNi45NiBRIDQ5NS41NyA3NzkuOTMgMzY2Ljk2IDg3Ni4zOSBRIDMxNC44NiA5MTUuMTkgMjgxLjYwIDkzMi45MyBRIDI0OC4zNCA5NTAuNjcgMjQzLjM1IDk1MC42NyBRIDIzOC4zNiA5NTAuNjcgMjM4LjM2IDkzOS4wMiBRIDIzOC4zNiA5MjcuMzggMjYzLjg2IDkwNi4zMiBRIDQ0NS42OCA3NTcuNzYgNTc3LjYxIDU2Mi42NCBRIDQ3My4zOSA0MDkuNjUgNDI0LjYxIDI5My4yNCBRIDQwNS43NiAyNDcuNzggNDA1Ljc2IDIzNy44MCBRIDQwNS43NiAyMjcuODMgNDIxLjg0IDIyMS43MyBRIDQzNy45MiAyMTUuNjMgNDQ5LjU2IDIxNS42MyBRIDQ2MS4yMCAyMTUuNjMgNDY4Ljk2IDIzMy4zNyBRIDU0Mi4xMyAzOTEuOTEgNjE2LjQxIDUwMy44OCBRIDcyNy4yNyAzMjIuMDYgNzY2LjA4IDE2Ny45NiBMIDQ0MS4yNCAxODcuOTIgUSA0MzAuMTYgMTg5LjAyIDQyMC4xOCAxODkuMDIgTCA0MDQuNjYgMTg5LjAyIFEgMzg1LjgxIDE4OS4wMiAzNzUuMjggMTc5LjA1IFEgMzY0Ljc1IDE2OS4wNyAzNTQuMjEgMTUxLjMzIFEgMzQzLjY4IDEzMy41OSAzNDMuNjggMTI2Ljk0IFEgMzQzLjY4IDEyMC4yOSAzNDkuMjIgMTIwLjI5IEwgMzU0Ljc3IDEyMC4yOSBRIDQwMy41NSAxMjQuNzIgNDA0LjY2IDEyNC43MiBMIDQxNS43NCAxMjQuNzIgWicgZmlsbD0nIzAwMCcvPjwvc3ZnPg==") center/contain no-repeat;mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAwIDEwMDAnPjxwYXRoIGQ9J00gODAuOTMgOTIxLjg0IFEgNDguNzggOTE4LjUxIDI0LjM5IDg5NC4xMiBRIDE2LjYzIDg4Ny40NyAxNi42MyA4ODEuOTMgUSAxNi42MyA4NzYuMzkgMzIuNzEgODY4LjA3IFEgNDguNzggODU5Ljc2IDY3LjYzIDgzNS4zNyBRIDE5NC4wMSA2NzEuMjkgMjY4LjI5IDU0My43OSBRIDI4Ny4xNCA1MTMuODYgMjk5LjMzIDUxMy44NiBRIDMwOC4yMCA1MTMuODYgMzA4LjIwIDUzMS4wNCBRIDMwOC4yMCA1NDguMjMgMjU2LjY1IDY1NC4xMCBRIDIwNS4xMCA3NTkuOTggMTMxLjkzIDg3Ni4zOSBRIDExNy41MiA4OTcuNDUgMTA4LjY1IDkwOS42NSBRIDk5Ljc4IDkyMS44NCA4Ni40NyA5MjEuODQgWiBNIDE1Ny40MyA0NjAuNjQgUSA4OC42OSAzOTYuMzQgMTQuNDEgMzQ1LjM0IFEgMC4wMCAzMzUuMzcgMC4wMCAzMjguMTYgUSAwLjAwIDMyMC45NSA4LjMxIDMwNC4zMiBRIDE2LjYzIDI4Ny42OSAyNS41MCAyODcuNjkgUSAzNC4zNyAyODcuNjkgNTQuMzIgMjk5Ljg5IFEgMTA3LjU0IDMyOC43MSAxNjIuOTcgMzcxLjk1IFEgMjE4LjQwIDQxNS4xOSAyMTguNDAgNDI5LjYwIFEgMjE4LjQwIDQ0NC4wMSAyMDMuOTkgNDU4Ljk4IFEgMTg5LjU4IDQ3My45NSAxODEuMjYgNDczLjk1IFEgMTcyLjk1IDQ3My45NSAxNTcuNDMgNDYwLjY0IFogTSAyNTQuOTkgMjQxLjEzIFEgMjA4LjQzIDE4NC41OSAxMjQuMTcgMTA1Ljg4IFEgMTA5Ljc2IDkyLjU3IDExMC44NiA4My4xNSBRIDExMS45NyA3My43MyAxMjIuNTEgNjEuNTMgUSAxMzMuMDQgNDkuMzMgMTQzLjAyIDUwLjQ0IFEgMTUyLjk5IDUxLjU1IDE3NS4xNyA2Ny42MyBRIDE5Ny4zNCA4My43MCAzMDQuODggMTkyLjM1IFEgMzE4LjE4IDIwNi43NiAzMTcuNjMgMjEzLjQxIFEgMzE3LjA3IDIyMC4wNyAzMTAuOTggMjMwLjA0IFEgMzA0Ljg4IDI0MC4wMiAyOTQuOTAgMjQ4Ljg5IFEgMjg0LjkyIDI1Ny43NiAyNzcuMTYgMjU2LjY1IFEgMjY5LjQwIDI1NS41NCAyNTQuOTkgMjQxLjEzIFogTSA3OTQuOTAgMTA0Ljc3IEwgODEwLjQyIDEwMy42NiBRIDgzOC4xNCAxMDMuNjYgODUwLjMzIDEyOS4xNiBRIDg1NS44OCAxMzkuMTQgODU1Ljg4IDE0NS43OSBRIDg1NS44OCAxNTIuNDQgODUwLjMzIDE1OS4wOSBRIDg0NC43OSAxNjUuNzQgODQzLjY4IDE3MC4xOCBRIDc4MS42MCAzNzguNjAgNjU3LjQzIDU2MC40MiBRIDgwMS41NSA3NTIuMjIgOTg3LjgwIDg4NC4xNSBRIDEwMDAuMDAgODkxLjkxIDEwMDAuMDAgOTAwLjIyIFEgMTAwMC4wMCA5MDguNTQgOTc4LjM4IDkyNi4yNyBRIDk1Ni43NiA5NDQuMDEgOTQyLjM1IDk0NC4wMSBRIDkyNy45NCA5NDQuMDEgOTIxLjI5IDkzNy4zNiBRIDc1My44OCA3OTUuNDUgNjE3LjUyIDYxNi45NiBRIDQ5NS41NyA3NzkuOTMgMzY2Ljk2IDg3Ni4zOSBRIDMxNC44NiA5MTUuMTkgMjgxLjYwIDkzMi45MyBRIDI0OC4zNCA5NTAuNjcgMjQzLjM1IDk1MC42NyBRIDIzOC4zNiA5NTAuNjcgMjM4LjM2IDkzOS4wMiBRIDIzOC4zNiA5MjcuMzggMjYzLjg2IDkwNi4zMiBRIDQ0NS42OCA3NTcuNzYgNTc3LjYxIDU2Mi42NCBRIDQ3My4zOSA0MDkuNjUgNDI0LjYxIDI5My4yNCBRIDQwNS43NiAyNDcuNzggNDA1Ljc2IDIzNy44MCBRIDQwNS43NiAyMjcuODMgNDIxLjg0IDIyMS43MyBRIDQzNy45MiAyMTUuNjMgNDQ5LjU2IDIxNS42MyBRIDQ2MS4yMCAyMTUuNjMgNDY4Ljk2IDIzMy4zNyBRIDU0Mi4xMyAzOTEuOTEgNjE2LjQxIDUwMy44OCBRIDcyNy4yNyAzMjIuMDYgNzY2LjA4IDE2Ny45NiBMIDQ0MS4yNCAxODcuOTIgUSA0MzAuMTYgMTg5LjAyIDQyMC4xOCAxODkuMDIgTCA0MDQuNjYgMTg5LjAyIFEgMzg1LjgxIDE4OS4wMiAzNzUuMjggMTc5LjA1IFEgMzY0Ljc1IDE2OS4wNyAzNTQuMjEgMTUxLjMzIFEgMzQzLjY4IDEzMy41OSAzNDMuNjggMTI2Ljk0IFEgMzQzLjY4IDEyMC4yOSAzNDkuMjIgMTIwLjI5IEwgMzU0Ljc3IDEyMC4yOSBRIDQwMy41NSAxMjQuNzIgNDA0LjY2IDEyNC43MiBMIDQxNS43NCAxMjQuNzIgWicgZmlsbD0nIzAwMCcvPjwvc3ZnPg==") center/contain no-repeat}
+  .spb-mark .num{font-size:10px;opacity:.85;margin-left:1px;color:#26221C !important}
+  .spb-mark:hover,.spb-mark:focus{background:#FBF6EA !important;color:#26221C !important;text-decoration:none !important}
+  .spb-mark-box{position:absolute;overflow:hidden;pointer-events:none;z-index:5;border-radius:2px}
+  .spb-mark.chip{right:6px;bottom:6px}
+  .spb-mark.bar{left:0;right:0;bottom:0;border-radius:0;border-left:0;border-right:0;border-bottom:0;
+    transform:none;box-shadow:0 -1px 0 rgba(0,0,0,.3);padding:3px 8px;justify-content:center}
+  .spb-mark.ribbon{border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.3);font-size:10px;white-space:nowrap;overflow:hidden}
+  .spb-mark.ribbon.big{font-size:11px}
+  .spb-mark.ribbon .num{font-size:12px;font-weight:700;opacity:1}
+  .spb-mark .spb-inner{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
+  .spb-mark.ribbon .spb-inner{transform:translateY(var(--spb-shift,0px))}
+  .spb-mark.ribbon.tiny{font-size:10px;gap:2px}
+  .spb-mark.ribbon.tiny .num{display:inline;font-size:10px;font-weight:700}
+  .spb-mark.ribbon.compact .g{display:none}
+`;
+  function ensureMarkCss() {
+    if (document.getElementById('spb-mark-css')) return;
+    const st = document.createElement('style');
+    st.id = 'spb-mark-css';
+    st.textContent = MARK_CSS;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  let markBusy = false;
+  function markEntry(id) { return S.slim && S.slim[id]; }
+
+  async function ensureIndexForMarks() {
+    if (Object.keys(S.slim).length) return true;
+    try {
+      const p = await loadSlim();
+      S.meta = p.meta || S.meta;
+      S.slim = p.slim || {};
+      return Object.keys(S.slim).length > 0;
+    } catch (e) { return false; }
+  }
+
+  function markTarget(anchor) {
+    let el = anchor;
+    for (let i = 0; i < 8 && el; i++) {
+      if (el.getAttribute && el.getAttribute('data-ds-appid')) return el;
+      if (el.classList && (el.classList.contains('capsule') || el.classList.contains('search_result_row') ||
+          el.classList.contains('salepreview') || el.classList.contains('wishlist_row') ||
+          el.classList.contains('recommendation_card') || el.classList.contains('store_capsule'))) return el;
+      el = el.parentElement;
+    }
+    const p = anchor.closest && anchor.closest('div');
+    return p || anchor.parentElement;
+  }
+
+  function decorateCapsule(anchor) {
+    ensureMarkCss();
+    const m = /\/app\/(\d+)/.exec(anchor.getAttribute('href') || anchor.href || '');
+    if (!m) return;
+    const id = m[1];
+    const entry = markEntry(id);
+    if (!entry) return;
+    let box = markTarget(anchor);
+    if (!box || box.querySelector('.spb-mark') || box.closest('#spb-root')) return;
+    if (anchor.closest('[data-spb-done]')) return;
+    // 只在「宽扁整行」布局下把标记挪到左侧封面小图；大图卡片保持整卡，避免挂到 hover 时会被替换的图层上
+    const rowCap = anchor.querySelector('.search_capsule');
+    if (rowCap) {
+      box = rowCap;
+    } else {
+      const br0 = box.getBoundingClientRect();
+      const probe = anchor.querySelector('img');
+      if (probe && br0.height > 0) {
+        const ir0 = probe.getBoundingClientRect();
+        const wide = br0.width > br0.height * 1.6;
+        if (wide && ir0.width > 40 && ir0.width < br0.width * 0.55) {
+          const cap = probe.parentElement;
+          if (cap && !cap.closest('#spb-root')) box = cap;
+        }
+      }
+    }
+    const boxRect0 = box.getBoundingClientRect();
+    if (boxRect0.width < 40 || boxRect0.height < 40) return;
+    if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    const cn = Number(entry[1]) || 0, r18 = Number(entry[2]) || 0;
+    if (!cn && !r18) return;
+    const kind = cn ? 'ok' : 'r18';
+    const label = cn ? `${cn}` : `${r18}`;
+    const a = newEl('a', {
+      class: 'spb-mark ' + S.markStyle + ' ' + kind,
+      href: '/app/' + id + '/',
+      title: `${entry[0] || id}：` + (cn ? `汉化补丁 ${cn} 条` : '') + (cn && r18 ? '，' : '') + (r18 ? `R18 补丁 ${r18} 条` : '') + '（点击进入商店页）',
+      'data-spb-mark': id
+    });
+    // 内联定位：站点样式里有 a{position:relative!important} 之类，类选择器压不住
+    a.style.setProperty('position', 'absolute', 'important');
+    a.style.setProperty('z-index', '6', 'important');
+    const _st = S.markStyle;
+    if (_st === 'ribbon') {
+      const W = box.getBoundingClientRect().width;
+      const H = box.getBoundingClientRect().height;
+      const m = Math.min(W, H);
+      if (m < 130) {
+        // 小图：还是折角丝带，但只放「汉」（条数在悬浮提示里）
+        a.classList.add('tiny');
+        if (m < 60) a.classList.add('compact');
+        const T2 = Math.max(22, Math.min(26, Math.round(m * 0.34)));
+        const p2 = Math.max(30, Math.min(46, Math.round(m * 0.55)));
+        const L2 = Math.max(72, Math.round(p2 * 1.6 + T2 * 2));
+        a.style.setProperty('display', 'inline-flex', 'important');
+        a.style.setProperty('align-items', 'center', 'important');
+        a.style.setProperty('justify-content', 'center', 'important');
+        a.style.setProperty('box-sizing', 'border-box', 'important');
+        a.style.setProperty('width', L2 + 'px', 'important');
+        a.style.setProperty('height', T2 + 'px', 'important');
+        a.style.setProperty('padding', '0', 'important');
+        a.style.setProperty('right', Math.round(p2 / 2 - L2 / 2) + 'px', 'important');
+        a.style.setProperty('top', Math.round(p2 / 2 - T2 / 2) + 'px', 'important');
+        a.style.setProperty('left', 'auto', 'important');
+        a.style.setProperty('bottom', 'auto', 'important');
+        a.style.setProperty('transform', 'rotate(45deg)', 'important');
+        a.style.setProperty('--spb-shift', '0px');
+      } else {
+        // 折角丝带：45° 斜跨右上角，切点/厚度/长度按卡片大小算
+        const T = Math.max(20, Math.min(28, Math.round(m * 0.10)));
+        const p = Math.max(40, Math.min(64, Math.round(m * 0.13)));
+        const L = Math.max(86, Math.round(p * 1.6 + T * 2));
+        a.classList.toggle('big', m >= 420);
+        a.style.setProperty('width', L + 'px', 'important');
+        a.style.setProperty('box-sizing', 'border-box', 'important');
+        a.style.setProperty('justify-content', 'center', 'important');
+        a.style.setProperty('padding', '0', 'important');
+        a.style.setProperty('height', T + 'px', 'important');
+        a.style.setProperty('line-height', T + 'px', 'important');
+        a.style.setProperty('top', (Math.round(p / 2) - Math.round(T / 2)) + 'px', 'important');
+        a.style.setProperty('right', (Math.round(p / 2) - Math.round(L / 2)) + 'px', 'important');
+        a.style.setProperty('left', 'auto', 'important');
+        a.style.setProperty('bottom', 'auto', 'important');
+        a.style.setProperty('transform', 'rotate(45deg)', 'important');
+        a.style.setProperty('--spb-shift', '0px');
+      }
+    } else if (_st === 'bar') {
+      a.style.setProperty('left', '0', 'important');
+      a.style.setProperty('right', '0', 'important');
+      a.style.setProperty('bottom', '0', 'important');
+      a.style.setProperty('top', 'auto', 'important');
+      a.style.setProperty('transform', 'none', 'important');
+    } else {
+      a.style.setProperty('right', '6px', 'important');
+      a.style.setProperty('bottom', '6px', 'important');
+      a.style.setProperty('top', 'auto', 'important');
+      a.style.setProperty('left', 'auto', 'important');
+      a.style.setProperty('transform', 'rotate(-.6deg)', 'important');
+    }
+    const inner = newEl('span', { class: 'spb-inner' });
+    inner.appendChild(newEl('span', { class: 'dot' }));
+    inner.appendChild(newEl('span', { class: 'g' }));
+    if (S.markStyle !== 'bar') inner.appendChild(newEl('span', { class: 'num', text: label }));
+    else inner.appendChild(newEl('span', { class: 'num', text: (cn ? `有汉化 · ${cn} 条补丁` : `仅 R18 · ${r18} 条`) }));
+    a.appendChild(inner);
+    try { (box.parentElement || box).setAttribute('data-spb-done', id); } catch (e) {}
+    if (!a.style) { /* noop */ }
+    const cs = window.getComputedStyle(box);
+    if (cs.position === 'static') box.style.position = 'relative';
+    a.addEventListener('click', (ev) => { ev.stopPropagation(); });
+    // 用一层裁剪盒贴住整张卡片；卡片用 image 且足够大时贴住图片
+    const img = anchor.querySelector('img') || box.querySelector('img');
+    const br = box.getBoundingClientRect();
+    let left = 0, top = 0, w = br.width, h = br.height;
+    if (img && S.markStyle !== 'ribbon') {
+      const ir = img.getBoundingClientRect();
+      if (ir.width * ir.height > br.width * br.height * 0.4) {
+        left = ir.left - br.left; top = ir.top - br.top; w = ir.width; h = ir.height;
+      }
+    }
+    const holder = newEl('div', { class: 'spb-mark-box' });
+    holder.style.left = Math.round(left) + 'px';
+    holder.style.top = Math.round(top) + 'px';
+    holder.style.width = Math.round(w) + 'px';
+    holder.style.height = Math.round(h) + 'px';
+    box.appendChild(holder);
+    holder.appendChild(a);
+  }
+
+  function markScan() {
+    if (S.markStyle === 'off') return;
+    if (!/store\.steampowered\.com$/.test(location.hostname)) return;
+    if (appid()) return; // 游戏页交给面板
+    const anchors = document.querySelectorAll('a[href*="/app/"]');
+    if (!anchors.length || markBusy) return;
+    markBusy = true;
+    ensureIndexForMarks().then((ok) => {
+      markBusy = false;
+      if (!ok) return;
+      let n = 0;
+      anchors.forEach((a) => { try { decorateCapsule(a); n++; } catch (e) { /* ignore */ } });
+      if (n && !markObserver) {
+        markObserver = new MutationObserver(() => { if (!markTimer) markTimer = setTimeout(() => { markTimer = 0; markScan(); }, 600); });
+        markObserver.observe(document.body, { childList: true, subtree: true });
+      }
+    }).catch(() => { markBusy = false; });
+  }
+  let markObserver = null, markTimer = 0;
+
+  /* =========================== 设置面板 =========================== */
+  let stUi = null;
+  const SET_CSS = `
+    :host{all:initial}
+    .veil{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2147483001}
+    .box{position:fixed;z-index:2147483002;left:50%;top:22%;transform:translateX(-50%);
+      width:340px;max-width:calc(100vw - 32px);background:#1b2735;color:#c7d5e0;
+      border:1px solid #33465c;border-radius:10px;box-shadow:0 18px 48px rgba(0,0,0,.5);
+      font:13px/1.5 "Microsoft YaHei",system-ui,sans-serif;padding:14px 16px 12px}
+    .hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .hd b{font-size:14px;color:#eaf1fb}
+    .x{background:none;border:0;color:#8fa6bd;font-size:18px;line-height:1;cursor:pointer;padding:2px 4px}
+    .x:hover{color:#eaf1fb}
+    .lbl{font-size:12px;color:#8fa6bd;margin:10px 0 6px}
+    .opt{display:block;width:100%;text-align:left;margin:0 0 6px;padding:7px 10px;cursor:pointer;
+      background:#16212e;border:1px solid #2a3a4d;border-radius:7px;color:#c7d5e0;
+      font:13px/1.4 inherit;position:relative}
+    .opt .d{display:block;font-size:11.5px;color:#7f95ab;margin-top:1px}
+    .opt:hover{border-color:#3d5570}
+    .opt.on{border-color:#ffcb3d;background:#22303f;color:#fff}
+    .opt.on::after{content:"✓";position:absolute;right:10px;top:7px;color:#ffcb3d;font-weight:700}
+    .ft{display:flex;align-items:center;justify-content:space-between;margin-top:12px;border-top:1px solid #263546;padding-top:10px}
+    .hint{font-size:11.5px;color:#7f95ab}
+    .ok{background:#2a6f97;border:1px solid #3d8ab5;color:#fff;border-radius:6px;padding:5px 14px;cursor:pointer;font:13px inherit}
+    .ok:hover{background:#3280ad}
+  `;
+  function openSettings() {
+    if (stUi && stUi.host.isConnected) { stUi.refresh(); return; }
+    const host = document.createElement('div');
+    host.id = 'spb-settings';
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<style>' + SET_CSS + '</style>'
+      + '<div class="veil"></div>'
+      + '<div class="box" role="dialog" aria-label="角标设置">'
+      + '  <div class="hd"><b>角标设置</b><button class="x" title="关闭">×</button></div>'
+      + '  <div class="lbl">页面显示样式</div>'
+      + '  <button class="opt" data-style="pill">角标<span class="d">右下角浮一小条，点开看补丁</span></button>'
+      + '  <button class="opt" data-style="side">侧栏<span class="d">嵌进 Steam 右栏，不挡内容</span></button>'
+      + '  <div class="lbl">列表页封面标记</div>'
+      + '  <button class="opt" data-mark="chip">右下小标<span class="d">默认</span></button>'
+      + '  <button class="opt" data-mark="bar">底部条</button>'
+      + '  <button class="opt" data-mark="ribbon">右上丝带</button>'
+      + '  <button class="opt" data-mark="off">关闭</button>'
+      + '  <div class="ft"><span class="hint">改完立即生效，自动记住</span><button class="ok">完成</button></div>'
+      + '</div>';
+    document.documentElement.appendChild(host);
+
+    const close = () => { try { host.remove(); } catch (e) {} stUi = null; };
+    const refresh = () => {
+      root.querySelectorAll('[data-style]').forEach((b) => b.classList.toggle('on', b.dataset.style === S.style));
+      root.querySelectorAll('[data-mark]').forEach((b) => b.classList.toggle('on', b.dataset.mark === (S.markStyle || 'chip')));
+    };
+    root.querySelector('.veil').addEventListener('click', close);
+    root.querySelector('.x').addEventListener('click', close);
+    root.querySelector('.ok').addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); }, true);
+    root.querySelectorAll('[data-style]').forEach((b) => b.addEventListener('click', () => {
+      if (b.dataset.style !== S.style) setStyle(b.dataset.style);
+      refresh();
+    }));
+    root.querySelectorAll('[data-mark]').forEach((b) => b.addEventListener('click', () => {
+      const v = b.dataset.mark;
+      if (v !== S.markStyle) applyMarkStyle(v);
+      refresh();
+    }));
+    refresh();
+    stUi = { host, refresh };
+  }
+  function applyMarkStyle(v) {
+    v = (v === 'bar' || v === 'ribbon' || v === 'off') ? v : 'chip';
+    S.markStyle = v;
+    saveMarkStyle(v);
+    document.querySelectorAll('.spb-mark').forEach((el) => el.remove());
+    if (v !== 'off') markScan();
+  }
+  try { window.__spbSettings = openSettings; } catch (e) {}
+
+  function cycleMarkStyle() {
+    const order = ['chip', 'bar', 'ribbon', 'off'];
+    const next = order[(order.indexOf(S.markStyle) + 1) % order.length];
+    applyMarkStyle(next);
+    return ({ chip: '右下小标', bar: '底部条', ribbon: '右上丝带', off: '关闭' })[next];
+  }
+
+  /* =========================== 生命周期 =========================== */
+  function detach() {
+    const old = document.getElementById('spb-root');
+    if (old) old.remove();
+    S.ui = null;
+  }
+
+  async function boot() {
+    const id = appid();
+    if (!id) { markScan(); return; }
+    if (S.ready && id === S.appid && S.ui && S.ui.host && S.ui.host.isConnected) {
+      render();
+      return;
+    }
+    S.appid = id;
+    S.ready = false;
+    detach();
+
+    let payload = { meta: {}, slim: {} };
+    try {
+      payload = await loadSlim();
+    } catch (e) {
+      console.warn('[汉化角标] 索引解析失败', e);
+    }
+    S.meta = payload.meta || {};
+    S.slim = payload.slim || {};
+    if (!Object.keys(S.slim).length) return; // 没有索引就不打扰
+
+    S.ready = true;
+    build();
+    render();
+
+    // 后台拉一次线上索引：补上内置索引之后新入库的游戏（不阻塞首屏）
+    refreshIndex().then((rec) => {
+      if (!rec || !rec.data) return;
+      const games = rec.data.games;
+      if (games && typeof games === 'object') {
+        Object.keys(games).forEach((k) => { S.slim[k] = games[k]; });
+      }
+      if (rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
+      S.src = rec.source;
+      if (S.ready) render();
+    }).catch(() => {});
+
+    let seen = false;
+    try { seen = sessionStorage.getItem('spb:seen') === '1'; } catch (e) { /* ignore */ }
+    if (!seen && S.ui && S.ui.pill && S.ui.pill.classList.contains('ok')) toggle(true);
+  }
+
+
+  // Steam 是单页应用：地址变化时重建
+  let lastHref = location.href;
+  function watch() {
+    setInterval(() => {
+      if (location.href === lastHref) return;
+      lastHref = location.href;
+      if (appid()) setTimeout(boot, 300);
+      else { detach(); markScan(); }
+    }, 800);
+  }
+
+  try {
+    if (typeof GM_registerMenuCommand === 'function') {
+      const needPage = (fn) => () => {
+        if (!appid()) { toast('先打开一个 Steam 游戏页再用这个功能'); return; }
+        try { fn(); } catch (e) { toast('操作失败：' + (e && e.message || e)); }
+      };
+
+      GM_registerMenuCommand('提交实测反馈（打开社区页）', () => window.open(SITE + 'community.html', '_blank'));
+      GM_registerMenuCommand('复制我的实测结果', async () => {
+        const all = ovAll();
+        const keys = Object.keys(all);
+        if (!keys.length) { toast('本地还没有实测记录：先在面板里点「实测?」标记'); return; }
+        // 面板没初始化时（比如在非游戏页点菜单），先把索引读进来，才能判断哪些游戏库里根本没有
+        if (!Object.keys(S.slim).length) {
+          try {
+            const payload = await loadSlim();
+            S.meta = payload.meta || S.meta;
+            S.slim = payload.slim || {};
+          } catch (e) { /* 索引读不到就不做「库里有没有」判断 */ }
+        }
+        const byApp = {};
+        keys.forEach((k) => {
+          const id = k.slice(0, k.indexOf('|'));
+          (byApp[id] = byApp[id] || []).push(k);
+        });
+        const apps = Object.keys(byApp);
+        toast('正在联网核对哪些已经入库…', { sticky: true });
+        const t0 = Date.now();
+        const tick = setInterval(() => {
+          const el = document.getElementById('spb-toast');
+          if (el) el.textContent = '正在联网核对哪些已经入库…（' + Math.round((Date.now() - t0) / 1000) + ' 秒）';
+        }, 1000);
+        const stopTick = () => clearInterval(tick);
+        const show = (msg, ms) => { stopTick(); toast(msg, { ms: ms || 3600 }); };
+
+        try {
+          // 必须强制刷新：缓存里可能是入库前的旧细节，没有 m 字段，会导致重复导出
+          // 20 秒上限：网络卡住时不至于让弹窗一直挂着
+          const items = await Promise.race([
+            Promise.all(apps.map((id) => ensureDetail(id, true)
+              .then((r) => ({ id, rows: (r && r.rows) || null, fresh: !!(r && r.source !== 'cache') }))
+              .catch(() => ({ id, rows: null, fresh: false })))),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('deadline')), 20000)),
+          ]);
+          const stale = items.filter((x) => !x.fresh).map((x) => x.id);
+          if (stale.length) {
+            show('联网核对失败（' + stale.length + ' 个游戏没刷新到最新数据），这次不导出。换个网络再试，或去社区页手动填。', 4200);
+            return;
+          }
+          const rowsBy = {};
+          items.forEach((x) => { rowsBy[x.id] = x.rows; });
+          let pruned = 0;
+          apps.forEach((id) => { pruned += pruneIngestedMarks(rowsBy[id], id); });
+
+          const picked = {};
+          let skipped = 0;
+          let orphan = 0;
+          Object.keys(ovAll()).forEach((k) => {
+            const id = k.slice(0, k.indexOf('|'));
+            const url = k.slice(id.length + 1);
+            const mine = all[k] || {};
+            // 库里没有这款游戏：提交了也入不了库，先不导出，提示用户走「提交补丁」
+            if (Object.keys(S.slim).length && !S.slim[id] && !rowsBy[id]) {
+              orphan++;
+              return;
+            }
+            const cm = communityMark(rowsBy[id], url);
+            const mt = String(mine.t || '').trim();
+            const cmT = String((cm && cm.title) || '').trim();
+            // 已经作为社区实测入库、结论一致、标题修正也一致：不再导出
+            if (cm && cmKind(cm) === markKind(mine) && (!mt || mt === cmT)) { skipped++; return; }
+            const kind = markKind(mine);
+            const rec = { checked_at: new Date(mine.ts || Date.now()).toISOString().slice(0, 10) };
+            if (kind) rec.dl = kind;
+            if (mt) rec.title = mt;
+            picked[k] = rec;
+          });
+          const extra = pruned ? ('，顺手清理 ' + pruned + ' 条已入库的') : '';
+          const orphanTip = orphan ? ('，跳过 ' + orphan + ' 条（游戏没收录，先去「提交补丁」）') : '';
+          const n = Object.keys(picked).length;
+          if (!n) {
+            if (pruned) show('已清理 ' + pruned + ' 条已入库的本地标记，没有需要再提交的');
+            else if (orphan) show('这 ' + orphan + ' 条的游戏补丁库还没收录，没法作为实测入库；想补游戏请走「提交补丁」', 4200);
+            else show(skipped ? '本地 ' + skipped + ' 条标记都已经入库，不用再提交' : '没有可提交的实测结果');
+            return;
+          }
+          const txt = JSON.stringify({ v: 1, at: new Date().toISOString(), marks: picked }, null, 1);
+          copyText(txt).then((ok) => {
+            if (ok) {
+              const subs = subAll();
+              const at = new Date().toISOString();
+              Object.keys(picked).forEach((k) => { subs[k] = { at: at, dl: picked[k].dl }; });
+              gmSet(SUB_KEY, subs);
+            }
+            show(ok
+              ? ('已复制 ' + n + ' 条' + (skipped ? '，跳过已入库 ' + skipped + ' 条' : '') + extra + orphanTip + '，粘贴到社区页即可')
+              : '复制失败：浏览器拦了剪贴板，请改用社区页手动填写', 3600);
+          });
+        } catch (e) {
+          show(e && e.message === 'deadline'
+            ? '联网核对超时（20 秒没有结果），这次没导出；网络恢复后再点一次'
+            : ('核对失败：' + (e && e.message || e)), 4200);
+        } finally {
+          stopTick();
+        }
+      });
+
+      GM_registerMenuCommand('打开其乐汉化汇总帖', () => window.open(DIGEST, '_blank'));
+      GM_registerMenuCommand('重新渲染角标', needPage(() => {
+        detach(); S.appid = null; boot(); toast('已重新渲染');
+      }));
+      GM_registerMenuCommand('设置（显示样式 / 封面标记）', () => openSettings());
+      GM_registerMenuCommand('刷新补丁数据', needPage(() => {
+        try { gmSet(CACHE_INDEX, null); } catch (e) {}
+        S.games = {}; S.src = null;
+        refreshIndex().then((rec) => {
+          if (rec && rec.data && rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
+          render(); toast('已刷新补丁数据');
+        }).catch(() => toast('刷新失败：网络或数据源不可用'));
+        if (S.appid) ensureDetailFlow(S.appid, true);
+      }));
+      GM_registerMenuCommand('清除数据缓存', needPage(() => {
+        try {
+          for (let i = 0; i < 256; i++) gmSet('spb:d:b' + i, null);
+          gmSet(CACHE_INDEX, null); gmSet(CACHE_META, null);
+        } catch (e) {}
+        S.games = {}; S.src = null; render();
+        toast('已清除缓存，下拉详情会重新读取');
+      }));
+    }
+  } catch (e) { /* ignore */ }
+
+  boot();
+  watch();
+  setInterval(markScan, 2500);
+  markScan();
+})();
