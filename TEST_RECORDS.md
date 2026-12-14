@@ -4,7 +4,7 @@
 
 补丁下载页的实际可用性记录。作者自己试过的、社区反馈并被采纳的都在这里，面板上的「作者实测 / 社区实测」就是逐条对应这张表。
 
-数据来自 `data/`（补丁库 1.2.8 · r23），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
+数据来自 `data/`（补丁库 1.2.8 · r24），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
 
 共 56 款游戏、108 条补丁实测：作者实测 9 条，社区反馈 99 条；其中 0 条两条都在，合并成一行。
 
@@ -17,7 +17,7 @@
 <tbody>
 <tr><td rowspan="2" align="center">Knights of Pen and Paper +1 Edition</td><td rowspan="2" align="center"></td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/231740/">商店页</a><br><sub>231740</sub></td><td>Knights of Pen and Paper +1 Edition 汉化补丁</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
 <tr><td>Knights of Pen and Paper +1 Edition 简中汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
-<tr><td rowspan="2" align="center">Warhammer: End Times - Vermintide</td><td rowspan="2" align="center"></td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/235540/">商店页</a><br><sub>235540</sub></td><td>《战锤：末世鼠疫》LMAO汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
+<tr><td rowspan="2" align="center">Warhammer: End Times - Vermintide</td><td rowspan="2" align="center"></td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/235540/">商店页</a><br><sub>235540</sub></td><td>《战锤：末世鼠疫》LMAO汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-broken.png" height="20" alt="能下载，但补丁已失效"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
 <tr><td>战锤：末世鼠疫1 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
 <tr><td rowspan="2" align="center">Knights of Pen and Paper 2</td><td rowspan="2" align="center"></td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/310060/">商店页</a><br><sub>310060</sub></td><td>《骑士经理2》v2.5b31神洛汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
 <tr><td>骑士经理2（Knights of Pen and Paper 2） 汉化补丁<br><img src="docs/badges/verdict-title.png" height="20" alt="标题修正"> Knights of Pen &amp; Paper 2（骑士经理2）正版汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
