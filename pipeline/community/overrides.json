@@ -553,10 +553,10 @@
       "issue": 33
     },
     "235540|http://pan.baidu.com/s/1eQnsVNO": {
-      "dl": "ok",
+      "dl": "broken",
       "checked_at": "2026-12-14",
       "origin": "issue",
-      "issue": 33
+      "issue": 35
     },
     "235540|https://keylol.com/t1053790-1-1": {
       "dl": "ok",
