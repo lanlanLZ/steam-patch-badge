@@ -532,6 +532,113 @@
       "checked_at": "2026-12-13",
       "origin": "issue",
       "issue": 29
+    },
+    "381210|http://page93.ctfile.com/shared/folder_16819143_3b288cf1/": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "381210|http://pan.baidu.com/s/1pLVb5k3": {
+      "dl": "ok",
+      "title": "《黎明杀机》3DM轩辕汉化组简体中文汉化补丁v2.0",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "326460|https://keylol.com/t1056218-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "235540|http://pan.baidu.com/s/1eQnsVNO": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "235540|https://keylol.com/t1053790-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "552500|https://keylol.com/t1053550-1-1": {
+      "dl": "ok",
+      "title": "《战锤：末世鼠疫2》（Warhammer: Vermintide 2）简中文本修正补丁（仅限mod服务器）",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "310060|http://page93.ctfile.com/fs/Jz9161313531": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "310060|http://pan.baidu.com/s/1midgAaG": {
+      "dl": "ok",
+      "title": "Knights of Pen & Paper 2（骑士经理2）正版汉化补丁",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "231740|https://keylol.com/t1055929-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "231740|http://pan.baidu.com/s/1c21K6yO": {
+      "dl": "dead",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "278360|https://keylol.com/t1055528-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "4243940|https://keylol.com/t1053349-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "334850|https://keylol.com/t1054868-1-1": {
+      "dl": "ok",
+      "title": "《1931: Scheherazade at the Library of Pergamum》简中汉化补丁+修复整合包",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "2461990|https://keylol.com/t1054995-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "466500|https://keylol.com/t1055267-1-1": {
+      "dl": "ok",
+      "title": "《35MM》官方繁体中文移植补丁（文本取自 NS 版官方）",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "989040|https://keylol.com/t1055379-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
+    },
+    "726340|https://keylol.com/t1055581-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-14",
+      "origin": "issue",
+      "issue": 33
     }
   },
   "note": "社区浮层。marks 给上游已有的补丁标实测/改标题，adds 收上游还没有的新补丁；构建时先读 SteamPatchLibrary 的原始数据，再并 adds、盖 marks，上游更新不会动这个文件。",
