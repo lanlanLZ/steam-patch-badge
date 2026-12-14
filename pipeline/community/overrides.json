@@ -536,5 +536,18 @@
   },
   "note": "社区浮层。marks 给上游已有的补丁标实测/改标题，adds 收上游还没有的新补丁；构建时先读 SteamPatchLibrary 的原始数据，再并 adds、盖 marks，上游更新不会动这个文件。",
   "schema": 1,
-  "adds": {}
+  "adds": {
+    "5067360|https://steamcommunity.com/sharedfiles/filedetails/?id=3819953254": {
+      "url": "https://steamcommunity.com/sharedfiles/filedetails/?id=3819953254",
+      "title": "《谢谢你，巴士司机》汉化补丁包（v1.3）",
+      "cat": "language",
+      "type": "archive",
+      "name": "Thank You Bus Driver",
+      "desc": "来源：MaeNiko",
+      "source": "MaeNiko",
+      "at": "2026-12-14",
+      "origin": "issue",
+      "issue": 31
+    }
+  }
 }
