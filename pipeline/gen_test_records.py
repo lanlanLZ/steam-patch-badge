@@ -22,6 +22,8 @@ OUT = os.path.join(ROOT, 'TEST_RECORDS.md')
 def result_text(m):
     post = (m or {}).get('post')
     dl = (m or {}).get('dl')
+    if dl == 'broken' or post == 'broken':
+        return '能下载，但补丁已失效'
     if dl == 'bak' or post == 'bak':
         return '主链接打不开，备用链接可用'
     if dl == 'alt' or post == 'alt':
@@ -61,6 +63,7 @@ BADGES = {
     '可打开': 'docs/badges/verdict-ok-open.png',
     '下载页能打开': 'docs/badges/verdict-ok-page.png',
     '能下载': 'docs/badges/verdict-ok-download.png',
+    '能下载，但补丁已失效': 'docs/badges/verdict-broken.png',
     '打不开': 'docs/badges/verdict-bad.png',
 }
 
@@ -68,6 +71,7 @@ BADGES = {
 def badge_img(res, extra):
     path = BADGES.get(res) or ('docs/badges/verdict-bak.png' if '备用' in res
                                else 'docs/badges/verdict-alt.png' if '原帖' in res
+                               else 'docs/badges/verdict-broken.png' if '补丁失效' in res
                                else 'docs/badges/verdict-bad.png' if '打不开' in res
                                else 'docs/badges/verdict-ok-download.png')
     return '<img src="%s" height="20" alt="%s">' % (path, res)

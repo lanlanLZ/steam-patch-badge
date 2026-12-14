@@ -44,7 +44,7 @@
 <div class="wrap">
   <header>
     <h1 style="display:flex;align-items:center;gap:10px"><img src="docs/logo/icon-48.png" width="28" height="28" alt="" style="border-radius:6px">提交实测结果</h1>
-    <p class="sub">点过某个补丁的下载页？把结果填在这，下一个人就能少踩一次坑。打不开、备用链接能开、原帖里另有可用链接，都算独立的结果。</p>
+    <p class="sub">点过某个补丁的下载页、或者装上试过？把结果填在这，下一个人就能少踩一次坑。打不开、备用链接能开、原帖里另有可用链接、能下载但补丁失效，都算独立的结果。</p>
   </header>
 
   <div class="card">
@@ -72,6 +72,7 @@
         <label><input type="radio" name="res" value="备用链接能打开"> 打不开，但补丁的备用链接能打开</label>
         <label><input type="radio" name="res" value="原帖里有另链"> 打不开，但原帖里有别的能用的链接</label>
         <label><input type="radio" name="res" value="能下载但不能装"> 能下载但装不上</label>
+        <label><input type="radio" name="res" value="能下载，但补丁失效"> 能下载，但补丁已失效（装了没用 / 版本对不上）</label>
       </div>
 
       <label for="fix">标题修正（可选）</label>
@@ -104,10 +105,11 @@
       <li>下载页打不开，但补丁自带「备用」链接能开：选第三项。</li>
       <li>下载页打不开，但原帖里还有别的链接能用：选第四项，并在补充说明里写清是哪条。</li>
       <li>能下载但装不上：选第五项，写清卡在哪一步。</li>
+      <li>下载正常，但补丁装上没用：选第六项，写清是版本对不上、装了还是英文，还是进游戏就崩。</li>
       <li><b>名字不对</b>：面板里的补丁名其实是别的（比如日配包被当汉化补丁），在「标题修正」里填正确的名字，原题不改，会单独显示「社区修正」。</li>
       <li><b>一次标了好几条</b>：在脚本里逐条点「实测?」标完，菜单「复制我的实测结果」，切到上面的「多条补丁」粘贴，游戏和结果都不用再填。</li>
     </ol>
-    <p class="note" style="margin-top:14px">只需要下载页的实际状态，不用上传补丁文件，也不要提交网盘账号。</p>
+    <p class="note" style="margin-top:14px">只需要下载页的实际状态和补丁装上后的效果，不用上传补丁文件，也不要提交网盘账号。</p>
   </div>
 
   <footer>

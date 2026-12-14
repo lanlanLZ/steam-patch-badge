@@ -34,6 +34,8 @@ AMBER = "#F5C46B"
 AMBER_T = "#B98423"
 PINK = "#F4A6B0"
 PINK_T = "#B5475A"
+PURPLE = "#C9A7F5"
+PURPLE_T = "#7442B8"
 
 MAX_GAMES = 11
 W, H = 1200, 760  # 与统计图同尺寸
@@ -41,6 +43,8 @@ W, H = 1200, 760  # 与统计图同尺寸
 
 def result_kind(m: dict) -> str:
     post, dl = (m or {}).get("post"), (m or {}).get("dl")
+    if dl == "broken" or post == "broken":
+        return "broken"
     if dl == "bak" or post == "bak":
         return "bak"
     if dl == "alt" or post == "alt":
@@ -138,7 +142,7 @@ def svg(data: dict) -> str:
 
         x = 716
         for kind, col, txt in (("ok", GREEN, GREEN_T), ("bak", AMBER, AMBER_T),
-                               ("alt", BLUE, BLUE_T), ("bad", PINK, PINK_T)):
+                               ("alt", BLUE, BLUE_T), ("broken", PURPLE, PURPLE_T), ("bad", PINK, PINK_T)):
             n = e["kinds"].get(kind, 0)
             if not n:
                 continue

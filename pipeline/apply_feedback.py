@@ -14,7 +14,7 @@
 
 合并规则：
   - key 形如 "<appid>|<url>"，appid 必须是数字，url 必须是 http(s)
-  - post / dl 只接受 ok / open_only / dead，其它（含空）忽略该字段
+  - post / dl 只接受 ok / open_only / dead / alt / bak / broken，其它（含空）忽略该字段
   - 已有记录只覆盖本次给出的字段，不删旧字段；更新时记 checked_at=今天、origin="issue"
   - aliases 不动
 
@@ -33,7 +33,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OVERRIDES = os.path.join(HERE, 'community', 'overrides.json')
-ALLOWED = {'ok', 'open_only', 'dead', 'alt', 'bak'}
+ALLOWED = {'ok', 'open_only', 'dead', 'alt', 'bak', 'broken'}
 KEY_RE = re.compile(r'^(\d+)\|(https?://\S+)$')
 CATS = ('language', 'r18', 'other')
 PKG_TYPES = ('archive', 'installer')
@@ -76,6 +76,8 @@ def normalize_marks(payload, single_key=None):
             if val in ALLOWED:
                 clean[field] = val
         # 脚本旧版导出的是本地存储格式 {ok: 1|0, ts}：ok 表示下载页能打开
+        if not clean and mark.get('broken'):
+            clean['dl'] = 'broken'
         if not clean and mark.get('bak'):
             clean['dl'] = 'bak'
         if not clean and mark.get('alt'):

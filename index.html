@@ -131,7 +131,7 @@
     <p class="sub">一个油猴脚本：在 Steam 商店页右下角显示这款游戏有没有汉化补丁、去哪下载。补丁文件不存本仓库，也不经本项目转发。</p>
 
     <div class="cta">
-      <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装联网版（4.4.9）</a>
+      <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装联网版（4.4.11）</a>
       <a class="btn" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js">安装离线版（3.6.0）</a>
       <a class="btn ghost" href="#install">安装说明</a>
       <a class="btn ghost" href="https://github.com/lanlanLZ/steam-patch-badge">GitHub 仓库</a>
@@ -222,7 +222,19 @@
       <thead><tr><th>版本</th><th>日期</th><th>说明</th><th>安装</th></tr></thead>
       <tbody>
         <tr>
-          <td class="num"><span class="tag">当前</span> 4.4.9（联网版）</td>
+          <td class="num"><span class="tag">当前</span> 4.4.11（联网版）</td>
+          <td class="num">2026-12-14</td>
+          <td>实测新增「补丁失效」：下载正常、但补丁装上没用（版本不符 / 装了无效）单独标紫色，和「打不开」「装不上」分开；实测的点击循环、？说明、反馈选项同步成五类</td>
+          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装</a></td>
+        </tr>
+        <tr>
+          <td class="num">4.4.10（联网版）</td>
+          <td class="num">2026-12-14</td>
+          <td>修「补丁时有时无」：详情读取失败不再画成「无补丁」，显示「读取失败」并自动重试；内置索引没有的游戏会自动拉线上索引补上</td>
+          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装</a></td>
+        </tr>
+        <tr>
+          <td class="num">4.4.9（联网版）</td>
           <td class="num">2026-12-11</td>
           <td>数据在线更新，装一次就够；作者/社区实测分开显示。实测分「可打开 / 打不开 / 备用可用 / 原帖有另链」四种，颜色依次是绿/红/黄/蓝；角标点开再点一下即可收起</td>
           <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装</a></td>
@@ -267,7 +279,7 @@
     <p class="lead">补丁库里的下载页会失效，有的还要登录。你试过之后留一条记录，下一个人就能少踩一次坑。</p>
     <div class="card">
       <h3 style="margin:0 0 6px">两条路，任选</h3>
-      <p><b>在脚本里标</b>：面板里每条补丁的「实测?」点一下＝可打开，再点＝打不开，再点＝备用可用、原帖有另链，走完一圈回到未标。标记存在本地，菜单里「复制我的实测结果」会把它们打包成一段 JSON。</p>
+      <p><b>在脚本里标</b>：面板里每条补丁的「实测?」点一下＝可打开，再点＝打不开，再点＝备用可用、原帖有另链、能下载但补丁失效，走完一圈回到未标。标记存在本地，菜单里「复制我的实测结果」会把它们打包成一段 JSON。</p>
       <p style="margin-top:8px"><b>在网页里交</b>：打开 <a href="community.html">提交实测</a>，填游戏和结果，会带着模板跳到 GitHub issue；没有 GitHub 账号可以点「复制内容」贴到其乐帖或群里。</p>
       <p style="margin-top:14px">
         <a class="btn primary" href="community.html">去提交实测</a>
@@ -280,7 +292,7 @@
     <h2>数据与隐私</h2>
     <div class="grid g2">
       <div class="card"><h3>数据来源</h3><p>补丁索引来自 SteamPatchLibrary（作者 Grandisoft）。脚本内只带精简索引，点开面板才按游戏拉取详情。</p></div>
-      <div class="card"><h3>什么会被上传</h3><p>只有实测标记：补丁键、结论（可打开 / 打不开 / 备用可用 / 原帖有另链）、标题修正、时间和脚本版本。不含账号、Cookie、浏览记录。</p></div>
+      <div class="card"><h3>什么会被上传</h3><p>只有实测标记：补丁键、结论（可打开 / 打不开 / 备用可用 / 原帖有另链 / 补丁失效）、标题修正、时间和脚本版本。不含账号、Cookie、浏览记录。</p></div>
       <div class="card"><h3>断网也能用吗</h3><p>能看「有几条」，详情需要联网；拉取失败会在面板里提示，可点底栏「刷新」重试。</p></div>
       <div class="card"><h3>不喜欢的部分</h3><p>脚本可随时在篡改猴里禁用/删除；数据缓存可用菜单里的「清除数据缓存」清掉。</p></div>
     </div>

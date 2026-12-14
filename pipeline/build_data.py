@@ -373,7 +373,7 @@ def build(games, ov, version, prev_flags=None):
     index = {'schema': SCHEMA, 'upstream': version, 'built': meta['built'],
              'counts': meta['counts'], 'games': {}}
     details = {}
-    mark_stat = {'unknown': 0, 'ok': 0, 'open_only': 0, 'dead': 0}
+    mark_stat = {'unknown': 0, 'ok': 0, 'open_only': 0, 'dead': 0, 'broken': 0}
     for appid, g in games.items():
         index['games'][appid] = {
             'n': g['n'],

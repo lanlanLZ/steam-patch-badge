@@ -364,8 +364,19 @@
     if (m && m.dl === 'alt') {
       return reason ? '社区实测：原帖里另有可用链接（' + reason + '）' : '社区实测：原帖里另有可用链接';
     }
+    if (m && m.dl === 'broken') {
+      return reason ? '社区实测：能下载，但补丁已失效（' + reason + '）' : '社区实测：能下载，但补丁已失效';
+    }
     const why = reason.replace(/^(打不开|装不上)[：:]\s*/, '');
     return why ? '社区实测：打不开（' + why + '）' : '社区实测：打不开';
+  }
+
+  // 社区实测的显示色与符号：备用/另链是「换个链接还能下」，补丁失效是「下到了但用不了」
+  function markClass(dl) {
+    return dl === 'bak' ? 'mk-bak' : dl === 'alt' ? 'mk-alt' : dl === 'broken' ? 'mk-broken' : 'mk-bad';
+  }
+  function markPrefix(dl) {
+    return (dl === 'alt' || dl === 'bak') ? '↗ ' : dl === 'broken' ? '⊗ ' : '✗ ';
   }
 
   function markTitle(m) {
@@ -470,6 +481,7 @@
     .mark.mk-bad { color: #f87171; }
     .mark.mk-bak { color: #fbbf24; }
     .mark.mk-alt { color: #60a5fa; }
+    .mark.mk-broken { color: #c084fc; }
     .ok { color: #4ade80; }
     .chip.r18 { background: rgba(251, 191, 36, .15); color: #fcd34d; border-color: rgba(251, 191, 36, .3); }
     .chip.tag { font-size: 9.5px; padding: 1px 5px; letter-spacing: .3px; }
@@ -848,8 +860,8 @@
       meta.appendChild(cm);
     } else if (p.mark) {
       const cm = newEl('span', {
-        class: 'mark ' + (p.mark.dl === 'bak' ? 'mk-bak' : (p.mark.dl === 'alt' ? 'mk-alt' : 'mk-bad')),
-        text: ' · ' + ((p.mark.dl === 'alt' || p.mark.dl === 'bak') ? '↗ ' : '✗ ') + markText(p.mark),
+        class: 'mark ' + markClass(p.mark.dl),
+        text: ' · ' + markPrefix(p.mark.dl) + markText(p.mark),
         title: markTitle(p.mark)
       });
       cm.appendChild(editMarkBtn(S.appid, p));
@@ -1168,16 +1180,21 @@
   function ovAll() { return gmGet(OV_KEY, {}) || {}; }
   function ovKey(appid, p) { return String(appid || '') + '|' + String(p.url || ''); }
   function ovGet(k) { return ovAll()[k] || null; }
-  // 本地标记三种：ok 可打开 / dead 打不开 / alt 打不开但原帖里有别的能用的链接
+  // 本地标记：ok 可打开 / dead 打不开 / bak 备用可用 / alt 原帖有另链 / broken 能下载但补丁失效
   function markKind(m) {
     if (!m) return '';
+    if (m.broken || m.dl === 'broken') return 'broken';
     if (m.bak) return 'bak';
     if (m.alt) return 'alt';
     if (m.ok) return 'ok';
     if (m.dead || m.ok === 0 || m.dl) return 'dead';
     return '';   // 只存了标题修正，没有「能不能打开」的结论
   }
-  function cmKind(cm) { return cm && cm.dl === 'bak' ? 'bak' : (cm && cm.dl === 'alt' ? 'alt' : (cm && cm.dl === 'ok' ? 'ok' : 'dead')); }
+  function cmKind(cm) {
+    if (!cm) return '';
+    if (cm.dl === 'broken') return 'broken';
+    return cm.dl === 'bak' ? 'bak' : (cm.dl === 'alt' ? 'alt' : (cm.dl === 'ok' ? 'ok' : 'dead'));
+  }
   const SUB_KEY = 'spb:ov-sub';
   function subAll() { return gmGet(SUB_KEY, {}) || {}; }
   function subDrop(k) {
@@ -1251,12 +1268,13 @@
     return n;
   }
 
-  // 「实测?」一个链接循环：未标 → 可打开 → 打不开 → 原帖里有另链 → 未标
+  // 「实测?」一个链接循环：未标 → 可打开 → 打不开 → 备用可用 → 原帖有另链 → 补丁失效 → 未标
   const CHIP = {
     ok: { cls: 'mk-ok', text: '✓ 可打开', name: '可打开' },
     dead: { cls: 'mk-bad', text: '✗ 打不开', name: '打不开' },
     bak: { cls: 'mk-bak', text: '↗ 备用可用', name: '主链接打不开，备用能打开' },
     alt: { cls: 'mk-alt', text: '↗ 原帖有另链', name: '原帖里有别的能用的链接' },
+    broken: { cls: 'mk-broken', text: '⊗ 补丁失效', name: '能下载，但补丁已失效' },
   };
   function markChip(id, p) {
     const key = ovKey(id, p);
@@ -1268,7 +1286,7 @@
       text: c ? c.text : '实测?',
       title: c
         ? '你的标记：' + c.name + '（' + new Date(mark.ts).toLocaleDateString() + '）· 点一下切换'
-        : '试过这个下载页？点一下「可打开」，再点「打不开」，有备用链接能打开的再点一下；再点「原帖里有另链」',
+        : '试过这个下载页？点一下「可打开」，再点「打不开」；有备用链接能打开的点「备用可用」，原帖里另有链接的点「原帖有另链」，下载正常但补丁装了没用的点「补丁失效」',
     });
     el.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1278,6 +1296,7 @@
         : cur === 'ok' ? Object.assign({ ok: 0, ts: Date.now() }, keep)
         : cur === 'dead' ? Object.assign({ bak: 1, ts: Date.now() }, keep)
         : cur === 'bak' ? Object.assign({ alt: 1, ts: Date.now() }, keep)
+        : cur === 'alt' ? Object.assign({ broken: 1, ts: Date.now() }, keep)
         : (keep.t ? keep : null);
       ovSet(key, next);
       const fresh = markChip(id, p);
@@ -1395,8 +1414,8 @@
     } else if (p.mark && (p.mark.dl || p.mark.post)) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
       const cm = newEl('span', {
-        class: 'mark ' + (p.mark.dl === 'bak' ? 'mk-bak' : (p.mark.dl === 'alt' ? 'mk-alt' : 'mk-bad')),
-        text: ((p.mark.dl === 'alt' || p.mark.dl === 'bak') ? '↗ ' : '✗ ') + markText(p.mark),
+        class: 'mark ' + markClass(p.mark.dl),
+        text: markPrefix(p.mark.dl) + markText(p.mark),
         title: markTitle(p.mark),
       });
       cm.appendChild(editMarkBtn(S.appid, p));
