@@ -17,7 +17,7 @@
  },
  "1177380": {
   "en": "Memoirs of a Battle Brothel",
-  "zh": ""
+  "zh": "妓院战争回忆录"
  },
  "1237970": {
   "en": "Titanfall® 2",
@@ -48,37 +48,44 @@
   "zh": "巫师2：国王刺客 加强版"
  },
  "21690": {
-  "en": "Resident Evil 5"
+  "en": "Resident Evil 5",
+  "zh": "生化危机5"
  },
  "220240": {
   "en": "Far Cry 3",
   "zh": "孤岛惊魂3"
  },
  "221040": {
-  "en": "Resident Evil 6"
+  "en": "Resident Evil 6",
+  "zh": "生化危机6"
  },
  "222480": {
-  "en": "Resident Evil Revelations"
+  "en": "Resident Evil Revelations",
+  "zh": "生化危机：启示录"
  },
  "2246340": {
   "en": "Monster Hunter Wilds",
   "zh": "怪物猎人：荒野"
  },
  "231740": {
-  "en": "Knights of Pen and Paper +1 Edition"
+  "en": "Knights of Pen and Paper +1 Edition",
+  "zh": "骑士经理+1版"
  },
  "235540": {
-  "en": "Warhammer: End Times - Vermintide"
+  "en": "Warhammer: End Times - Vermintide",
+  "zh": "战锤末世鼠疫"
  },
  "2446600": {
   "en": "Dark Deity 2",
   "zh": "暗黑神祇2"
  },
  "2461990": {
-  "en": "Tales of Maana: Lucy"
+  "en": "Tales of Maana: Lucy",
+  "zh": "玛娜传说：露西"
  },
  "254700": {
-  "en": "Resident Evil 4 (2005)"
+  "en": "Resident Evil 4 (2005)",
+  "zh": "生化危机4"
  },
  "261110": {
   "en": "Killer is Dead - Nightmare Edition",
@@ -89,14 +96,16 @@
   "zh": "骑马与砍杀2：霸主"
  },
  "278360": {
-  "en": "A Story About My Uncle"
+  "en": "A Story About My Uncle",
+  "zh": "叔叔的传说"
  },
  "283640": {
   "en": "Salt and Sanctuary",
   "zh": "盐和避难所"
  },
  "287290": {
-  "en": "Resident Evil Revelations 2"
+  "en": "Resident Evil Revelations 2",
+  "zh": "生化危机：启示录2"
  },
  "292030": {
   "en": "The Witcher 3: Wild Hunt — Remastered",
@@ -107,10 +116,12 @@
   "zh": "孤岛惊魂4"
  },
  "304240": {
-  "en": "Resident Evil"
+  "en": "Resident Evil",
+  "zh": "生化危机"
  },
  "310060": {
-  "en": "Knights of Pen and Paper 2"
+  "en": "Knights of Pen and Paper 2",
+  "zh": "骑士经理2"
  },
  "3156770": {
   "en": "Witchfire",
@@ -125,13 +136,16 @@
   "zh": "阿尔法迪亚创世纪"
  },
  "326460": {
-  "en": "ShellShock Live"
+  "en": "ShellShock Live",
+  "zh": ""
  },
  "334850": {
-  "en": "1931: Scheherazade at the Library of Pergamum"
+  "en": "1931: Scheherazade at the Library of Pergamum",
+  "zh": "1931：舍赫拉查德在帕加马图书馆"
  },
  "339340": {
-  "en": "Resident Evil 0"
+  "en": "Resident Evil 0",
+  "zh": "生化危机0 HD 重制版"
  },
  "3639590": {
   "en": "Phantom PHANTOM OF INFERNO NITRO ARCHIVE",
@@ -162,32 +176,36 @@
   "zh": "月影学园"
  },
  "4243940": {
-  "en": "SnowBot"
+  "en": "SnowBot",
+  "zh": ""
  },
  "4466710": {
   "en": "Trap Yuri Tempest",
   "zh": "女装百合岚"
  },
  "466500": {
-  "en": "35MM"
+  "en": "35MM",
+  "zh": ""
  },
  "4818880": {
   "en": "Sakura no Uta -To Dance Over the Cherry Blossoms-",
   "zh": "樱之诗 −于樱之森上飞舞−"
  },
  "552500": {
-  "en": "Warhammer: Vermintide 2"
+  "en": "Warhammer: Vermintide 2",
+  "zh": "战锤：末世鼠疫2"
  },
  "586930": {
   "en": "Taken Souls: Blood Ritual Collector's Edition",
-  "zh": ""
+  "zh": "夺魂：血色仪式典藏版"
  },
  "626600": {
   "en": "Lost Dimension",
   "zh": "失落维度"
  },
  "726340": {
-  "en": "Alchemist's Castle"
+  "en": "Alchemist's Castle",
+  "zh": ""
  },
  "7670": {
   "en": "BioShock™ (2007)",
@@ -202,6 +220,7 @@
   "zh": "生化奇兵：无限 传承版"
  },
  "989040": {
-  "en": "After Hours"
+  "en": "After Hours",
+  "zh": ""
  }
 }
