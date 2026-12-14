@@ -129,7 +129,7 @@ GitHub 访问慢的话，联网版也可以从 [Greasy Fork](https://greasyfork.
 | 你的需求 | 使用方式 |
 | --- | --- |
 | 提交补丁实测反馈 | [提交实测](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E5%AE%9E%E6%B5%8B%E5%8F%8D%E9%A6%88.yml)，或者用网页表单 <https://lanlanLZ.github.io/steam-patch-badge/community.html> |
-| 提交新补丁 | [提交补丁](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml) |
+| 提交新补丁 | [提交补丁](https://github.com/lanlanLZ/steam-patch-badge/issues/new?template=%E8%A1%A5%E4%B8%81%E6%8F%90%E4%BA%A4.yml)，维护者加 `已审核` 后自动生成一条入库 PR |
 | 本地补丁实测记录 | 面板每条补丁后面的「实测?」，点一下记在本地，不联网；连点可循环「可打开 → 打不开 → 备用可用 → 原帖有另链 → 未标」 |
 
 打不开但原帖里还有别的链接能用的，标「原帖有另链」（蓝色），入库后显示成「原帖里另有可用链接」，不会被当成彻底失效；主链接打不开、补丁自带的「备用」链接能打开的，标「备用可用」（黄色），也不会被当成彻底失效。可打开标绿、打不开标红。
@@ -143,6 +143,8 @@ GitHub 访问慢的话，联网版也可以从 [Greasy Fork](https://greasyfork.
 逐条明细（可搜索、可点链接）在 [TEST_RECORDS.md](TEST_RECORDS.md)，由脚本生成，作者实测和社区反馈都在里面。
 
 脚本里的实测只存在本地。想让别人也看到，用菜单「复制我的实测结果」，或者把网页表单填了提交。维护者审阅后加 `已审核`，会生成一条数据 PR，合并后所有人可见。关掉 issue 不会改数据，入错了加 `撤销入库` 撤回。
+
+新补丁（补丁库里还没有收录的）走同一套审核：合并后会直接出现在商店页角标里；以后上游补丁库收了同一个链接，会按链接自动接过去，不会重复。
 
 「复制我的实测结果」怎么用：
 
@@ -202,10 +204,10 @@ userscript.v4.template.js    4.x 脚本模板，逻辑都在这里
 生成脚本.py                  把精简索引塞进模板，产出 user.js
 pipeline/build_data.py       从补丁库生成本仓库要用的 data/
 pipeline/data_to_config.py   反向：把 data/ 还原成补丁库格式的配置目录（CI 用）
-pipeline/apply_feedback.py   把实测记录合进 overrides.json（按 issue 号可追溯）
-pipeline/issue_feedback.py   把一条实测反馈 issue 转成实测记录，也负责撤销
+pipeline/apply_feedback.py   把实测记录 / 新补丁合进 overrides.json（按 issue 号可追溯）
+pipeline/issue_feedback.py   把一条 issue 转成实测记录或新补丁（补丁提交模板），也负责撤销
 pipeline/generate_stats.py   生成 README 的统计图
-pipeline/community/          社区浮层数据（实测标记、别名）
+pipeline/community/          社区浮层数据（实测标记、新补丁、别名）
 data/                        生成的数据，Pages 直接托管
 docs/                        样式截图、统计图、角标小图标（开发用）
 index.html / community.html  安装页、社区提交页

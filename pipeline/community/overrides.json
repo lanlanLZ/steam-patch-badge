@@ -534,6 +534,7 @@
       "issue": 29
     }
   },
-  "note": "社区实测浮层。构建时先读 SteamPatchLibrary 的原始数据，再把这里的记录按 key 盖上去；上游更新不会动这个文件。",
-  "schema": 1
+  "note": "社区浮层。marks 给上游已有的补丁标实测/改标题，adds 收上游还没有的新补丁；构建时先读 SteamPatchLibrary 的原始数据，再并 adds、盖 marks，上游更新不会动这个文件。",
+  "schema": 1,
+  "adds": {}
 }

@@ -17,6 +17,11 @@
   - post / dl 只接受 ok / open_only / dead，其它（含空）忽略该字段
   - 已有记录只覆盖本次给出的字段，不删旧字段；更新时记 checked_at=今天、origin="issue"
   - aliases 不动
+
+浮层有两段：
+  marks  给「上游已有的补丁」标实测 / 标题修正（一个补丁一条）
+  adds   社区提交的「上游还没有的补丁」，由 issue_feedback.py 的补丁提交模式写入，
+         重建数据时先并进上游再盖 marks；上游哪天收了同一个链接就自动让位
 """
 import argparse
 import datetime
@@ -30,6 +35,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OVERRIDES = os.path.join(HERE, 'community', 'overrides.json')
 ALLOWED = {'ok', 'open_only', 'dead', 'alt', 'bak'}
 KEY_RE = re.compile(r'^(\d+)\|(https?://\S+)$')
+CATS = ('language', 'r18', 'other')
+PKG_TYPES = ('archive', 'installer')
 
 
 def load_overrides():
@@ -117,14 +124,70 @@ def merge(data, marks, issue=None):
     return added, updated
 
 
+def normalize_adds(records):
+    """把「补丁提交」模板拼出来的新补丁规整一遍，返回 (adds, skipped)。"""
+    adds, skipped = {}, []
+    if not isinstance(records, dict):
+        return adds, skipped
+    for key, rec in records.items():
+        key = str(key).strip()
+        m = KEY_RE.match(key)
+        if not m:
+            skipped.append(f'{key}（key 不合法）')
+            continue
+        if not isinstance(rec, dict):
+            skipped.append(f'{key}（值不是对象）')
+            continue
+        title = rec.get('title')
+        if not isinstance(title, str) or not title.strip():
+            skipped.append(f'{key}（没有补丁名）')
+            continue
+        clean = {
+            'url': key.partition('|')[2],
+            'title': re.sub(r'\s+', ' ', title).strip()[:120],
+            'cat': rec.get('cat') if rec.get('cat') in CATS else 'language',
+            'type': rec.get('type') if rec.get('type') in PKG_TYPES else 'archive',
+        }
+        for field, limit in (('name', 80), ('ver', 40), ('desc', 200), ('source', 80)):
+            val = rec.get(field)
+            if isinstance(val, str) and val.strip():
+                clean[field] = re.sub(r'\s+', ' ', val).strip()[:limit]
+        alts = [u for u in (rec.get('alts') or []) if isinstance(u, str) and u.startswith('http')]
+        if alts:
+            clean['alts'] = alts[:4]
+        adds[key] = clean
+    return adds, skipped
+
+
+def merge_adds(data, adds, issue=None):
+    """把新补丁并进 overrides 的 adds 段，返回 (新增 keys, 更新 keys)。"""
+    today = datetime.date.today().isoformat()
+    current = data.setdefault('adds', {})
+    added, updated = [], []
+    for key, rec in adds.items():
+        clean = dict(rec)
+        if isinstance(current.get(key), dict):
+            current[key].update(clean)
+            updated.append(key)
+        else:
+            current[key] = clean
+            added.append(key)
+        current[key]['at'] = today
+        current[key]['origin'] = 'issue'
+        if issue is not None:
+            current[key]['issue'] = issue
+    return added, updated
+
+
 def delete(data, keys):
-    """从 overrides 里删掉这些实测，返回真正删掉的 key。"""
-    current = data.setdefault('marks', {})
+    """从 overrides 里删掉这些实测或新补丁，返回真正删掉的 key。"""
     removed = []
-    for key in keys:
-        if key in current:
-            del current[key]
-            removed.append(key)
+    for section in ('marks', 'adds'):
+        current = data.setdefault(section, {})
+        for key in keys:
+            if key in current:
+                del current[key]
+                removed.append(key)
     return removed
 
 

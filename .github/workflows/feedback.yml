@@ -105,6 +105,8 @@ jobs:
         run: |
           gh api "repos/${{ github.repository }}/issues/$NUMBER" --jq .body > "$RUNNER_TEMP/body.md"
           echo "正文 $(wc -c < "$RUNNER_TEMP/body.md") 字节"
+          gh api "repos/${{ github.repository }}/issues/$NUMBER" --jq .title > "$RUNNER_TEMP/title.txt"
+          echo "标题 $(cat "$RUNNER_TEMP/title.txt")"
 
       # 重建筑据要从「配置目录」出发，但上游只在安装包里带配置，git 仓库的
       # config/ 只有 _template.json。所以这里把仓库里的 data/ 反向还原成配置目录，
@@ -116,6 +118,7 @@ jobs:
           echo "SPL_CONFIG_DIR=$RUNNER_TEMP/cfg" >> "$GITHUB_ENV"
 
       - name: 合入浮层并重建数据
+        id: ingest
         if: steps.mode.outputs.mode == 'ingest'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -123,6 +126,7 @@ jobs:
         run: |
           set +e
           python pipeline/issue_feedback.py "$RUNNER_TEMP/body.md" --apply --issue "$NUMBER" \
+            --title "$(cat "$RUNNER_TEMP/title.txt")" --report "$RUNNER_TEMP/ingest.json" \
             > /dev/null 2> "$RUNNER_TEMP/parse.log"
           code=$?
           cat "$RUNNER_TEMP/parse.log"
@@ -131,9 +135,16 @@ jobs:
             code=$?
             cat "$RUNNER_TEMP/build.log"
           fi
+          adds=0
+          if [ -f "$RUNNER_TEMP/ingest.json" ]; then
+            adds=$(python -c 'import json,sys; print(json.load(open(sys.argv[1])).get("adds", 0))' \
+              "$RUNNER_TEMP/ingest.json" 2>/dev/null || echo 0)
+          fi
+          echo "adds=$adds" >> "$GITHUB_OUTPUT"
           if [ "$code" -ne 0 ]; then
+            echo "failed=true" >> "$GITHUB_OUTPUT"
             {
-              echo '这条实测没能自动入库，问题出在处理环节，日志如下：'
+              echo '这条反馈没能自动入库，问题出在处理环节，日志如下：'
               echo ''
               printf '%s\n' '```'
               tail -n 20 "$RUNNER_TEMP/parse.log"
@@ -167,7 +178,7 @@ jobs:
           python pipeline/build_data.py --config "$SPL_CONFIG_DIR"
 
       - name: 生成待审核 PR
-        if: steps.mode.outputs.mode == 'ingest' || steps.mode.outputs.mode == 'undo'
+        if: (steps.mode.outputs.mode == 'ingest' || steps.mode.outputs.mode == 'undo') && steps.ingest.outputs.failed != 'true'
         id: pr
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -179,7 +190,10 @@ jobs:
 
           if [ "$MODE" = 'undo' ]; then
             BRANCH="feedback/undo-$NUMBER"
-            TITLE="撤销实测入库（issue #$NUMBER）"
+            TITLE="撤销入库（issue #$NUMBER）"
+          elif [ "${{ steps.ingest.outputs.adds }}" != "0" ]; then
+            BRANCH="feedback/issue-$NUMBER"
+            TITLE="新补丁入库（issue #$NUMBER）"
           else
             BRANCH="feedback/issue-$NUMBER"
             TITLE="实测反馈入库（issue #$NUMBER）"

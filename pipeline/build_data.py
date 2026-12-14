@@ -245,6 +245,61 @@ def load_prev_flags(out_dir):
     return flags
 
 
+def apply_adds(games, ov):
+    """把社区提交的新补丁（issue「补丁提交」→ overrides.adds）并进上游数据。
+
+    上游还没有这款游戏时用记录里的游戏名建一条；上游已经收了同一个链接就让位，
+    避免同一条补丁在数据里出现两遍。
+    """
+    adds = ov.get('adds') or {}
+    stat = {'added': 0, 'absorbed': 0, 'skipped': 0, 'games': 0}
+    for key, rec in adds.items():
+        if not isinstance(rec, dict):
+            stat['skipped'] += 1
+            continue
+        appid, _, tail = key.partition('|')
+        appid = appid.strip()
+        url = (rec.get('url') or tail).strip()
+        if not (appid.isdigit() and url.startswith('http')):
+            stat['skipped'] += 1
+            continue
+        game = games.get(appid)
+        if game is None:
+            game = {'n': (rec.get('name') or appid), 'p': []}
+            games[appid] = game
+            stat['games'] += 1
+        elif not game.get('n') or game['n'] == appid:
+            game['n'] = rec.get('name') or game['n']
+        norm = normalize(url)
+        if any(normalize(p['url']) == norm
+               or any(normalize(a['url']) == norm for a in p['alts'])
+               for p in game['p']):
+            stat['absorbed'] += 1
+            continue
+        if len(game['p']) >= MAX_PATCHES:
+            stat['skipped'] += 1
+            continue
+        cat = rec.get('cat') if rec.get('cat') in ('language', 'r18', 'other') else 'language'
+        ptype = rec.get('type') if rec.get('type') in ('archive', 'installer') else 'archive'
+        alts = [u for u in (rec.get('alts') or []) if isinstance(u, str) and u.startswith('http')]
+        game['p'].append({
+            'key': key_of(appid, url),
+            'name': rec.get('title') or '汉化补丁',
+            'cat': cat,
+            'type': ptype,
+            'url': url,
+            'post': classify(url),
+            'alts': [{'url': u, 'post': classify(u), 'code': extract_code(u)} for u in alts],
+            'code': extract_code(url),
+            'ver': rec.get('ver') or '',
+            'desc': (rec.get('desc') or '')[:DESC_LIMIT],
+            'verified': False,
+            'proxy': False,
+        })
+        stat['added'] += 1
+    return stat
+
+
 def apply_overrides(games, ov):
     """把实测浮层盖到上游数据上。返回匹配统计。"""
     marks = ov.get('marks') or {}
@@ -379,6 +434,7 @@ def main():
         print('  每份配置要有 appid 字段和非空的 patches[].url', file=sys.stderr)
         return 1
     ov = load_json(OVERRIDES, {}) or {}
+    add_stat = apply_adds(games, ov)
     stat = apply_overrides(games, ov)
     prev_flags = load_prev_flags(args.out)
     version = args.version or find_manager_version(args.config)
@@ -405,6 +461,9 @@ def main():
           f'（汉化 {up["zh"]} / R18 {up["r18"]}，超 {MAX_PATCHES} 条丢弃 {up["dropped"]}）')
     print(f'浮层：标记 {len(ov.get("marks") or {})} 条 → 应用 {stat["applied"]}'
           f'（别名重连 {stat["rematched"]}、继承 {stat["partial"]}），失配 {stat["missed"]}')
+    if ov.get('adds'):
+        print(f'社区新补丁：新增 {add_stat["added"]} 条（新游戏 {add_stat["games"]}，'
+              f'上游已收编 {add_stat["absorbed"]}，跳过 {add_stat["skipped"]}）')
     print(f'标记分布：未实测 {marks["unknown"]}，ok {marks["ok"]}，open_only {marks["open_only"]}，dead {marks["dead"]}')
     if unknown_hosts:
         top = sorted(unknown_hosts.items(), key=lambda kv: -kv[1])[:8]

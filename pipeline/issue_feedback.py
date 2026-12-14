@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把「实测反馈」issue 转成 overrides.json 里的一条实测记录。
+"""把一条 issue 转成 overrides.json 里的实测记录，或一条社区新补丁。
 
-两种输入都能吃：
+三种输入都能吃：
 1. 正文里有脚本导出的 ```json 块 —— 直接用（最准）。
-2. 只有模板里那几个字段 —— 按「游戏 / 补丁名称 / 结果 / 补充说明」自己拼：
+2. 「实测反馈」模板字段 —— 按「游戏 / 补丁名称 / 结果 / 补充说明」自己拼：
    游戏认 appid 或商店链接；补丁名称按标题模糊匹配 data/ 里的条目；
    结果映射成 post / dl；补充说明进 reason。
+3. 「补丁提交」模板字段 —— 上游还没有的新补丁，写进 overrides.adds：
+   类型 → cat（汉化 / R18）、包的类型 → type（archive / installer）、
+   下载页链接 → url、来源与说明 → desc、版本 → ver；
+   游戏名优先用 data/ 里已有的名字，没有就从 issue 标题里取。
 
 用法：
     python pipeline/issue_feedback.py issue.md
     python pipeline/issue_feedback.py issue.md --apply --issue 12
-    python pipeline/issue_feedback.py issue.md --remove      # 撤销：删掉这条 issue 写入的实测
+    python pipeline/issue_feedback.py issue.md --remove      # 撤销：删掉这条 issue 写入的实测/新补丁
     python pipeline/issue_feedback.py issue.md --data data --apply
+    python pipeline/issue_feedback.py issue.md --apply --issue 31 --title '补丁：某游戏' --report out.json
 
 退出码：0 成功；1 正文里没有可用信息；2 对不上具体补丁。
 """
@@ -127,6 +132,8 @@ def split_sections(text):
 
 def field(sections, *prefixes):
     for title, value in sections.items():
+        if not value:
+            continue
         for prefix in prefixes:
             if title.startswith(prefix):
                 return value
@@ -192,6 +199,87 @@ def pick_patch(patches, wanted):
 
 
 URL_RE = re.compile(r'https?://[^\s)<>\]"\'，。；]+')
+
+
+NO_RESPONSE = ('_No response_', '_No response_.', '无', '无。')
+
+
+def clean_value(value, limit=200):
+    text = re.sub(r'\s+', ' ', (value or '').strip())
+    return '' if text in NO_RESPONSE else text[:limit]
+
+
+def game_name_from_title(title):
+    """issue 标题形如「补丁：<游戏名> · <补丁名>」，取游戏名那一截。"""
+    head = (title or '').strip()
+    if not head:
+        return ''
+    head = head.splitlines()[0]
+    for sep in ('：', ':'):
+        if sep in head:
+            head = head.split(sep, 1)[1]
+            break
+    else:
+        return ''
+    return clean_value(head.split('·')[0], 80)
+
+
+def kind_to_cat(kind):
+    """补丁类型 → 数据里的 cat；返回 (cat, 是否同时含 R18)。"""
+    text = (kind or '').upper()
+    has_r18 = 'R18' in text or '去码' in text or '无码' in text
+    has_zh = '汉化' in text
+    if has_r18 and has_zh:
+        # 汉化 + R18 都含：按汉化入库（角标要能看见中文），R18 在说明里注明
+        return 'language', True
+    return ('r18', False) if has_r18 else ('language', False)
+
+
+def is_submission(sections):
+    """有「下载页链接」、没有「结果」，就是补丁提交模板。"""
+    return bool(field(sections, '下载页链接')) and not field(sections, '结果')
+
+
+def resolve_submission(text, data_dir, title=''):
+    """「补丁提交」模板 → (key, {新补丁记录}, 说明)。"""
+    sections = split_sections(text)
+    bullets = bullets_of(text)
+    appid = appid_from(field_any(sections, bullets, '游戏', 'APPID'))
+    if not appid:
+        return None, None, '正文里没认出 appid / 商店链接（新补丁也要能定位到商店页）'
+    patch_title = clean_value(field_any(sections, bullets, '补丁名称', '补丁'), 120)
+    if not patch_title:
+        return None, None, '正文里没有「补丁名称」'
+    link = URL_RE.search(field_any(sections, bullets, '下载页链接', '下载页', '补丁链接') or '')
+    if not link:
+        return None, None, '正文里没有可用的「下载页链接」'
+    url = link.group(0).rstrip('/')
+    cat, both = kind_to_cat(field_any(sections, bullets, '类型', '补丁类型'))
+    pkg = field_any(sections, bullets, '包的类型') or ''
+    ptype = 'installer' if ('安装包' in pkg or 'exe' in pkg.lower()) else 'archive'
+    index = load_index(data_dir)
+    name = ''
+    if isinstance(index.get(appid), dict):
+        name = index[appid].get('n') or ''
+    name = (name or clean_value(field_any(sections, bullets, '游戏名', '游戏名称'), 80)
+            or game_name_from_title(title))
+    desc = clean_value(field_any(sections, bullets, '说明', '备注'))
+    source = clean_value(field_any(sections, bullets, '来源'), 80)
+    ver = clean_value(field_any(sections, bullets, '版本'), 40)
+    if both:
+        desc = '（含 R18 / 去码内容）' + desc
+    if source:
+        desc = (desc + '｜' if desc else '') + '来源：' + source
+    rec = {'url': url, 'title': patch_title, 'cat': cat, 'type': ptype}
+    if name:
+        rec['name'] = name
+    if ver:
+        rec['ver'] = ver
+    if desc:
+        rec['desc'] = desc[:200]
+    if source:
+        rec['source'] = source
+    return f'{appid}|{url}', rec, ''
 
 
 def patch_from_url(text, patches):
@@ -269,40 +357,53 @@ def mark_from_sections(sections, data_dir):
     return marks, why
 
 
-def resolve(text, data_dir):
-    """返回 (keys_all, {主链接: mark}, 说明)。keys_all 供撤销时删干净。"""
+def resolve(text, data_dir, title=''):
+    """返回 (keys_all, {'marks': {...}} 或 {'adds': {...}}, 说明)。keys_all 供撤销时删干净。"""
     payload = extract_json_payload(text)
     if payload is not None:
         marks, skipped = apply_feedback.normalize_marks(payload)
         for s in skipped:
             print('跳过：' + s, file=sys.stderr)
         if marks:
-            return list(marks), marks, ''
+            return list(marks), {'marks': marks}, ''
         print('导出的 JSON 里没有合法条目，改按模板字段拼', file=sys.stderr)
-    return resolve_sections(text, data_dir)
+    if is_submission(split_sections(text)):
+        key, rec, why = resolve_submission(text, data_dir, title)
+        if rec is None:
+            return [], None, why
+        return [key], {'adds': {key: rec}}, ''
+    keys, marks, why = resolve_sections(text, data_dir)
+    if marks is None:
+        return [], None, why
+    return keys, {'marks': marks}, ''
 
 
 def main():
-    ap = argparse.ArgumentParser(description='从 issue 正文提取或拼出实测记录')
+    ap = argparse.ArgumentParser(description='从 issue 正文提取实测记录，或拼出一条社区新补丁')
     ap.add_argument('source', help='issue 正文文件，或 - 表示标准输入')
     ap.add_argument('--apply', action='store_true', help='提取后直接合并进 overrides.json')
-    ap.add_argument('--remove', action='store_true', help='撤销：把这条 issue 对应的实测从 overrides 删掉')
+    ap.add_argument('--remove', action='store_true', help='撤销：把这条 issue 对应的实测/新补丁从 overrides 删掉')
     ap.add_argument('--issue', type=int, help='来源 issue 编号，写进 overrides 便于追溯')
+    ap.add_argument('--title', default='', help='issue 标题；补丁提交的新游戏靠它取游戏名')
     ap.add_argument('--build', action='store_true', help='改动后重建 data/')
+    ap.add_argument('--report', help='把本次写入统计写成 JSON（工作流判断 PR 标题用）')
     ap.add_argument('--data', default=os.path.join(REPO, 'data'), help='数据目录，默认仓库里的 data/')
     args = ap.parse_args()
 
     text = sys.stdin.read() if args.source == '-' else open(args.source, encoding='utf-8').read()
-    keys, marks, why = resolve(text, args.data)
-    if marks is None:
+    keys, plan, why = resolve(text, args.data, args.title)
+    if plan is None:
         print(why, file=sys.stderr)
         return 2
+    adds = plan.get('adds') or {}
+    marks = plan.get('marks') or {}
+    report = {'marks': 0, 'adds': 0}
 
     if args.remove:
         data = apply_feedback.load_overrides()
         removed = apply_feedback.delete(data, keys)
         if not removed:
-            print('overrides 里没有这条实测，未改动。', file=sys.stderr)
+            print('overrides 里没有这条实测/补丁，未改动。', file=sys.stderr)
             return 2
         apply_feedback.save_overrides(data)
         for key in removed:
@@ -320,11 +421,23 @@ def main():
 
     if args.apply:
         data = apply_feedback.load_overrides()
-        added, updated = apply_feedback.merge(data, marks, args.issue)
-        apply_feedback.save_overrides(data)
-        print(f'已合并：新增 {len(added)} 条，更新 {len(updated)} 条', file=sys.stderr)
+        if adds:
+            adds, skipped = apply_feedback.normalize_adds(adds)
+            for s in skipped:
+                print('跳过：' + s, file=sys.stderr)
+            if not adds:
+                print('没有可写入的新补丁', file=sys.stderr)
+                return 2
+            added, updated = apply_feedback.merge_adds(data, adds, args.issue)
+            print(f'已新增补丁 {len(added)} 条，更新 {len(updated)} 条', file=sys.stderr)
+            report['adds'] = len(added) + len(updated)
+        else:
+            added, updated = apply_feedback.merge(data, marks, args.issue)
+            print(f'已合并：新增 {len(added)} 条，更新 {len(updated)} 条', file=sys.stderr)
+            report['marks'] = len(added) + len(updated)
         for key in added + updated:
             print('  ' + key, file=sys.stderr)
+        apply_feedback.save_overrides(data)
         if args.build:
             cmd = [sys.executable, os.path.join(HERE, 'build_data.py')]
             cfg = os.environ.get('SPL_CONFIG_DIR')
@@ -334,7 +447,13 @@ def main():
             if rc != 0:
                 return rc
 
-    print(json.dumps({'v': 1, 'marks': marks}, ensure_ascii=False))
+    if args.report:
+        with open(args.report, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(report, f, ensure_ascii=False)
+            f.write('\n')
+    payload = {'v': 1}
+    payload.update({'adds': adds} if adds else {'marks': marks})
+    print(json.dumps(payload, ensure_ascii=False))
     return 0
 
 

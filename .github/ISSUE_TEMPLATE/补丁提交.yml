@@ -8,6 +8,7 @@ body:
       value: |
         提交前先看一眼商店页右下角有没有这条，避免重复；只收**公开发布**的补丁，不收付费/私传。
         也可以直接在 [补丁库](https://gitlab.com/wknet1988/steampatchlibrary) 提，那边合并后会进下一次数据更新。
+        提交后由维护者审核：加上 `已审核` 标签才会生成入库 PR，合并后商店页就能看到这条。
   - type: input
     id: game
     attributes:
@@ -16,6 +17,12 @@ body:
       placeholder: 19900 / https://store.steampowered.com/app/19900/
     validations:
       required: true
+  - type: input
+    id: game_name
+    attributes:
+      label: 游戏名（可选）
+      description: 补丁库里还没有这款游戏时填上，会当成角标里显示的名字
+      placeholder: Thank You Bus Driver / 谢谢你，巴士司机
   - type: input
     id: patch
     attributes:
