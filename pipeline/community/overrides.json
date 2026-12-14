@@ -373,9 +373,10 @@
     },
     "2446600|https://pan.baidu.com/s/1knb5-T7pzqwqROJ_qNO7Xg?pwd=6666": {
       "dl": "alt",
-      "checked_at": "2026-12-12",
+      "checked_at": "2026-12-14",
       "origin": "issue",
-      "issue": 27
+      "issue": 37,
+      "title": "类火焰纹章战棋游戏——晦暗神祇2（Dark Deity 2）汉化补丁"
     },
     "1144400|https://cdn.nekonyansoft.com/patch/senren-banka/senrenbanka_r18patch.7z": {
       "dl": "ok",
@@ -550,7 +551,8 @@
       "dl": "ok",
       "checked_at": "2026-12-14",
       "origin": "issue",
-      "issue": 33
+      "issue": 37,
+      "title": "ShellShock Live 官方中文补全与修正 Mod v1.0.3"
     },
     "235540|http://pan.baidu.com/s/1eQnsVNO": {
       "dl": "broken",
@@ -579,10 +581,10 @@
     },
     "310060|http://pan.baidu.com/s/1midgAaG": {
       "dl": "ok",
-      "title": "Knights of Pen & Paper 2（骑士经理2）正版汉化补丁",
+      "title": "[神洛汉化组][PC]骑士经理2汉化补丁",
       "checked_at": "2026-12-14",
       "origin": "issue",
-      "issue": 33
+      "issue": 37
     },
     "231740|https://keylol.com/t1055929-1-1": {
       "dl": "ok",
