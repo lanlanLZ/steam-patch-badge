@@ -64,9 +64,18 @@
   "en": "Monster Hunter Wilds",
   "zh": "怪物猎人：荒野"
  },
+ "231740": {
+  "en": "Knights of Pen and Paper +1 Edition"
+ },
+ "235540": {
+  "en": "Warhammer: End Times - Vermintide"
+ },
  "2446600": {
   "en": "Dark Deity 2",
   "zh": "暗黑神祇2"
+ },
+ "2461990": {
+  "en": "Tales of Maana: Lucy"
  },
  "254700": {
   "en": "Resident Evil 4 (2005)"
@@ -78,6 +87,9 @@
  "261550": {
   "en": "Mount & Blade II: Bannerlord",
   "zh": "骑马与砍杀2：霸主"
+ },
+ "278360": {
+  "en": "A Story About My Uncle"
  },
  "283640": {
   "en": "Salt and Sanctuary",
@@ -97,6 +109,9 @@
  "304240": {
   "en": "Resident Evil"
  },
+ "310060": {
+  "en": "Knights of Pen and Paper 2"
+ },
  "3156770": {
   "en": "Witchfire",
   "zh": "女巫之火"
@@ -108,6 +123,12 @@
  "323450": {
   "en": "Alphadia Genesis",
   "zh": "阿尔法迪亚创世纪"
+ },
+ "326460": {
+  "en": "ShellShock Live"
+ },
+ "334850": {
+  "en": "1931: Scheherazade at the Library of Pergamum"
  },
  "339340": {
   "en": "Resident Evil 0"
@@ -124,6 +145,10 @@
   "en": "Far Cry® Primal",
   "zh": "孤岛惊魂：原始杀戮"
  },
+ "381210": {
+  "en": "Dead by Daylight",
+  "zh": "黎明杀机"
+ },
  "409710": {
   "en": "BioShock: Legacy Edition",
   "zh": "生化奇兵：重制版"
@@ -136,13 +161,22 @@
   "en": "Getsuei Gakuen -kou-",
   "zh": "月影学园"
  },
+ "4243940": {
+  "en": "SnowBot"
+ },
  "4466710": {
   "en": "Trap Yuri Tempest",
   "zh": "女装百合岚"
  },
+ "466500": {
+  "en": "35MM"
+ },
  "4818880": {
   "en": "Sakura no Uta -To Dance Over the Cherry Blossoms-",
   "zh": "樱之诗 −于樱之森上飞舞−"
+ },
+ "552500": {
+  "en": "Warhammer: Vermintide 2"
  },
  "586930": {
   "en": "Taken Souls: Blood Ritual Collector's Edition",
@@ -151,6 +185,9 @@
  "626600": {
   "en": "Lost Dimension",
   "zh": "失落维度"
+ },
+ "726340": {
+  "en": "Alchemist's Castle"
  },
  "7670": {
   "en": "BioShock™ (2007)",
@@ -163,5 +200,8 @@
  "8870": {
   "en": "BioShock Infinite: Legacy Edition",
   "zh": "生化奇兵：无限 传承版"
+ },
+ "989040": {
+  "en": "After Hours"
  }
 }
