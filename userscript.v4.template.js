@@ -233,17 +233,20 @@
       try {
         const text = await httpGet(src.base + path);
         return { text, source: src.name };
-      } catch (e) { lastErr = e; }
+      } catch (e) {
+        lastErr = e;
+        console.info('[汉化角标] 数据源 %s 读取失败：%s（%s）', src.name, (e && e.message) || e, path);
+      }
     }
     throw lastErr || new Error('no source');
   }
 
-  // 拉索引（带 1 天缓存），失败返回 null，不阻塞首屏
-  async function refreshIndex() {
+  // 拉索引（带 1 天缓存），失败返回 null，不阻塞首屏；force=true 时跳过缓存强拉
+  async function refreshIndex(force) {
     const cached = gmGet(CACHE_INDEX, null);
-    if (cached && Date.now() - cached.ts < INDEX_TTL) return cached;
+    if (!force && cached && Date.now() - cached.ts < INDEX_TTL) return cached;
     try {
-      const { text, source } = await fetchAny('index.json');
+      const { text, source } = await fetchAny('index.json' + (force ? '?t=' + Date.now() : ''));
       const data = JSON.parse(text);
       const rec = { ts: Date.now(), source, data };
       gmSet(CACHE_INDEX, rec);
@@ -262,7 +265,7 @@
       return { rows: cached.rows[id], source: 'cache', ts: cached.ts };
     }
     try {
-      const { text, source } = await fetchAny('g/' + bucketOf(id) + '.json');
+      const { text, source } = await fetchAny('g/' + bucketOf(id) + '.json' + (force ? '?t=' + Date.now() : ''));
       const data = JSON.parse(text);
       const merged = Object.assign({}, (cached && cached.rows) || {}, data);
       gmSet(key, { ts: Date.now(), rows: merged });
@@ -1008,6 +1011,8 @@
     const entry = S.games[id];
 
     if (!entry && !slimEntry) {
+      // 内置索引可能比线上旧：先问一次在线索引，再决定是不是真的没收录
+      indexLookup(id);
       if (S.ui && S.ui.mode === 'side') { paintSide(pageName || `APPID ${id}`, [], []); return; }
       setPill('none', '补丁 · 未收录');
       setChip('未收录', 'none');
@@ -1044,6 +1049,18 @@
       toggleR18Tag(false);
       setPill('r18', `仅 R18 补丁 ${r18.length}`);
       setChip(`${r18.length} 条 R18`, 'r18');
+    } else if (entry._err) {
+      toggleR18Tag(false);
+      setPill('none', '补丁 · 读取失败');
+      setChip('读取失败', 'none');
+      renderError(id, name, '网络或数据源暂时不通');
+      return;
+    } else if (entry._miss) {
+      toggleR18Tag(false);
+      setPill('none', '补丁 · 数据未同步');
+      setChip('未同步', 'none');
+      renderError(id, name, '数据源里还没有这条记录');
+      return;
     } else {
       setPill('none', '汉化 · 无可用条目');
       setChip('无可用条目', 'none');
@@ -1066,7 +1083,7 @@
       r1.appendChild(newEl('span', { class: 'src', text: dataLines(), title: dataDetail() }));
       r1.appendChild(newEl('span', { class: 'sp' }));
       const btn = newEl('button', { class: 'ftswitch', text: '刷新', title: '重新读取详情' });
-      btn.addEventListener('click', (e) => { e.stopPropagation(); S.games[S.appid] = null; ensureDetailFlow(S.appid, true); });
+      btn.addEventListener('click', (e) => { e.stopPropagation(); S.games[S.appid] = null; S.retry = S.retry || {}; S.retry[S.appid] = 0; ensureDetailFlow(S.appid, true); });
       r1.appendChild(btn);
       ui.foot.appendChild(r1);
       applySideState();
@@ -1089,9 +1106,15 @@
     ensureDetail(id).then((res) => {
       S.loading[id] = false;
       if (!res || !res.rows) {
+        // 数据源可能还没同步（CDN 旧桶）：先自动重试，仍没有再明说「未同步」
         S.detailMiss = S.detailMiss || {}; S.detailMiss[id] = true;
+        if (id === S.appid && S.ready) {
+          if (retryDetail(id)) return;
+          noteDetailMiss(id);
+        }
         return;
       }
+      S.retry = S.retry || {}; S.retry[id] = 0;
       const name = (S.games[id] && S.games[id].n) || (S.slim[id] && S.slim[id][0]) || pageTitle() || `APPID ${id}`;
       S.games[id] = { n: name, p: toRows(res.rows) };
       S.src = res.source;
@@ -1102,8 +1125,42 @@
     }).catch((e) => {
       S.loading[id] = false;
       S.games[id] = { n: ((S.slim[id] && S.slim[id][0]) || pageTitle() || ('APPID ' + id)), p: [], _err: String(e) };
-      if (id === S.appid && S.ready) render();
+      if (id === S.appid && S.ready) { render(); retryDetail(id); }
     });
+  }
+
+  // 详情读取失败/没同步时自动重试两次（3s、9s）；界面先显示可重试的失败态
+  function retryDetail(id) {
+    S.retry = S.retry || {};
+    const n = S.retry[id] || 0;
+    if (n >= 2) return false;
+    S.retry[id] = n + 1;
+    setTimeout(() => {
+      if (id !== S.appid || !S.ready) return;
+      delete S.games[id];
+      render();
+    }, n === 0 ? 3000 : 9000);
+    return true;
+  }
+
+  function noteDetailMiss(id) {
+    const name = (S.games[id] && S.games[id].n) || (S.slim[id] && S.slim[id][0]) || pageTitle() || ('APPID ' + id);
+    S.games[id] = { n: name, p: [], _miss: true };
+    if (id === S.appid && S.ready) render();
+  }
+
+  // 内置索引里没有这款游戏：强制拉一次在线索引再试（新入库的游戏不必等脚本更新）
+  function indexLookup(id) {
+    S.lookup = S.lookup || {};
+    if (S.lookup[id]) return;
+    S.lookup[id] = true;
+    refreshIndex(true).then((rec) => {
+      const games = rec && rec.data && rec.data.games;
+      if (games && typeof games === 'object') {
+        Object.keys(games).forEach((k) => { S.slim[k] = games[k]; });
+      }
+      if (id === S.appid && S.ready && (S.games[id] || S.slim[id])) render();
+    }).catch(() => {});
   }
 
 
@@ -1423,6 +1480,25 @@
     renderFoot();
   }
 
+  // 详情读取失败 / 数据未同步：不再画成「无补丁」，给一个能重试的失败态
+  function renderError(id, name, why) {
+    const ui = S.ui;
+    clear(ui.body);
+    ui.body.appendChild(newEl('div', { class: 'empty', text: `《${name}》的补丁详情暂时读不到：${why}。` }));
+    const row = newEl('div', { class: 'empty' });
+    const btn = newEl('button', { class: 'ftswitch', text: '重试' });
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      S.games[id] = null;
+      S.retry = S.retry || {};
+      S.retry[id] = 0;
+      render();
+    });
+    row.appendChild(btn);
+    ui.body.appendChild(row);
+    renderFoot();
+  }
+
   function renderEmpty(id, pageName) {
     const ui = S.ui;
     clear(ui.body);
@@ -1497,7 +1573,7 @@
     row.appendChild(newEl('div', { class: 'src', title: dataDetail(), text: dataLines() }));
     row.appendChild(newEl('div', { class: 'spacer' }));
     const rf = newEl('button', { class: 'ftswitch', text: '刷新', title: '重新读取补丁详情' });
-    rf.addEventListener('click', (e) => { e.stopPropagation(); S.games[S.appid] = null; ensureDetailFlow(S.appid, true); });
+    rf.addEventListener('click', (e) => { e.stopPropagation(); S.games[S.appid] = null; S.retry = S.retry || {}; S.retry[S.appid] = 0; ensureDetailFlow(S.appid, true); });
     row.appendChild(rf);
     const sw = newEl('button', { class: 'ftswitch', text: '侧栏样式', title: '切换成 Steam 右栏信息块样式' });
     sw.addEventListener('click', () => setStyle('side'));
@@ -1842,9 +1918,16 @@
     build();
     render();
 
-    // 后台更新一次 meta（不阻塞首屏）
+    // 后台拉一次线上索引：补上内置索引之后新入库的游戏（不阻塞首屏）
     refreshIndex().then((rec) => {
-      if (rec && rec.data && rec.data.meta) { S.meta = Object.assign({}, S.meta, rec.data.meta); S.src = rec.source; if (S.ready) render(); }
+      if (!rec || !rec.data) return;
+      const games = rec.data.games;
+      if (games && typeof games === 'object') {
+        Object.keys(games).forEach((k) => { S.slim[k] = games[k]; });
+      }
+      if (rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
+      S.src = rec.source;
+      if (S.ready) render();
     }).catch(() => {});
 
     let seen = false;
