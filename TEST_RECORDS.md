@@ -4,9 +4,9 @@
 
 补丁下载页的实际可用性记录。作者自己试过的、社区反馈并被采纳的都在这里，面板上的「作者实测 / 社区实测」就是逐条对应这张表。
 
-数据来自 `data/`（补丁库 1.2.8 · r25），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
+数据来自 `data/`（补丁库 1.2.8 · r26），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
 
-共 56 款游戏、108 条补丁实测：作者实测 9 条，社区反馈 99 条；其中 0 条两条都在，合并成一行。
+共 63 款游戏、117 条补丁实测：作者实测 9 条，社区反馈 108 条；其中 0 条两条都在，合并成一行。
 
 统计图里的「作者实测 / 社区实测 / 标题修正」跟本表同源、同口径，数字一致。
 
@@ -15,6 +15,15 @@
 <tr><th align="center" width="180">🎮 游戏名（英）</th><th align="center" width="150">🀄 游戏名（中）</th><th align="center" width="72">链接</th><th align="center">🧩 补丁</th><th align="center" width="190">✅ 实测结果</th><th align="center" width="80">📝 备注</th></tr>
 </thead>
 <tbody>
+<tr><td rowspan="2" align="center">MouseCraft</td><td rowspan="2" align="center"></td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/252750/">商店页</a><br><sub>252750</sub></td><td>《鼠的世界》游侠汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-15}</code></td><td align="center"></td></tr>
+<tr><td>鼠的世界（Mousecraft）游侠LMAO汉化组汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-15}</code></td><td align="center"></td></tr>
+<tr><td rowspan="2" align="center">The Outlast Trials</td><td rowspan="2" align="center"></td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/1304930/">商店页</a><br><sub>1304930</sub></td><td>《逃生：试炼》游侠LMAO汉化组汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-15}</code></td><td align="center"></td></tr>
+<tr><td>《逃生：试炼》LMAO汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-15}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">Kingdom Rush  - Tower Defense</td><td rowspan="1" align="center"></td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/246420/">商店页</a><br><sub>246420</sub></td><td>皇家守卫军 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-15}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">Age of Empires II: Definitive Edition</td><td rowspan="1" align="center"></td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/813780/">商店页</a><br><sub>813780</sub></td><td>Age of Empires II: Definitive Edition 汉化补丁<br><img src="docs/badges/verdict-title.png" height="20" alt="标题修正"> [汉化临时修补工]帝国时代2决定版-增补汉化-优化字体</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-15}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">Evening Starter</td><td rowspan="1" align="center">夜之猎魔少女</td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/1342100/">商店页</a><br><sub>1342100</sub></td><td>中文无码补丁包 v1.01</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-15}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">SILENT HILL 2</td><td rowspan="1" align="center"></td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/2124490/">商店页</a><br><sub>2124490</sub></td><td>寂静岭2（Silent Hill 2）轩辕汉化组汉化补丁V1.2</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-15}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">Am I Nima</td><td rowspan="1" align="center"></td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/3224600/">商店页</a><br><sub>3224600</sub></td><td>Am I Nima 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-15}</code></td><td align="center"></td></tr>
 <tr><td rowspan="2" align="center">Knights of Pen and Paper +1 Edition</td><td rowspan="2" align="center">骑士经理+1版</td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/231740/">商店页</a><br><sub>231740</sub></td><td>Knights of Pen and Paper +1 Edition 汉化补丁</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
 <tr><td>Knights of Pen and Paper +1 Edition 简中汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
 <tr><td rowspan="2" align="center">Warhammer: End Times - Vermintide</td><td rowspan="2" align="center">战锤末世鼠疫</td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/235540/">商店页</a><br><sub>235540</sub></td><td>《战锤：末世鼠疫》LMAO汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-broken.png" height="20" alt="能下载，但补丁已失效"><br><code>{社区反馈 · 2026-12-14}</code></td><td align="center"></td></tr>
