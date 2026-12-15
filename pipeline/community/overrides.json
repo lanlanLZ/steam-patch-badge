@@ -641,6 +641,61 @@
       "checked_at": "2026-12-14",
       "origin": "issue",
       "issue": 33
+    },
+    "1304930|https://patch1.ventacorius.com/2022/The.Outlast.Trials.CHS.PATCH.V1.0-ALI213.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 39
+    },
+    "1304930|https://url93.ctfile.com/f/2014893-714521934-6b2027?p=419586": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 39
+    },
+    "1342100|https://kaguraserver.com/KaguraGames/CN/patch/Evening%20Starter/Evening%20Starter%20CN%20Patch%20v1.01.0.exe": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 39
+    },
+    "2124490|https://patch1.ventacorius.com/2015/ALI213-Silent.Hill.2.CHS.PATCH.V1.2-XY.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 39
+    },
+    "246420|http://pan.baidu.com/s/1i3vXB97": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 39
+    },
+    "252750|http://pan.baidu.com/s/1eQkqpOm": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 39
+    },
+    "252750|https://patch1.ventacorius.com/2013/ALI213-Mousecraft.CHS.Patch.V1.0-ALI213.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 39
+    },
+    "3224600|https://keylol.com/t1056681-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 39
+    },
+    "813780|https://pan.baidu.com/s/10oJICPOy8VUTwlHuzot2Jw": {
+      "dl": "ok",
+      "title": "[汉化临时修补工]帝国时代2决定版-增补汉化-优化字体",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 39
     }
   },
   "note": "社区浮层。marks 给上游已有的补丁标实测/改标题，adds 收上游还没有的新补丁；构建时先读 SteamPatchLibrary 的原始数据，再并 adds、盖 marks，上游更新不会动这个文件。",
