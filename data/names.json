@@ -1,4 +1,8 @@
 {
+ "1028310": {
+  "en": "BOOK OF HOURS",
+  "zh": "司辰之书"
+ },
  "1030300": {
   "en": "Hollow Knight: Silksong",
   "zh": "空洞骑士：丝之歌"
@@ -23,6 +27,10 @@
   "en": "Titanfall® 2",
   "zh": "泰坦陨落2"
  },
+ "1269640": {
+  "en": "Beacon Pines",
+  "zh": "灯塔松镇"
+ },
  "1304930": {
   "en": "The Outlast Trials",
   "zh": "逃生：试炼"
@@ -34,6 +42,9 @@
  "13520": {
   "en": "Far Cry®",
   "zh": "孤岛惊魂"
+ },
+ "1395520": {
+  "en": "The Séance of Blake Manor"
  },
  "1414250": {
   "en": "CORPSE FACTORY",
@@ -62,6 +73,9 @@
  "21690": {
   "en": "Resident Evil 5",
   "zh": "生化危机5"
+ },
+ "2201320": {
+  "en": "Date Everything!"
  },
  "220240": {
   "en": "Far Cry 3",
@@ -127,6 +141,10 @@
   "en": "Resident Evil Revelations 2",
   "zh": "生化危机：启示录2"
  },
+ "287630": {
+  "en": "The Council",
+  "zh": "议会"
+ },
  "292030": {
   "en": "The Witcher 3: Wild Hunt — Remastered",
   "zh": "巫师3：狂猎 — 重制版"
@@ -147,12 +165,20 @@
   "en": "Witchfire",
   "zh": "女巫之火"
  },
+ "3199650": {
+  "en": "Pathologic 3",
+  "zh": "瘟疫3"
+ },
  "3224600": {
   "en": "Am I Nima"
  },
  "322630": {
   "en": "Mind Zero",
   "zh": "心灵零"
+ },
+ "323190": {
+  "en": "Frostpunk",
+  "zh": "冰汽时代"
  },
  "323450": {
   "en": "Alphadia Genesis",
@@ -165,6 +191,9 @@
  "334850": {
   "en": "1931: Scheherazade at the Library of Pergamum",
   "zh": "1931：舍赫拉查德在帕加马图书馆"
+ },
+ "336140": {
+  "en": "Unavowed"
  },
  "339340": {
   "en": "Resident Evil 0",
@@ -202,6 +231,10 @@
   "en": "SnowBot",
   "zh": ""
  },
+ "438490": {
+  "en": "GOD EATER 2 Rage Burst",
+  "zh": "噬神者2：狂怒爆裂"
+ },
  "4466710": {
   "en": "Trap Yuri Tempest",
   "zh": "女装百合岚"
@@ -226,6 +259,10 @@
   "en": "Lost Dimension",
   "zh": "失落维度"
  },
+ "648410": {
+  "en": "Colony Ship: A Post-Earth Role Playing Game",
+  "zh": "世代飞船"
+ },
  "726340": {
   "en": "Alchemist's Castle",
   "zh": ""
@@ -233,6 +270,9 @@
  "7670": {
   "en": "BioShock™ (2007)",
   "zh": "生化奇兵（2007 原版）"
+ },
+ "780290": {
+  "en": "Gloomhaven"
  },
  "813780": {
   "en": "Age of Empires II: Definitive Edition",
