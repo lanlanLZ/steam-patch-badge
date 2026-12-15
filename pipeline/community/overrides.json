@@ -696,6 +696,106 @@
       "checked_at": "2026-12-15",
       "origin": "issue",
       "issue": 39
+    },
+    "1028310|https://pan.quark.cn/s/1033f7916fbe": {
+      "dl": "bak",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "1028310|https://patch1.ventacorius.com/2023/Book.of.Hours.CHS.PATCH.V1.0-LMAO.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "1269640|https://keylol.com/t1047153-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "1395520|https://pan.baidu.com/s/1pL3FURwQlsI5LwaVyjLs9Q?pwd=hg7h": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "2201320|https://keylol.com/t1056682-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "287630|https://u2014893.ctfile.com/fs/2014893-325409095": {
+      "dl": "alt",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "3199650|https://pan.quark.cn/s/f4d49ef9ebfa": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "323190|https://pan.baidu.com/s/13rzQoF8wbpLZWG88Tp809A": {
+      "dl": "ok",
+      "title": "《冰汽时代 Frostpunk》繁体中文汉化补丁",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "323190|https://pan.baidu.com/s/1yP_PLOTKLvgmyOZkJBE4JQ": {
+      "dl": "ok",
+      "title": "《冰汽时代 Frostpunk》开场动画汉化补丁",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "323190|https://www.codebay.in/2018/09/frostpunk-cht-mod.html": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "336140|https://pan.baidu.com/s/16Fg77-RU4OpsIfvBxe5bqw?pwd=Knee": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "438490|http://pan.baidu.com/s/1o8BBrZ0": {
+      "dl": "ok",
+      "title": "噬神者1/2代 3DM汉化",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "438490|https://pan.baidu.com/s/1NFs452Rzwxgr8nlbRwu9Pw&pwd=GERB": {
+      "dl": "ok",
+      "title": "噬神者1+2汉化补丁",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "438490|https://patch1.ventacorius.com/2016/ALI213-God.Eater.2.Rage.Burst.CHS.PATCH.V1.0-XY.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "648410|https://patch1.ventacorius.com/2021/colony.ship.rpg.chs.patch.v1.0-ali213.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
+    },
+    "780290|https://url93.ctfile.com/f/2014893-528784303-8e127d?p=419586": {
+      "dl": "ok",
+      "checked_at": "2026-12-15",
+      "origin": "issue",
+      "issue": 41
     }
   },
   "note": "社区浮层。marks 给上游已有的补丁标实测/改标题，adds 收上游还没有的新补丁；构建时先读 SteamPatchLibrary 的原始数据，再并 adds、盖 marks，上游更新不会动这个文件。",
