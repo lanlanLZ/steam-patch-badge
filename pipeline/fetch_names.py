@@ -2,6 +2,8 @@
 # -*- coding: utf-8 -*-
 """补游戏名：给「有实测标记、但 data/names.json 里还没有名字」的 APPID 查 Steam。
 
+Steam 的简中商店名不一定有中文（很多独立游戏只有英文名），这时再从补丁标题里
+找中文名：书名号里的名字、括号前的中文名、标题修正里的名字。
 只查需要的那几十个 APPID，不是全库 2793 个；查不到就跳过，不会让 CI 红。
 用法：
     python pipeline/fetch_names.py            # 补缺失的
@@ -26,6 +28,7 @@ NAMES = os.path.join(DATA, 'names.json')
 CJK = re.compile(r'[\u4e00-\u9fff]')
 LATIN = re.compile(r'[A-Za-z]{2,}')
 API = 'https://store.steampowered.com/api/appdetails?appids=%s&cc=%s&l=%s&filters=basic'
+STOP_WORDS = ('汉化', '补丁', '简体', '繁体', '中文', '官方', '移植', '修正', '汉化组')
 
 
 def load(path, default):
@@ -92,6 +95,77 @@ def clean(name, want_cjk):
     return '' if CJK.search(name) else name
 
 
+def valid_zh(name):
+    """像不像一个中文游戏名：2~24 字、必须含中文、不能有英文；排除「汉化组」「补丁」这类词。"""
+    name = (name or '').strip(' 　:：-—·')
+    if not 2 <= len(name) <= 24:
+        return ''
+    if not CJK.search(name) or LATIN.search(name):
+        return ''
+    if any(w in name for w in STOP_WORDS):
+        return ''
+    return name
+
+
+def name_candidates(text):
+    """从补丁标题里抠中文游戏名。
+
+    《逃生：试炼》游侠汉化补丁   → 书名号里
+    寂静岭2（Silent Hill 2）汉化 → 括号前的通名
+    皇家守卫军 汉化补丁          → 行首中文，到「汉化」之前
+    """
+    out = []
+    for m in re.finditer(r'《([^《》]{2,24})》', text):
+        v = valid_zh(m.group(1))
+        if v:
+            out.append(v)
+    for m in re.finditer(r'[（(]([^（）()]{0,40}[A-Za-z][^（）()]{0,40})[）)]', text):
+        pre = text[max(0, m.start() - 24):m.start()]
+        mm = re.search(r'([\u4e00-\u9fff][\u4e00-\u9fff0-9：:\- ]{1,23})$', pre)
+        if mm:
+            v = valid_zh(mm.group(1))
+            if v:
+                out.append(v)
+    mm = re.match(r'\s*([\u4e00-\u9fff][\u4e00-\u9fff0-9：:\-· ]{1,23}?)\s*(?:汉化|简体|繁体|中文|官方|补丁|汉化组)', text)
+    if mm:
+        v = valid_zh(mm.group(1))
+        if v:
+            out.append(v)
+    return out
+
+
+def name_from_title_fix(text):
+    """「[汉化临时修补工]帝国时代2决定版-增补汉化-优化字体」→ 帝国时代2决定版。"""
+    s = re.sub(r'^\s*(?:[\[【][^\]】]{1,20}[\]】]\s*)+', '', text or '')
+    m = re.match(r'([\u4e00-\u9fff0-9：:· ]{2,24}?)\s*[-—–]', s)
+    return valid_zh(m.group(1)) if m else ''
+
+
+def guess_zh(game):
+    """Steam 没给中文名时，从本库的数据里找：库名 → 各补丁标题/标题修正里出现最多的中文名。"""
+    if not game:
+        return ''
+    lib = valid_zh(game.get('n'))
+    if lib:
+        return lib
+    counts = {}
+    for patch in game.get('p') or []:
+        texts = [patch.get('t') or '']
+        fix = (patch.get('m') or {}).get('title') or ''
+        cands = []
+        for t in texts:
+            cands += name_candidates(t)
+        cands += name_candidates(fix)
+        v = name_from_title_fix(fix)
+        if v:
+            cands.append(v)
+        for v in cands:
+            counts[v] = counts.get(v, 0) + 1
+    if not counts:
+        return ''
+    return max(counts, key=counts.get)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--all', action='store_true', help='连没有实测标记的游戏也补')
@@ -102,6 +176,13 @@ def main():
     global NAMES_CACHE
     NAMES_CACHE = load(NAMES, {})
     games = load(os.path.join(DATA, 'meta.json'), {})
+    global GAMES
+    GAMES = {}
+    for path in glob.glob(os.path.join(DATA, 'g', '*.json')):
+        try:
+            GAMES.update(json.load(io.open(path, encoding='utf-8')))
+        except Exception:
+            continue
 
     targets = sorted(all_appids() if args.all else marked_appids())
     todo = [(a, need(a)) for a in targets]
@@ -125,6 +206,8 @@ def main():
                     cur['en'] = en
             if what in ('all', 'zh'):
                 zh = clean(fetch(appid, 'cn', 'schinese'), True)
+                if not zh:
+                    zh = guess_zh(GAMES.get(appid))
                 if zh:
                     cur['zh'] = zh
         except Exception as e:  # 网络问题不让 CI 红
@@ -150,6 +233,7 @@ def main():
 
 
 NAMES_CACHE = {}
+GAMES = {}
 
 if __name__ == '__main__':
     sys.exit(main())
