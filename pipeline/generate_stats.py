@@ -174,6 +174,14 @@ def label(x, y, text, size=14, color=SUB, weight="400"):
     return ''.join(parts)
 
 
+def label_width(text, size):
+    """按字形的进位宽度估算 label() 画完这段文字占的像素宽度（缺字走 <text> 时估 0.62em）。"""
+    s = str(text)
+    if GLYPHS and all(ch in GLYPHS for ch in s):
+        return sum(GLYPHS[ch][1] for ch in s) * size / 1000.0
+    return len(s) * size * 0.62
+
+
 def track(x, y, w, h, ratio, color):
     ratio = max(0.0, min(1.0, ratio))
     return (
@@ -249,8 +257,10 @@ def svg(s: dict) -> str:
     cols = [("作者实测", s["verified"], GREEN, GREEN_T, 66), ("社区实测", s["marks"], BLUE, BLUE_T, 366), ("标题修正", s["fixes"], AMBER, AMBER_T, 666)]
     for name, val, col, txt, x in cols:
         out.append(f'<circle cx="{x + 5}" cy="{386}" r="4.5" fill="{col}" stroke="{INK}" stroke-width="0.8"/>')
-        out.append(label(x + 18, 396, str(val), 38, txt, "700"))
-        out.append(label(x + 68, 393, "条", 12))
+        val_s = str(val)
+        out.append(label(x + 18, 396, val_s, 38, txt, "700"))
+        # 「条」跟在数字后面，不能写死 x：数字涨到三位（如 108）就会压上去
+        out.append(label(x + 18 + label_width(val_s, 38) + 6, 393, "条", 12))
         out.append(label(x + 18, 414, name, 13, SUB))
 
     # 卡片 D：来源排行
