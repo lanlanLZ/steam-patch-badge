@@ -1680,12 +1680,13 @@
     const entry = markEntry(id);
     if (!entry) return;
     let box = markTarget(anchor);
-    // Steam 首页「因为您最近玩过… / 由您的好友推荐」这类推荐卡：整张卡里有多条 /app/ 链接
-    // （按钮栏的「访问产品页面」、封面图…）。统一把标记挂到封面图上，按钮栏别再长第二条丝带。
+    // Steam 首页「因为您最近玩过… / 由您的好友推荐」这类推荐卡：一张大图 + 4 张小图，
+    // 整张卡里有多条 /app/ 链接（按钮栏的「访问产品页面」、大图、原因游戏…）。
+    // 丝带只挂在大图（a.capsule_image_ctn）右上角：别挂按钮栏，也别挂整行（会落到小图角上）。
     const recCard = anchor.closest && anchor.closest('.home_content.single');
     if (recCard) {
-      const gl = recCard.querySelector('.gamelink.home_content_items[data-ds-appid]') || recCard.querySelector('[data-ds-appid]');
-      if (gl && gl.getAttribute('data-ds-appid') === id) box = gl;
+      const big = recCard.querySelector('a.capsule_image_ctn');
+      if (big && (big.getAttribute('href') || '').indexOf('/app/' + id + '/') >= 0) box = big;
     }
     if (!box || box.querySelector('.spb-mark') || box.closest('#spb-root')) return;
     if (anchor.closest('[data-spb-done]')) return;
