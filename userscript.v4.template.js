@@ -1833,6 +1833,26 @@
   }
   let markObserver = null, markTimer = 0;
 
+  /* 窗口缩放后封面尺寸变了：之前按旧尺寸算好的 holder/丝带 top、right 不会自己变 → 清掉重挂一遍 */
+  function clearMarks() {
+    document.querySelectorAll('.spb-mark-box').forEach((el) => { try { el.remove(); } catch (e) {} });
+    document.querySelectorAll('.spb-mark').forEach((el) => { try { el.remove(); } catch (e) {} });
+    document.querySelectorAll('[data-spb-done]').forEach((el) => { try { el.removeAttribute('data-spb-done'); } catch (e) {} });
+  }
+  function remarkAllMarks() {
+    if (S.markStyle === 'off') return;
+    clearMarks();
+    markScan();
+  }
+  let markResizeTimer = 0;
+  try {
+    window.addEventListener('resize', () => {
+      if (S.markStyle === 'off') return;
+      clearTimeout(markResizeTimer);
+      markResizeTimer = setTimeout(remarkAllMarks, 250);
+    }, { passive: true });
+  } catch (e) {}
+
   /* =========================== 设置面板 =========================== */
   let stUi = null;
   const SET_CSS = `
@@ -1905,7 +1925,7 @@
     v = (v === 'bar' || v === 'ribbon' || v === 'off') ? v : 'chip';
     S.markStyle = v;
     saveMarkStyle(v);
-    document.querySelectorAll('.spb-mark').forEach((el) => el.remove());
+    clearMarks();
     if (v !== 'off') markScan();
   }
   try { window.__spbSettings = openSettings; } catch (e) {}
