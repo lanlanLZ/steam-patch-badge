@@ -1700,7 +1700,16 @@
       box = rowCap;
     } else {
       const br0 = box.getBoundingClientRect();
-      const probe = anchor.querySelector('img');
+      // 卡片里可能被别的扩展叠了小图：Augmented Steam 的「抢先体验」角标（120×120 的 span.es_overlay）
+      // 会插在封面图之前。取面积最大、且不是扩展自带的图当封面，别拿第一张 img 当 probe。
+      let probe = null, probeArea = 0;
+      anchor.querySelectorAll('img').forEach(function (im) {
+        const src = im.currentSrc || im.src || '';
+        if (/^(chrome|moz|safari-web)-extension:/.test(src)) return;
+        const rr = im.getBoundingClientRect();
+        const ar = rr.width * rr.height;
+        if (ar > probeArea) { probeArea = ar; probe = im; }
+      });
       if (probe && br0.height > 0) {
         const ir0 = probe.getBoundingClientRect();
         const wide = br0.width > br0.height * 1.6;

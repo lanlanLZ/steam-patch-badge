@@ -179,7 +179,7 @@ GitHub 访问慢的话，联网版也可以从 [Greasy Fork](https://greasyfork.
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.4.15（联网版）** | 2026-12-16 | 修窗口缩放后列表页封面标记错位（丝带 / 右下小标 / 底部条都重算）；修切换标记样式后标记消失；内嵌索引 2794 款 / 4461 条（r27）；**约 187 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
+| **4.4.16（联网版）** | 2026-12-16 | 修 Steam 首页两列推荐卡被扩展的「抢先体验」角标图顶替封面的问题（丝带挂到 120×120 小角标上）；内嵌索引 2794 款 / 4461 条（r27）；**约 187 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口装的是同一个脚本，由各自站点托管更新（GitHub 直链跟 main、Greasy Fork 跟 GF 站、脚本猫跟脚本猫站），装哪条就跟哪条更新；离线版只有 GitHub 直链。
