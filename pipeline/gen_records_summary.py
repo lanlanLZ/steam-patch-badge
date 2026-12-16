@@ -40,6 +40,17 @@ PURPLE_T = "#7442B8"
 MAX_GAMES = 11
 W, H = 1200, 760  # 与统计图同尺寸
 
+# 实测结果的五种颜色（顺序 = 列顺序）：绿 黄 蓝 紫 红
+KINDS = [
+    ("ok", GREEN, GREEN_T, "可打开"),
+    ("bak", AMBER, AMBER_T, "备用可用"),
+    ("alt", BLUE, BLUE_T, "另有链接"),
+    ("broken", PURPLE, PURPLE_T, "补丁失效"),
+    ("bad", PINK, PINK_T, "打不开"),
+]
+COLS = [716, 780, 844, 908, 972]  # 实测结果 五列固定位置，每种颜色一列
+RECENT_X = 1040  # 最近更新（右移，给五个结果列让位）
+
 
 def result_kind(m: dict) -> str:
     post, dl = (m or {}).get("post"), (m or {}).get("dl")
@@ -119,13 +130,20 @@ def svg(data: dict) -> str:
                         15, SUB))
     out.append(gs.label(46, 118, "点开仓库里的 TEST_RECORDS.md 看逐条明细（可搜索、可点链接）", 12))
 
-    # 表头
-    hy = 148
+    # 图例：放在副标题下面一行，颜色顺序 = 列顺序
+    lx = 46
+    for _k, col, txt, lab in KINDS:
+        out.append(f'<circle cx="{lx + 5}" cy="134" r="4.5" fill="{col}" stroke="{INK}" stroke-width="0.8"/>')
+        out.append(gs.label(lx + 13, 138, lab, 13, txt, "700"))
+        lx += 13 + gs.label_width(lab, 13) + 26
+
+    # 表头（下移，给图例让位）
+    hy = 160
     out.append(f'<line x1="46" y1="{hy + 12}" x2="{W-46}" y2="{hy + 12}" stroke="{INK}" stroke-width="1.2"/>')
     out.append(gs.label(46, hy, "游戏", 13))
     out.append(gs.label(640, hy, "补丁", 13))
     out.append(gs.label(716, hy, "实测结果", 13))
-    out.append(gs.label(1024, hy, "最近更新", 13))
+    out.append(gs.label(RECENT_X, hy, "最近更新", 13))
 
     y = hy + 44
     for appid, e in shown:
@@ -140,17 +158,15 @@ def svg(data: dict) -> str:
         out.append(gs.label(46, y, name, 15, INK, "700"))
         out.append(gs.label(640, y, str(e["patches"]), 18, INK, "700"))
 
-        x = 716
-        for kind, col, txt in (("ok", GREEN, GREEN_T), ("bak", AMBER, AMBER_T),
-                               ("alt", BLUE, BLUE_T), ("broken", PURPLE, PURPLE_T), ("bad", PINK, PINK_T)):
+        for i, (kind, col, txt, _lab) in enumerate(KINDS):
             n = e["kinds"].get(kind, 0)
             if not n:
                 continue
-            out.append(f'<circle cx="{x + 5}" cy="{y - 5}" r="4.5" fill="{col}" stroke="{INK}" stroke-width="0.8"/>')
-            out.append(gs.label(x + 14, y, str(n), 14, txt, "700"))
-            x += 48
+            cx = COLS[i]
+            out.append(f'<circle cx="{cx + 5}" cy="{y - 5}" r="4.5" fill="{col}" stroke="{INK}" stroke-width="0.8"/>')
+            out.append(gs.label(cx + 14, y, str(n), 14, txt, "700"))
 
-        out.append(gs.label(1024, y, e["latest"] or "—", 13, SUB))
+        out.append(gs.label(RECENT_X, y, e["latest"] or "—", 13, SUB))
         y += 44
 
     if len(games) > MAX_GAMES:
