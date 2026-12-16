@@ -131,7 +131,7 @@
     <p class="sub">一个油猴脚本：在 Steam 商店页右下角显示这款游戏有没有汉化补丁、去哪下载。补丁文件不存本仓库，也不经本项目转发。</p>
 
     <div class="cta">
-      <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装联网版（4.4.11）</a>
+      <a class="btn primary" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装联网版（4.4.15）</a>
       <a class="btn" href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js">安装离线版（3.6.0）</a>
       <a class="btn ghost" href="#install">安装说明</a>
       <a class="btn ghost" href="https://github.com/lanlanLZ/steam-patch-badge">GitHub 仓库</a>
@@ -216,15 +216,15 @@
   </section>
 
   <section id="old">
-    <h2>旧版本安装</h2>
+    <h2>当前版本</h2>
     <p class="lead">维护两条线：联网版 4.x 数据在线更新、带作者/社区实测，装一次就不用再管；离线版 3.x 把补丁库全量数据打包进脚本，纯数据、断网也能查，补丁库更新后会自动收到新的离线包。两条线互不影响，脚本同名，只能装一条。</p>
     <table>
       <thead><tr><th>版本</th><th>日期</th><th>说明</th><th>安装</th></tr></thead>
       <tbody>
         <tr>
-          <td class="num"><span class="tag">当前</span> 4.4.11（联网版）</td>
-          <td class="num">2026-12-14</td>
-          <td>实测新增「补丁失效」：下载正常、但补丁装上没用（版本不符 / 装了无效）单独标紫色，和「打不开」「装不上」分开；实测的点击循环、？说明、反馈选项同步成五类</td>
+          <td class="num"><span class="tag">当前</span> 4.4.15（联网版）</td>
+          <td class="num">2026-12-16</td>
+          <td>修窗口缩放后列表页封面标记错位（丝带 / 右下小标 / 底部条都重算）；修切换标记样式后标记消失；内嵌索引 2794 款 / 4461 条（r27）</td>
           <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js">安装</a></td>
         </tr>
         <tr>
@@ -233,33 +233,9 @@
           <td>纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记</td>
           <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js">安装</a></td>
         </tr>
-        <tr>
-          <td class="num">3.0.21</td>
-          <td class="num">2026-12-01</td>
-          <td>角标计数合并汉化 + R18</td>
-          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/b9d296658/steam-patch-badge.user.js">安装</a></td>
-        </tr>
-        <tr>
-          <td class="num">3.0.18</td>
-          <td class="num">2026-12-01</td>
-          <td>R18 单独标签、同时有汉化与 R18 时的展示</td>
-          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/c0ff42638/steam-patch-badge.user.js">安装</a></td>
-        </tr>
-        <tr>
-          <td class="num">3.0.16</td>
-          <td class="num">2026-12-01</td>
-          <td>状态灯改亮灯式、文案改为「补丁信息」</td>
-          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/89b26de11/steam-patch-badge.user.js">安装</a></td>
-        </tr>
-        <tr>
-          <td class="num">3.0.14</td>
-          <td class="num">2026-12-01</td>
-          <td>侧栏锚点改为 Steam 稳定的 #languageTable</td>
-          <td><a href="https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/1996e5c76/steam-patch-badge.user.js">安装</a></td>
-        </tr>
       </tbody>
     </table>
-    <p class="meta-line" style="margin-top:14px">安装旧版后，篡改猴会按脚本里记录的地址检查更新；2.0 的版本号更小，不会自动降级，需要时手动装新版即可。</p>
+    <p class="meta-line" style="margin-top:14px">旧版本的改动记在 CHANGELOG.md，不再在这里提供旧版安装入口。</p>
   </section>
 
   <section id="community">

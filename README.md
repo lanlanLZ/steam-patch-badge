@@ -180,14 +180,11 @@ GitHub 访问慢的话，联网版也可以从 [Greasy Fork](https://greasyfork.
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
 | **4.4.15（联网版）** | 2026-12-16 | 修窗口缩放后列表页封面标记错位（丝带 / 右下小标 / 底部条都重算）；修切换标记样式后标记消失；内嵌索引 2794 款 / 4461 条（r27）；**约 187 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
-| **4.4.14（联网版）** | 2026-12-16 | 修 Steam 特卖活动页（如 NZGames2026）横向条目的丝带重复：只在图片上画一条，标题行不再画；内嵌索引 2794 款 / 4461 条（r27）；**约 186 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
-| **4.4.13（联网版）** | 2026-12-15 | Steam 首页推荐卡的丝带改挂左侧大图右上角（4.4.12 那条落在小图角上不显眼）；内嵌索引 2794 款 / 4461 条（r25）；**约 186 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
-| **4.4.12（联网版）** | 2026-12-15 | Steam 首页「因为您最近玩过… / 由您的好友推荐」推荐卡不再画两条丝带：按钮栏的「访问产品页面」不再挂，只保留封面图右上角一条；内嵌索引 2794 款 / 4461 条（r25）；**约 186 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口装的是同一个脚本，由各自站点托管更新（GitHub 直链跟 main、Greasy Fork 跟 GF 站、脚本猫跟脚本猫站），装哪条就跟哪条更新；离线版只有 GitHub 直链。
 
-表里只放当前要装的两个版本；联网版旧版本（4.4.10、4.4.9 等）的改动记在 `CHANGELOG.md`。2.x（2.0.0–2.2.2）是过渡版本，功能都并进 4.x 了，不再单列；仓库还没打标签，历史版本按提交号取文件，可以在[提交记录](../../commits/main/steam-patch-badge.user.js)里翻。
+表里只放当前要装的两个版本；旧版本的改动记在 `CHANGELOG.md`，不再在这里提供旧版安装入口。
 
 ## ❓ 常见问题
 

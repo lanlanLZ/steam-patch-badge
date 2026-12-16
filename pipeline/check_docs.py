@@ -134,6 +134,20 @@ def check():
     if '**%s（离线版）**' % offline_ver not in readme:
         bad.append('README 版本表里没有离线版 %s（脚本实际是 %s）' % (offline_ver, offline_ver))
 
+    # 4b. 安装入口只留当前版本：README 版本表各线一行，index 按钮/表里的版本号跟脚本一致
+    online_rows = re.findall(r'^\|\s*\*\*([0-9][^*]*?)（联网版）\*\*', readme, re.M)
+    offline_rows = re.findall(r'^\|\s*\*\*([0-9][^*]*?)（离线版）\*\*', readme, re.M)
+    if online_rows != [online_ver]:
+        bad.append('README 安装表的联网版应只有 %s 一行，实际 %s' % (online_ver, online_rows))
+    if offline_rows != [offline_ver]:
+        bad.append('README 安装表的离线版应只有 %s 一行，实际 %s' % (offline_ver, offline_rows))
+    if ('安装联网版（%s）' % online_ver) not in index:
+        bad.append('index.html 顶部按钮应写「安装联网版（%s）」' % online_ver)
+    if ('当前</span> %s（联网版）' % online_ver) not in index:
+        bad.append('index.html 版本表应写「当前 %s（联网版）」' % online_ver)
+    if '旧版本安装' in index:
+        bad.append('index.html 还留著「旧版本安装」的标题或文字')
+
     # 5. 实测条数
     m = re.search(r'共\s*(?:\d+\s*款游戏、\s*)?(\d+)\s*条补丁实测：作者实测\s*(\d+)\s*条，社区反馈\s*(\d+)\s*条', rows_text)
     if not m:
