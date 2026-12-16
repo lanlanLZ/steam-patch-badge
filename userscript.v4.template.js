@@ -1679,6 +1679,10 @@
     const id = m[1];
     const entry = markEntry(id);
     if (!entry) return;
+    // 促销活动页的横向条目（StoreSaleWidgetOuterContainer）：图片、标题、评测各是一条 /app/ 链接，
+    // 只有图片那条该挂丝带；标题行那条不再画（否则同一条目会出现两条丝带）。
+    const saleWidget = anchor.closest && anchor.closest('.StoreSaleWidgetOuterContainer');
+    if (saleWidget && !anchor.querySelector('img')) return;
     let box = markTarget(anchor);
     // Steam 首页「因为您最近玩过… / 由您的好友推荐」这类推荐卡：一张大图 + 4 张小图，
     // 整张卡里有多条 /app/ 链接（按钮栏的「访问产品页面」、大图、原因游戏…）。
