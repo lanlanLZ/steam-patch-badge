@@ -140,7 +140,6 @@ def _spb_find_config():
             return p
     return ''
 
-MAX_PATCHES_PER_GAME = 12
 DESC_LIMIT = 200
 
 
@@ -184,7 +183,7 @@ def load_games(config_dir):
         if not appid or not patches:
             continue
         rows = []
-        for p in patches[:MAX_PATCHES_PER_GAME]:
+        for p in patches:
             flags = 0
             if p.get('verified'):
                 flags |= 1
