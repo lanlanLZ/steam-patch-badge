@@ -63,7 +63,6 @@ DEFAULT_OUT = os.path.join(ROOT, 'data')
 OVERRIDES = os.path.join(HERE, 'community', 'overrides.json')
 REPORT_DIR = os.path.join(HERE, 'report')
 SCHEMA = 1
-MAX_PATCHES = 12
 DESC_LIMIT = 200
 
 # 原帖类域名（来源页，不是文件）
@@ -194,9 +193,6 @@ def load_upstream(config_dir):
             continue  # 同一 appid 的多份配置，保留补丁更多的那份
         rows = []
         for p in patches:
-            if len(rows) >= MAX_PATCHES:
-                stats['dropped'] += 1
-                continue
             cat = p.get('category') or 'language'
             url = p.get('url')
             alts = [u for u in (p.get('altUrls') or []) if isinstance(u, str) and u.startswith('http')]
@@ -275,9 +271,6 @@ def apply_adds(games, ov):
                or any(normalize(a['url']) == norm for a in p['alts'])
                for p in game['p']):
             stat['absorbed'] += 1
-            continue
-        if len(game['p']) >= MAX_PATCHES:
-            stat['skipped'] += 1
             continue
         cat = rec.get('cat') if rec.get('cat') in ('language', 'r18', 'other') else 'language'
         ptype = rec.get('type') if rec.get('type') in ('archive', 'installer') else 'archive'
@@ -458,7 +451,7 @@ def main():
                     unknown_hosts[h] = unknown_hosts.get(h, 0) + 1
 
     print(f'上游 {version}：{up["games"]} 款 / {up["patches"]} 条'
-          f'（汉化 {up["zh"]} / R18 {up["r18"]}，超 {MAX_PATCHES} 条丢弃 {up["dropped"]}）')
+          f'（汉化 {up["zh"]} / R18 {up["r18"]}）')
     print(f'浮层：标记 {len(ov.get("marks") or {})} 条 → 应用 {stat["applied"]}'
           f'（别名重连 {stat["rematched"]}、继承 {stat["partial"]}），失配 {stat["missed"]}')
     if ov.get('adds'):
