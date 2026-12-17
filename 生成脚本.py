@@ -460,12 +460,13 @@ def build(config_dir, out, version=None, manager_version=None, download_url=None
 
 
 def slim_index(games):
-    """4.x 精简索引：appid -> [名, 补丁数, R18 数]，外加内容指纹（不含时间戳，供判断数据变没变）。"""
+    """4.x 精简索引：appid -> [名, 补丁数, R18 数, 其他数]，外加内容指纹（不含时间戳，供判断数据变没变）。"""
     slim = {}
     for aid, g in games.items():
         rows = g.get('p') or []
         r18 = sum(1 for r in rows if len(r) > 1 and r[1] == 'r18')
-        slim[str(aid)] = [g.get('n') or ('APPID %s' % aid), len(rows), r18]
+        other = sum(1 for r in rows if len(r) > 1 and r[1] not in ('language', 'r18'))
+        slim[str(aid)] = [g.get('n') or ('APPID %s' % aid), len(rows), r18, other]
     sig = hashlib.sha1(
         json.dumps(slim, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     ).hexdigest()[:12]
@@ -474,7 +475,7 @@ def slim_index(games):
 
 def build_slim(config_dir, out, version='4.0.0', manager_version=None, download_url=None,
                games=None, counts=None):
-    """4.x：只把「appid -> [名, 总数, R18 数]」压进脚本，其余详情在线读 data/。
+    """4.x：只把「appid -> [名, 总数, R18 数, 其他数]」压进脚本，其余详情在线读 data/。
 
     games/counts 可由调用方传入（一键更新.py 已经读过一次），避免重复解析 2700+ 个 json。
     """

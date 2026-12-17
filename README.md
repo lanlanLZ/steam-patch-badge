@@ -179,7 +179,7 @@ GitHub 访问慢的话，联网版也可以从 [Greasy Fork](https://greasyfork.
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.4.19（联网版）** | 2026-12-17 | 跟补丁库 1.2.9：2813 款 / 4495 条（r29）；删掉与上游重合的社区补丁（谢谢你，巴士司机），去掉生成脚本残留的 12 条上限；**约 187 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
+| **4.4.20（联网版）** | 2026-12-17 | 面板新增「其他」分类：非汉化、非 R18 的补丁（宽屏 mod、语音包等）单独列成「其他补丁」折叠区，带蓝色「其他」标签；数据 1.2.9 · 2813 款 / 4495 条（r30）；**约 187 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口装的是同一个脚本，由各自站点托管更新（GitHub 直链跟 main、Greasy Fork 跟 GF 站、脚本猫跟脚本猫站），装哪条就跟哪条更新；离线版只有 GitHub 直链。

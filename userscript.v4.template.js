@@ -483,6 +483,7 @@
     .mark.mk-broken { color: #c084fc; }
     .ok { color: #4ade80; }
     .chip.r18 { background: rgba(251, 191, 36, .15); color: #fcd34d; border-color: rgba(251, 191, 36, .3); }
+    .chip.other { background: rgba(147, 197, 253, .14); color: #93c5fd; border-color: rgba(147, 197, 253, .3); }
     .chip.tag { font-size: 9.5px; padding: 1px 5px; letter-spacing: .3px; }
     .chip.none { background: rgba(148, 163, 184, .14); color: #cbd5e1; border-color: rgba(148, 163, 184, .26); }
     .head .spacer { flex: 1; }
@@ -605,10 +606,11 @@
     .side .empty { font-size: 12px; color: #a4b1bd; line-height: 1.75; }
     .side .empty a { color: #66c0f4; text-decoration: none; }
     .side .empty a:hover { text-decoration: underline; }
-    .side details.r18box { margin-top: 6px; }
-    .side details.r18box > summary {
+    .side details.r18box, .side details.otherbox { margin-top: 6px; }
+    .side details.r18box > summary, .side details.otherbox > summary {
       cursor: pointer; font-size: 12px; color: #e6a860; outline: none; padding: 4px 0;
     }
+    .side details.otherbox > summary { color: #93c5fd; }
     .side .ft { font-size: 11px; color: #6e7880; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
     .side .ft a { color: #66c0f4; text-decoration: none; }
     .side .ft a:hover { text-decoration: underline; }
@@ -617,6 +619,7 @@
       background: rgba(74, 222, 128, .16); color: #86efac; border: 1px solid rgba(74, 222, 128, .28);
     }
     .side .chip.r18 { background: rgba(255, 190, 61, .16); color: #ffd479; border-color: rgba(255, 190, 61, .32); }
+    .side .chip.other { background: rgba(147, 197, 253, .16); color: #93c5fd; border-color: rgba(147, 197, 253, .32); }
     .side .chip.none { background: rgba(203, 213, 225, .13); color: #d5dee8; border-color: rgba(203, 213, 225, .25); }
     .ftswitch {
       font: inherit; font-size: 10.5px; padding: 0; border: 0; background: transparent;
@@ -788,6 +791,19 @@
     }
   }
 
+  function toggleOtherTag(show) {
+    const chip = S.ui && S.ui.chip;
+    const host = chip && chip.parentElement;
+    if (!host) return;
+    let tag = host.querySelector('.chip.other.tag');
+    if (show && !tag) {
+      tag = newEl('span', { class: 'chip other tag', text: '其他', title: '这款游戏还有非汉化、非 R18 的其他补丁' });
+      chip.after(tag);
+    } else if (!show && tag) {
+      tag.remove();
+    }
+  }
+
   function applySideState(open) {
     if (!S.ui || S.ui.mode !== 'side') return;
     if (typeof open === 'boolean') {
@@ -920,18 +936,21 @@
     return row;
   }
 
-  function paintSide(name, lang, r18) {
+  function paintSide(name, lang, r18, other) {
     const ui = S.ui;
     if (!ui || ui.mode !== 'side') return;
 
-    ui.chip.textContent = lang.length ? `${lang.length + r18.length} 条补丁` : (r18.length ? `${r18.length} 条 R18` : '未收录');
-    ui.chip.className = 'chip' + (lang.length ? '' : (r18.length ? ' r18' : ' none'));
-    toggleR18Tag(!!(lang.length && r18.length));
+    const total = lang.length + r18.length + other.length;
+    const hasMain = lang.length > 0 || other.length > 0;
+    ui.chip.textContent = hasMain ? `${total} 条补丁` : (r18.length ? `${r18.length} 条 R18` : '未收录');
+    ui.chip.className = 'chip' + (hasMain ? '' : (r18.length ? ' r18' : ' none'));
+    toggleR18Tag(!!(hasMain && r18.length));
+    toggleOtherTag(other.length > 0);
 
     clear(ui.body);
     const mk = (href, text) => newEl('a', { href, target: '_blank', rel: 'noopener noreferrer', text });
 
-    if (!lang.length && !r18.length) {
+    if (!total) {
       ui.body.appendChild(newEl('div', { class: 'empty', text: `补丁库里暂时没有《${name}》的补丁。` }));
       const tip = newEl('div', { class: 'empty' });
       tip.append(mk(DIGEST, '补丁汇总帖'), newEl('span', { text: '　·　' }), mk(FORUM, '其乐汉化版块'));
@@ -942,6 +961,12 @@
         const det = newEl('details', { class: 'r18box' });
         det.appendChild(newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` }));
         r18.forEach((p) => det.appendChild(sideRow(p)));
+        ui.body.appendChild(det);
+      }
+      if (other.length) {
+        const det = newEl('details', { class: 'otherbox' });
+        det.appendChild(newEl('summary', { text: `其他补丁（${other.length} 条）` }));
+        other.forEach((p) => det.appendChild(sideRow(p)));
         ui.body.appendChild(det);
       }
     }
@@ -1030,58 +1055,68 @@
     const name = (entry && entry.n) || (slimEntry && slimEntry[0]) || pageName || `APPID ${id}`;
     const total = slimEntry ? slimEntry[1] : (entry ? entry.p.length : 0);
     const hasR18 = slimEntry ? slimEntry[2] > 0 : false;
+    const hasOther = slimEntry ? Number(slimEntry[3]) > 0 : false;
 
     if (!entry) {
       // 只有索引：先给数量和占位，详情异步补上
-      if (S.ui && S.ui.mode === 'side') { paintLoading(name, total, hasR18, 'side'); }
+      if (S.ui && S.ui.mode === 'side') { paintLoading(name, total, hasR18, hasOther, 'side'); }
       else if (!S.ui) { /* build 前不画 */ }
-      else { paintLoading(name, total, hasR18, 'pill'); }
+      else { paintLoading(name, total, hasR18, hasOther, 'pill'); }
       ensureDetailFlow(id);
       return;
     }
 
     const list = normPatches(entry.p);
-    const lang = list.filter((p) => p.cat !== 'r18');
+    const lang = list.filter((p) => p.cat === 'language');
     const r18 = list.filter((p) => p.cat === 'r18');
+    const other = list.filter((p) => p.cat !== 'language' && p.cat !== 'r18');
+    const countAll = lang.length + r18.length + other.length;
 
-    if (S.ui && S.ui.mode === 'side') { paintSide(name, lang, r18); return; }
+    if (S.ui && S.ui.mode === 'side') { paintSide(name, lang, r18, other); return; }
     if (!S.ui) return;
 
-    if (lang.length) {
-      setPill('ok', `补丁 ${lang.length + r18.length}`);
-      setChip(`${lang.length + r18.length} 条补丁`);
+    if (lang.length || other.length) {
+      setPill('ok', `补丁 ${countAll}`);
+      setChip(`${countAll} 条补丁`);
       toggleR18Tag(r18.length > 0);
+      toggleOtherTag(other.length > 0);
     } else if (r18.length) {
       toggleR18Tag(false);
+      toggleOtherTag(false);
       setPill('r18', `仅 R18 补丁 ${r18.length}`);
       setChip(`${r18.length} 条 R18`, 'r18');
     } else if (entry._err) {
       toggleR18Tag(false);
+      toggleOtherTag(false);
       setPill('none', '补丁 · 读取失败');
       setChip('读取失败', 'none');
       renderError(id, name, '网络或数据源暂时不通');
       return;
     } else if (entry._miss) {
       toggleR18Tag(false);
+      toggleOtherTag(false);
       setPill('none', '补丁 · 数据未同步');
       setChip('未同步', 'none');
       renderError(id, name, '数据源里还没有这条记录');
       return;
     } else {
+      toggleR18Tag(false);
+      toggleOtherTag(false);
       setPill('none', '汉化 · 无可用条目');
       setChip('无可用条目', 'none');
     }
-    renderFound(id, name, lang, r18);
+    renderFound(id, name, lang, r18, other);
   }
 
   // 详情未到时画占位
-  function paintLoading(name, total, hasR18, mode) {
+  function paintLoading(name, total, hasR18, hasOther, mode) {
     if (mode === 'side') {
       const ui = S.ui;
       if (!ui || ui.mode !== 'side') return;
       ui.chip.textContent = `${total} 条补丁`;
       ui.chip.className = 'chip';
       toggleR18Tag(hasR18);
+      toggleOtherTag(hasOther);
       clear(ui.body);
       ui.body.appendChild(newEl('div', { class: 'empty', text: `《${name}》共 ${total} 条补丁，正在读取详情…` }));
       clear(ui.foot);
@@ -1098,6 +1133,7 @@
     setPill('ok', `补丁 ${total}`);
     setChip(`${total} 条补丁`);
     toggleR18Tag(hasR18);
+    toggleOtherTag(hasOther);
     const ui = S.ui;
     clear(ui.body);
     ui.body.appendChild(newEl('div', { class: 'sub', text: `《${name}》共 ${total} 条补丁，正在读取详情…` }));
@@ -1466,12 +1502,12 @@
     return box;
   }
 
-  function renderFound(id, name, lang, r18) {
+  function renderFound(id, name, lang, r18, other) {
     const ui = S.ui;
     clear(ui.body);
 
 
-    if (!lang.length && !r18.length) {
+    if (!lang.length && !r18.length && !other.length) {
       ui.body.appendChild(newEl('div', { class: 'empty', text: '这条记录里没有可用链接。' }));
     }
 
@@ -1483,6 +1519,14 @@
       const sum = newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` });
       det.appendChild(sum);
       r18.forEach((p) => det.appendChild(card(p)));
+      ui.body.appendChild(det);
+    }
+    if (other.length) {
+      const det = newEl('details', { class: 'otherbox' });
+      det.open = true;
+      const sum = newEl('summary', { text: `其他补丁（${other.length} 条）` });
+      det.appendChild(sum);
+      other.forEach((p) => det.appendChild(card(p)));
       ui.body.appendChild(det);
     }
     renderFoot();
@@ -1610,6 +1654,7 @@
   .spb-mark .dot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
   .spb-mark.ok .dot{background:#9BD7A8}
   .spb-mark.r18 .dot{background:#F5C46B}
+  .spb-mark.other .dot{background:#93C5FD}
   .spb-mark .g{width:12px;height:12px;flex:none;background:#26221C;
     -webkit-mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAwIDEwMDAnPjxwYXRoIGQ9J00gODAuOTMgOTIxLjg0IFEgNDguNzggOTE4LjUxIDI0LjM5IDg5NC4xMiBRIDE2LjYzIDg4Ny40NyAxNi42MyA4ODEuOTMgUSAxNi42MyA4NzYuMzkgMzIuNzEgODY4LjA3IFEgNDguNzggODU5Ljc2IDY3LjYzIDgzNS4zNyBRIDE5NC4wMSA2NzEuMjkgMjY4LjI5IDU0My43OSBRIDI4Ny4xNCA1MTMuODYgMjk5LjMzIDUxMy44NiBRIDMwOC4yMCA1MTMuODYgMzA4LjIwIDUzMS4wNCBRIDMwOC4yMCA1NDguMjMgMjU2LjY1IDY1NC4xMCBRIDIwNS4xMCA3NTkuOTggMTMxLjkzIDg3Ni4zOSBRIDExNy41MiA4OTcuNDUgMTA4LjY1IDkwOS42NSBRIDk5Ljc4IDkyMS44NCA4Ni40NyA5MjEuODQgWiBNIDE1Ny40MyA0NjAuNjQgUSA4OC42OSAzOTYuMzQgMTQuNDEgMzQ1LjM0IFEgMC4wMCAzMzUuMzcgMC4wMCAzMjguMTYgUSAwLjAwIDMyMC45NSA4LjMxIDMwNC4zMiBRIDE2LjYzIDI4Ny42OSAyNS41MCAyODcuNjkgUSAzNC4zNyAyODcuNjkgNTQuMzIgMjk5Ljg5IFEgMTA3LjU0IDMyOC43MSAxNjIuOTcgMzcxLjk1IFEgMjE4LjQwIDQxNS4xOSAyMTguNDAgNDI5LjYwIFEgMjE4LjQwIDQ0NC4wMSAyMDMuOTkgNDU4Ljk4IFEgMTg5LjU4IDQ3My45NSAxODEuMjYgNDczLjk1IFEgMTcyLjk1IDQ3My45NSAxNTcuNDMgNDYwLjY0IFogTSAyNTQuOTkgMjQxLjEzIFEgMjA4LjQzIDE4NC41OSAxMjQuMTcgMTA1Ljg4IFEgMTA5Ljc2IDkyLjU3IDExMC44NiA4My4xNSBRIDExMS45NyA3My43MyAxMjIuNTEgNjEuNTMgUSAxMzMuMDQgNDkuMzMgMTQzLjAyIDUwLjQ0IFEgMTUyLjk5IDUxLjU1IDE3NS4xNyA2Ny42MyBRIDE5Ny4zNCA4My43MCAzMDQuODggMTkyLjM1IFEgMzE4LjE4IDIwNi43NiAzMTcuNjMgMjEzLjQxIFEgMzE3LjA3IDIyMC4wNyAzMTAuOTggMjMwLjA0IFEgMzA0Ljg4IDI0MC4wMiAyOTQuOTAgMjQ4Ljg5IFEgMjg0LjkyIDI1Ny43NiAyNzcuMTYgMjU2LjY1IFEgMjY5LjQwIDI1NS41NCAyNTQuOTkgMjQxLjEzIFogTSA3OTQuOTAgMTA0Ljc3IEwgODEwLjQyIDEwMy42NiBRIDgzOC4xNCAxMDMuNjYgODUwLjMzIDEyOS4xNiBRIDg1NS44OCAxMzkuMTQgODU1Ljg4IDE0NS43OSBRIDg1NS44OCAxNTIuNDQgODUwLjMzIDE1OS4wOSBRIDg0NC43OSAxNjUuNzQgODQzLjY4IDE3MC4xOCBRIDc4MS42MCAzNzguNjAgNjU3LjQzIDU2MC40MiBRIDgwMS41NSA3NTIuMjIgOTg3LjgwIDg4NC4xNSBRIDEwMDAuMDAgODkxLjkxIDEwMDAuMDAgOTAwLjIyIFEgMTAwMC4wMCA5MDguNTQgOTc4LjM4IDkyNi4yNyBRIDk1Ni43NiA5NDQuMDEgOTQyLjM1IDk0NC4wMSBRIDkyNy45NCA5NDQuMDEgOTIxLjI5IDkzNy4zNiBRIDc1My44OCA3OTUuNDUgNjE3LjUyIDYxNi45NiBRIDQ5NS41NyA3NzkuOTMgMzY2Ljk2IDg3Ni4zOSBRIDMxNC44NiA5MTUuMTkgMjgxLjYwIDkzMi45MyBRIDI0OC4zNCA5NTAuNjcgMjQzLjM1IDk1MC42NyBRIDIzOC4zNiA5NTAuNjcgMjM4LjM2IDkzOS4wMiBRIDIzOC4zNiA5MjcuMzggMjYzLjg2IDkwNi4zMiBRIDQ0NS42OCA3NTcuNzYgNTc3LjYxIDU2Mi42NCBRIDQ3My4zOSA0MDkuNjUgNDI0LjYxIDI5My4yNCBRIDQwNS43NiAyNDcuNzggNDA1Ljc2IDIzNy44MCBRIDQwNS43NiAyMjcuODMgNDIxLjg0IDIyMS43MyBRIDQzNy45MiAyMTUuNjMgNDQ5LjU2IDIxNS42MyBRIDQ2MS4yMCAyMTUuNjMgNDY4Ljk2IDIzMy4zNyBRIDU0Mi4xMyAzOTEuOTEgNjE2LjQxIDUwMy44OCBRIDcyNy4yNyAzMjIuMDYgNzY2LjA4IDE2Ny45NiBMIDQ0MS4yNCAxODcuOTIgUSA0MzAuMTYgMTg5LjAyIDQyMC4xOCAxODkuMDIgTCA0MDQuNjYgMTg5LjAyIFEgMzg1LjgxIDE4OS4wMiAzNzUuMjggMTc5LjA1IFEgMzY0Ljc1IDE2OS4wNyAzNTQuMjEgMTUxLjMzIFEgMzQzLjY4IDEzMy41OSAzNDMuNjggMTI2Ljk0IFEgMzQzLjY4IDEyMC4yOSAzNDkuMjIgMTIwLjI5IEwgMzU0Ljc3IDEyMC4yOSBRIDQwMy41NSAxMjQuNzIgNDA0LjY2IDEyNC43MiBMIDQxNS43NCAxMjQuNzIgWicgZmlsbD0nIzAwMCcvPjwvc3ZnPg==") center/contain no-repeat;mask:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAxMDAwIDEwMDAnPjxwYXRoIGQ9J00gODAuOTMgOTIxLjg0IFEgNDguNzggOTE4LjUxIDI0LjM5IDg5NC4xMiBRIDE2LjYzIDg4Ny40NyAxNi42MyA4ODEuOTMgUSAxNi42MyA4NzYuMzkgMzIuNzEgODY4LjA3IFEgNDguNzggODU5Ljc2IDY3LjYzIDgzNS4zNyBRIDE5NC4wMSA2NzEuMjkgMjY4LjI5IDU0My43OSBRIDI4Ny4xNCA1MTMuODYgMjk5LjMzIDUxMy44NiBRIDMwOC4yMCA1MTMuODYgMzA4LjIwIDUzMS4wNCBRIDMwOC4yMCA1NDguMjMgMjU2LjY1IDY1NC4xMCBRIDIwNS4xMCA3NTkuOTggMTMxLjkzIDg3Ni4zOSBRIDExNy41MiA4OTcuNDUgMTA4LjY1IDkwOS42NSBRIDk5Ljc4IDkyMS44NCA4Ni40NyA5MjEuODQgWiBNIDE1Ny40MyA0NjAuNjQgUSA4OC42OSAzOTYuMzQgMTQuNDEgMzQ1LjM0IFEgMC4wMCAzMzUuMzcgMC4wMCAzMjguMTYgUSAwLjAwIDMyMC45NSA4LjMxIDMwNC4zMiBRIDE2LjYzIDI4Ny42OSAyNS41MCAyODcuNjkgUSAzNC4zNyAyODcuNjkgNTQuMzIgMjk5Ljg5IFEgMTA3LjU0IDMyOC43MSAxNjIuOTcgMzcxLjk1IFEgMjE4LjQwIDQxNS4xOSAyMTguNDAgNDI5LjYwIFEgMjE4LjQwIDQ0NC4wMSAyMDMuOTkgNDU4Ljk4IFEgMTg5LjU4IDQ3My45NSAxODEuMjYgNDczLjk1IFEgMTcyLjk1IDQ3My45NSAxNTcuNDMgNDYwLjY0IFogTSAyNTQuOTkgMjQxLjEzIFEgMjA4LjQzIDE4NC41OSAxMjQuMTcgMTA1Ljg4IFEgMTA5Ljc2IDkyLjU3IDExMC44NiA4My4xNSBRIDExMS45NyA3My43MyAxMjIuNTEgNjEuNTMgUSAxMzMuMDQgNDkuMzMgMTQzLjAyIDUwLjQ0IFEgMTUyLjk5IDUxLjU1IDE3NS4xNyA2Ny42MyBRIDE5Ny4zNCA4My43MCAzMDQuODggMTkyLjM1IFEgMzE4LjE4IDIwNi43NiAzMTcuNjMgMjEzLjQxIFEgMzE3LjA3IDIyMC4wNyAzMTAuOTggMjMwLjA0IFEgMzA0Ljg4IDI0MC4wMiAyOTQuOTAgMjQ4Ljg5IFEgMjg0LjkyIDI1Ny43NiAyNzcuMTYgMjU2LjY1IFEgMjY5LjQwIDI1NS41NCAyNTQuOTkgMjQxLjEzIFogTSA3OTQuOTAgMTA0Ljc3IEwgODEwLjQyIDEwMy42NiBRIDgzOC4xNCAxMDMuNjYgODUwLjMzIDEyOS4xNiBRIDg1NS44OCAxMzkuMTQgODU1Ljg4IDE0NS43OSBRIDg1NS44OCAxNTIuNDQgODUwLjMzIDE1OS4wOSBRIDg0NC43OSAxNjUuNzQgODQzLjY4IDE3MC4xOCBRIDc4MS42MCAzNzguNjAgNjU3LjQzIDU2MC40MiBRIDgwMS41NSA3NTIuMjIgOTg3LjgwIDg4NC4xNSBRIDEwMDAuMDAgODkxLjkxIDEwMDAuMDAgOTAwLjIyIFEgMTAwMC4wMCA5MDguNTQgOTc4LjM4IDkyNi4yNyBRIDk1Ni43NiA5NDQuMDEgOTQyLjM1IDk0NC4wMSBRIDkyNy45NCA5NDQuMDEgOTIxLjI5IDkzNy4zNiBRIDc1My44OCA3OTUuNDUgNjE3LjUyIDYxNi45NiBRIDQ5NS41NyA3NzkuOTMgMzY2Ljk2IDg3Ni4zOSBRIDMxNC44NiA5MTUuMTkgMjgxLjYwIDkzMi45MyBRIDI0OC4zNCA5NTAuNjcgMjQzLjM1IDk1MC42NyBRIDIzOC4zNiA5NTAuNjcgMjM4LjM2IDkzOS4wMiBRIDIzOC4zNiA5MjcuMzggMjYzLjg2IDkwNi4zMiBRIDQ0NS42OCA3NTcuNzYgNTc3LjYxIDU2Mi42NCBRIDQ3My4zOSA0MDkuNjUgNDI0LjYxIDI5My4yNCBRIDQwNS43NiAyNDcuNzggNDA1Ljc2IDIzNy44MCBRIDQwNS43NiAyMjcuODMgNDIxLjg0IDIyMS43MyBRIDQzNy45MiAyMTUuNjMgNDQ5LjU2IDIxNS42MyBRIDQ2MS4yMCAyMTUuNjMgNDY4Ljk2IDIzMy4zNyBRIDU0Mi4xMyAzOTEuOTEgNjE2LjQxIDUwMy44OCBRIDcyNy4yNyAzMjIuMDYgNzY2LjA4IDE2Ny45NiBMIDQ0MS4yNCAxODcuOTIgUSA0MzAuMTYgMTg5LjAyIDQyMC4xOCAxODkuMDIgTCA0MDQuNjYgMTg5LjAyIFEgMzg1LjgxIDE4OS4wMiAzNzUuMjggMTc5LjA1IFEgMzY0Ljc1IDE2OS4wNyAzNTQuMjEgMTUxLjMzIFEgMzQzLjY4IDEzMy41OSAzNDMuNjggMTI2Ljk0IFEgMzQzLjY4IDEyMC4yOSAzNDkuMjIgMTIwLjI5IEwgMzU0Ljc3IDEyMC4yOSBRIDQwMy41NSAxMjQuNzIgNDA0LjY2IDEyNC43MiBMIDQxNS43NCAxMjQuNzIgWicgZmlsbD0nIzAwMCcvPjwvc3ZnPg==") center/contain no-repeat}
   .spb-mark .num{font-size:10px;opacity:.85;margin-left:1px;color:#26221C !important}
@@ -1711,14 +1756,21 @@
     const boxRect0 = box.getBoundingClientRect();
     if (boxRect0.width < 40 || boxRect0.height < 40) return;
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
-    const cn = Number(entry[1]) || 0, r18 = Number(entry[2]) || 0;
-    if (!cn && !r18) return;
-    const kind = cn ? 'ok' : 'r18';
-    const label = cn ? `${cn}` : `${r18}`;
+    const total = Number(entry[1]) || 0;
+    const r18 = Number(entry[2]) || 0;
+    const other = Number(entry[3]) || 0;
+    const cn = Math.max(0, total - r18 - other);
+    if (!total) return;
+    const kind = cn ? 'ok' : (r18 ? 'r18' : 'other');
+    const label = cn ? `${total}` : (r18 ? `${r18}` : `${other}`);
+    const titleParts = [];
+    if (cn) titleParts.push(`汉化补丁 ${cn} 条`);
+    if (r18) titleParts.push(`R18 补丁 ${r18} 条`);
+    if (other) titleParts.push(`其他补丁 ${other} 条`);
     const a = newEl('a', {
       class: 'spb-mark ' + S.markStyle + ' ' + kind,
       href: '/app/' + id + '/',
-      title: `${entry[0] || id}：` + (cn ? `汉化补丁 ${cn} 条` : '') + (cn && r18 ? '，' : '') + (r18 ? `R18 补丁 ${r18} 条` : '') + '（点击进入商店页）',
+      title: `${entry[0] || id}：` + titleParts.join('，') + '（点击进入商店页）',
       'data-spb-mark': id
     });
     // 内联定位：站点样式里有 a{position:relative!important} 之类，类选择器压不住
@@ -1785,7 +1837,7 @@
     inner.appendChild(newEl('span', { class: 'dot' }));
     inner.appendChild(newEl('span', { class: 'g' }));
     if (S.markStyle !== 'bar') inner.appendChild(newEl('span', { class: 'num', text: label }));
-    else inner.appendChild(newEl('span', { class: 'num', text: (cn ? `有汉化 · ${cn} 条补丁` : `仅 R18 · ${r18} 条`) }));
+    else inner.appendChild(newEl('span', { class: 'num', text: (cn ? `有汉化 · ${total} 条补丁` : (r18 ? `仅 R18 · ${r18} 条` : `其他 · ${other} 条`)) }));
     a.appendChild(inner);
     try { (box.parentElement || box).setAttribute('data-spb-done', id); } catch (e) {}
     if (!a.style) { /* noop */ }
