@@ -3,7 +3,7 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.4.17
+// @version      4.4.18
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -40,7 +40,7 @@
    */
   const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXCBC7wVhNMeEVKSfW8uBgGBmCUhZjEPGpgkJCCY1qrz'
     + 'T0ph7h5P+RfO3ja4WyBlnXNzaZESZm5ubrZtj9/e9t/fdWkZ9buK//4u253OmJra9V3Fd74f/D9Ev/v+O1N7/F2FP/r9dw+yejID'
-    + 'Df5yf7jM5y/zRVp9wQq/ryLk+0t5tKK8HDp3qF1aGrpHYsHvv+tWM22d+M9gMOz7/rukmurIqh3adxWBiD8MA/ui31VEAsH/z33s'
+    + 'Df5yf7jM5y/zRVp9wQp/uCIU/Et5tKK8HDp3qF1aGrpHYsHvv+tWM22d+M9gMOz7/rukmurIqh3adxWBiD8MA/ui31VEAsH/z33s'
     + 'v7/zlZeHAjBSxf/4rrVTU35S2x49MH5RmlUz0wM/2x59973v+/L/+T12jAVDtGNx+bk1t/W/ZsnWJdkathdPCxfH9sLTwumIs/Pc'
     + '6hu1c0fffe//3ieeCtOnarVk0vheuW0Y7Q96NByWdfCVh9n7i8MTzshB4XTCXhgmWx/hL9anPuvTW3vsXeFslFwPfPd9gE/F5wvE'
     + '6DO3dC3ZrhgPldtJw+ypUGq6unUTvgxeL3rGgrQnGfpgv+2DaVpPJ8n1rPR+X4yNZW+9tnqfw6us2S3l98vXZHPJ2b+231yTXJ4M'
@@ -808,8 +808,8 @@
     + 'NBgMhWnJlnuVPepr+O7nZGq9em22fHmcbCeZA3iJ4ji5EaWx37DEQjLn11LxN4zR4oTRet2EScS5MADVO4LZyTqTTiUHk6iVCZqt'
     + 'VKQ2DbJgF8RX/riLMy33qUwuJ5Kd3X1Oyqixpxa0/YnFpA3c/NV7P4ZoCdmIiRs0qxG5fzmDwTD13Hv3FMuIjMIG5LmRENMN4AuD'
     + 'HX6nfGe3vPS+9uyR4FEYF4Gy66XCr6XCNDSBxm4IOh7yHuoCZeR5x8C9K6MVEN+VVQ2l4hICXui3qdLYjghNGmfFAnHUk7FcFRmB'
-    + '8RlvWntNcV5sh5JZJ6Urp7l74iprkBgEm4BQ0epNijhliFvY2AhFv/iZj+bP03+WnCL/+jsfaG68Bt0lFJdhAjMIJF/jr3/9PzJn'
-    + '+Brr5wEA';
+    + '8RlvWntNcV5sh5JZJ6Urp7l74iprkBgEm4BQ0epNijhliFvY2AhFv/iZj+bP03+WnCL/+jsfaG68Bt0lFJdhAjMIJF/jr3/9P0CY'
+    + 'sCvr5wEA';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -826,7 +826,6 @@
   const DIGEST = 'https://keylol.com/t675265-1-1';
   const SITE = 'https://lanlanLZ.github.io/steam-patch-badge/';
   const FORUM = 'https://keylol.com/f257-1';
-  const MAX_CARDS = 8;
   const STYLE_KEY = 'spb:style';
   const MARK_KEY = 'spb:markStyle';
 
@@ -1711,16 +1710,11 @@
       tip.append(mk(DIGEST, '补丁汇总帖'), newEl('span', { text: '　·　' }), mk(FORUM, '其乐汉化版块'));
       ui.body.appendChild(tip);
     } else {
-      lang.slice(0, MAX_CARDS).forEach((p) => ui.body.appendChild(sideRow(p)));
-      const shownSide = Math.min(lang.length, MAX_CARDS) + (r18.length ? Math.min(r18.length, MAX_CARDS) : 0);
-      const restSide = lang.length + r18.length - shownSide;
-      if (restSide > 0) {
-        ui.body.appendChild(newEl('div', { class: 'empty', text: `还有 ${restSide} 条未显示` }));
-      }
+      lang.forEach((p) => ui.body.appendChild(sideRow(p)));
       if (r18.length) {
         const det = newEl('details', { class: 'r18box' });
         det.appendChild(newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` }));
-        r18.slice(0, MAX_CARDS).forEach((p) => det.appendChild(sideRow(p)));
+        r18.forEach((p) => det.appendChild(sideRow(p)));
         ui.body.appendChild(det);
       }
     }
@@ -2254,19 +2248,14 @@
       ui.body.appendChild(newEl('div', { class: 'empty', text: '这条记录里没有可用链接。' }));
     }
 
-    lang.slice(0, MAX_CARDS).forEach((p) => ui.body.appendChild(card(p)));
-    const shownPill = Math.min(lang.length, MAX_CARDS) + (r18.length ? Math.min(r18.length, MAX_CARDS) : 0);
-    const restPill = lang.length + r18.length - shownPill;
-    if (restPill > 0) {
-      ui.body.appendChild(newEl('div', { class: 'sub', text: `还有 ${restPill} 条补丁未显示` }));
-    }
+    lang.forEach((p) => ui.body.appendChild(card(p)));
 
     if (r18.length) {
       const det = newEl('details', { class: 'r18box' });
       det.open = true;
       const sum = newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` });
       det.appendChild(sum);
-      r18.slice(0, MAX_CARDS).forEach((p) => det.appendChild(card(p)));
+      r18.forEach((p) => det.appendChild(card(p)));
       ui.body.appendChild(det);
     }
     renderFoot();

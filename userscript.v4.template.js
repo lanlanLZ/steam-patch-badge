@@ -53,7 +53,6 @@
   const DIGEST = 'https://keylol.com/t675265-1-1';
   const SITE = 'https://lanlanLZ.github.io/steam-patch-badge/';
   const FORUM = 'https://keylol.com/f257-1';
-  const MAX_CARDS = 8;
   const STYLE_KEY = 'spb:style';
   const MARK_KEY = 'spb:markStyle';
 
@@ -938,16 +937,11 @@
       tip.append(mk(DIGEST, '补丁汇总帖'), newEl('span', { text: '　·　' }), mk(FORUM, '其乐汉化版块'));
       ui.body.appendChild(tip);
     } else {
-      lang.slice(0, MAX_CARDS).forEach((p) => ui.body.appendChild(sideRow(p)));
-      const shownSide = Math.min(lang.length, MAX_CARDS) + (r18.length ? Math.min(r18.length, MAX_CARDS) : 0);
-      const restSide = lang.length + r18.length - shownSide;
-      if (restSide > 0) {
-        ui.body.appendChild(newEl('div', { class: 'empty', text: `还有 ${restSide} 条未显示` }));
-      }
+      lang.forEach((p) => ui.body.appendChild(sideRow(p)));
       if (r18.length) {
         const det = newEl('details', { class: 'r18box' });
         det.appendChild(newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` }));
-        r18.slice(0, MAX_CARDS).forEach((p) => det.appendChild(sideRow(p)));
+        r18.forEach((p) => det.appendChild(sideRow(p)));
         ui.body.appendChild(det);
       }
     }
@@ -1481,19 +1475,14 @@
       ui.body.appendChild(newEl('div', { class: 'empty', text: '这条记录里没有可用链接。' }));
     }
 
-    lang.slice(0, MAX_CARDS).forEach((p) => ui.body.appendChild(card(p)));
-    const shownPill = Math.min(lang.length, MAX_CARDS) + (r18.length ? Math.min(r18.length, MAX_CARDS) : 0);
-    const restPill = lang.length + r18.length - shownPill;
-    if (restPill > 0) {
-      ui.body.appendChild(newEl('div', { class: 'sub', text: `还有 ${restPill} 条补丁未显示` }));
-    }
+    lang.forEach((p) => ui.body.appendChild(card(p)));
 
     if (r18.length) {
       const det = newEl('details', { class: 'r18box' });
       det.open = true;
       const sum = newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` });
       det.appendChild(sum);
-      r18.slice(0, MAX_CARDS).forEach((p) => det.appendChild(card(p)));
+      r18.forEach((p) => det.appendChild(card(p)));
       ui.body.appendChild(det);
     }
     renderFoot();

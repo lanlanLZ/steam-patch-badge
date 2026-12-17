@@ -179,7 +179,7 @@ GitHub 访问慢的话，联网版也可以从 [Greasy Fork](https://greasyfork.
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.4.17（联网版）** | 2026-12-17 | 去掉「每条游戏最多 12 条补丁」的自设上限：补回 7 Days to Die 3 条、Grim Dawn 2 条，数据回到全量 2794 款 / 4466 条（r28）；**约 187 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
+| **4.4.18（联网版）** | 2026-12-17 | 补丁面板不再只显示前 8 条：全部渲染，超出部分用面板滚动条查看；数据 2794 款 / 4466 条（r28）；**约 187 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口装的是同一个脚本，由各自站点托管更新（GitHub 直链跟 main、Greasy Fork 跟 GF 站、脚本猫跟脚本猫站），装哪条就跟哪条更新；离线版只有 GitHub 直链。
