@@ -4,9 +4,9 @@
 
 补丁下载页的实际可用性记录。作者自己试过的、社区反馈并被采纳的都在这里，面板上的「作者实测 / 社区实测」就是逐条对应这张表。
 
-数据来自 `data/`（补丁库 1.2.9 · r30），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
+数据来自 `data/`（补丁库 1.2.9 · r31），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
 
-共 86 款游戏、157 条补丁实测：作者实测 9 条，社区反馈 148 条；其中 0 条两条都在，合并成一行。
+共 93 款游戏、169 条补丁实测：作者实测 9 条，社区反馈 160 条；其中 0 条两条都在，合并成一行。
 
 统计图里的「作者实测 / 社区实测 / 标题修正」跟本表同源、同口径，数字一致。
 
@@ -15,6 +15,18 @@
 <tr><th align="center" width="180">🎮 游戏名（英）</th><th align="center" width="150">🀄 游戏名（中）</th><th align="center" width="72">链接</th><th align="center">🧩 补丁</th><th align="center" width="190">✅ 实测结果</th><th align="center" width="80">📝 备注</th></tr>
 </thead>
 <tbody>
+<tr><td rowspan="4" align="center">Prince of Persia®</td><td rowspan="4" align="center">新波斯王子</td><td rowspan="4" align="center"><a href="https://store.steampowered.com/app/19980/">商店页</a><br><sub>19980</sub></td><td>Prince of Persia® 汉化补丁</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td>波斯王子 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td>新波斯王子 官方 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td>新波斯王子/波斯王子 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td rowspan="2" align="center">Prince of Persia: Warrior Within™</td><td rowspan="2" align="center"></td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/13500/">商店页</a><br><sub>13500</sub></td><td>Prince of Persia: Warrior Within™ 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td>波斯王子 武者之心 优化MOD适配 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td rowspan="2" align="center">Prince of Persia®: The Sands of Time</td><td rowspan="2" align="center"></td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/13600/">商店页</a><br><sub>13600</sub></td><td>Prince of Persia®: The Sands of Time 汉化补丁</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td>波斯王子 时之沙 优化MOD适配 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">Prince of Persia: The Two Thrones™</td><td rowspan="1" align="center">波斯王子：王者无双</td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/13530/">商店页</a><br><sub>13530</sub></td><td>波斯王子：王者无双 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">Prince of Persia: The Forgotten Sands™</td><td rowspan="1" align="center"></td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/33320/">商店页</a><br><sub>33320</sub></td><td>Prince of Persia: The Forgotten Sands™ 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">Mortal Kombat X</td><td rowspan="1" align="center"></td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/307780/">商店页</a><br><sub>307780</sub></td><td>Mortal Kombat X 汉化补丁</td><td align="center"><img src="docs/badges/verdict-alt.png" height="20" alt="下载页打不开，原帖里有可用链接"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">This Way Madness Lies</td><td rowspan="1" align="center">简中</td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/1318970/">商店页</a><br><sub>1318970</sub></td><td>简中汉化补丁 0.1.0-rc.1</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
 <tr><td rowspan="5" align="center">Marvel’s Spider-Man Remastered</td><td rowspan="5" align="center">漫威蜘蛛侠：复刻版</td><td rowspan="5" align="center"><a href="https://store.steampowered.com/app/1817070/">商店页</a><br><sub>1817070</sub></td><td>漫威蜘蛛侠重制版 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-17}</code></td><td align="center"></td></tr>
 <tr><td>Marvel’s Spider-Man Remastered 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-17}</code></td><td align="center"></td></tr>
 <tr><td>《漫威蜘蛛侠：重制版》简体中文汉化补丁v1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-17}</code></td><td align="center"></td></tr>
