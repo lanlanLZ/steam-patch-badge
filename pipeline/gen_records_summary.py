@@ -129,13 +129,7 @@ def svg(data: dict) -> str:
                                 f'标题修正 {data["fixes"]} · 数据 v{data["meta"].get("upstream", "?")} r{data["meta"].get("rev", "?")}',
                         15, SUB))
     out.append(gs.label(46, 118, "点开仓库里的 TEST_RECORDS.md 看逐条明细（可搜索、可点链接）", 12))
-
-    # 图例：放在副标题下面一行，颜色顺序 = 列顺序
-    lx = 46
-    for _k, col, txt, lab in KINDS:
-        out.append(f'<circle cx="{lx + 5}" cy="134" r="4.5" fill="{col}" stroke="{INK}" stroke-width="0.8"/>')
-        out.append(gs.label(lx + 13, 138, lab, 13, txt, "700"))
-        lx += 13 + gs.label_width(lab, 13) + 26
+    out.append(gs.label(46, 136, f'下表只显示最近更新的 {MAX_GAMES} 个游戏。', 12))
 
     # 表头（下移，给图例让位）
     hy = 160
@@ -169,14 +163,22 @@ def svg(data: dict) -> str:
         out.append(gs.label(RECENT_X, y, e["latest"] or "—", 13, SUB))
         y += 44
 
-    if len(games) > MAX_GAMES:
-        out.append(gs.label(46, y + 6, f'只显示最近更新的 {MAX_GAMES} 个游戏，共 {len(games)} 个；其余见 TEST_RECORDS.md', 12))
+    # 合计行：放在 11 个游戏下面一行，同时充当结果颜色的图例（颜色顺序 = 列顺序）。
+    # 标签写明「全部 N 个游戏（M 条补丁）」，避免被当成上面 11 个游戏的小计。
+    tot = Counter()
+    for _a, e in games:
+        tot.update(e["kinds"])
+    tot_lab = f'全部 {len(games)} 个游戏（{sum(tot.values())} 条补丁）'
+    out.append(gs.label(46, y + 4, tot_lab, 15, INK, "700"))
+    lx = 46 + gs.label_width(tot_lab, 15) + 86
+    for _k, col, txt, lab in KINDS:
+        out.append(f'<circle cx="{lx + 7}" cy="{y - 1}" r="6" fill="{col}" stroke="{INK}" stroke-width="0.9"/>')
+        out.append(gs.label(lx + 19, y + 4, f'{lab} {tot.get(_k, 0)}', 17, txt, "700"))
+        lx += 19 + gs.label_width(f'{lab} {tot.get(_k, 0)}', 17) + 30
 
     out.append(f'<line x1="46" y1="{H-42}" x2="{W-46}" y2="{H-42}" stroke="{RULE}" stroke-width="1.2" '
                f'stroke-dasharray="6 6"/>')
-    out.append(gs.label(46, H - 18,
-                        f'生成于 {datetime.now(timezone.utc).strftime("%Y-%m-%d")} UTC · 补丁库 v{data["meta"].get("upstream", "?")} '
-                        f'r{data["meta"].get("rev", "?")} · 逐条明细见 TEST_RECORDS.md', 12))
+    out.append(gs.label(46, H - 18, f'生成于 {datetime.now(timezone.utc).strftime("%Y-%m-%d")} UTC', 12))
     out.append("</svg>")
 
     defs = ""
