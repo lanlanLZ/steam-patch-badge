@@ -941,6 +941,78 @@
       "checked_at": "2026-12-17",
       "origin": "issue",
       "issue": 43
+    },
+    "1318970|https://github.com/newbility/This_Way_Madness_Lies_CN/releases/download/v0.1.0-rc.1/This_Way_Madness_Lies_CN_v0.1.0-rc.1.zip": {
+      "dl": "ok",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "13500|https://keylol.com/t690260-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "13500|https://url66.ctfile.com/f/28712566-17569840291081-ae2efe?p=4721": {
+      "dl": "ok",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "13530|https://pan.baidu.com/s/13Hj5jMF0ht9AN770omS4xw": {
+      "dl": "ok",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "13600|http://pan.baidu.com/s/1qXJG8MC": {
+      "dl": "dead",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "13600|https://url66.ctfile.com/f/28712566-17569840291053-627982?p=4721": {
+      "dl": "ok",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "19980|http://pan.baidu.com/s/1i4SlfTV": {
+      "dl": "dead",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "19980|https://keylol.com/t857603-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "19980|https://pan.baidu.com/s/1qNIry66D4tPyBtMQmkEV4A?pwd=ge42": {
+      "dl": "ok",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "19980|https://url66.ctfile.com/f/28712566-753206524-6c9947?p=4721": {
+      "dl": "ok",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "307780|https://url59.ctfile.com/f/37136259-598675781-a000b2?p=9884": {
+      "dl": "alt",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
+    },
+    "33320|http://pan.baidu.com/s/1o81Ttpg": {
+      "dl": "ok",
+      "checked_at": "2026-12-18",
+      "origin": "issue",
+      "issue": 45
     }
   },
   "note": "社区浮层。marks 给上游已有的补丁标实测/改标题，adds 收上游还没有的新补丁；构建时先读 SteamPatchLibrary 的原始数据，再并 adds、盖 marks，上游更新不会动这个文件。",
