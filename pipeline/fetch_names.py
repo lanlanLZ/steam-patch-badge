@@ -30,6 +30,15 @@ LATIN = re.compile(r'[A-Za-z]{2,}')
 API = 'https://store.steampowered.com/api/appdetails?appids=%s&cc=%s&l=%s&filters=basic'
 STOP_WORDS = ('汉化', '补丁', '简体', '繁体', '中文', '官方', '移植', '修正', '汉化组')
 
+# Steam 简中、补丁库名字、补丁标题里都没有中文名，但公开中文叫法能对上的，人工核对后放这里。
+# （真人快打X：Steam 社区评测；幽港迷城：Steam 鉴赏家；遗忘之沙：波斯王子系列通行译名；全面混沌：3DM 新闻）
+KNOWN_ZH = {
+    '307780': '真人快打X',
+    '33320': '波斯王子：遗忘之沙',
+    '780290': '幽港迷城',
+    '2208350': '全面混沌',
+}
+
 
 def load(path, default):
     try:
@@ -107,6 +116,30 @@ def valid_zh(name):
     return name
 
 
+def zh_from_name(text):
+    """补丁库的名字有时是「中文（English）」或「中文English」的混写，从里面取中文部分。
+
+    小丑牌（Balatro） → 小丑牌
+    Unavowed（秘密结社） → 秘密结社
+    超自然推理之旅 布莱克庄园降灵会The Seance of Blake Manor → 超自然推理之旅 布莱克庄园降灵会
+    """
+    s = (text or '').strip()
+    if not s:
+        return ''
+    m = re.search(r'[（(]([^（）()]{2,24})[）)]', s)
+    if m:
+        v = valid_zh(m.group(1))
+        if v:
+            return v
+    pre = re.split(r'[（(]', s)[0].strip()
+    m = re.match(r'^([\u4e00-\u9fff][\u4e00-\u9fff0-9：:\-· ]*?)(?=[A-Za-z®™©]|$)', pre)
+    if m:
+        v = valid_zh(m.group(1).strip())
+        if v:
+            return v
+    return valid_zh(pre)
+
+
 def name_candidates(text):
     """从补丁标题里抠中文游戏名。
 
@@ -116,6 +149,10 @@ def name_candidates(text):
     """
     out = []
     for m in re.finditer(r'《([^《》]{2,24})》', text):
+        v = valid_zh(m.group(1))
+        if v:
+            out.append(v)
+    for m in re.finditer(r'[（(]([^（）()]{2,24})[）)]', text):
         v = valid_zh(m.group(1))
         if v:
             out.append(v)
@@ -129,6 +166,17 @@ def name_candidates(text):
     mm = re.match(r'\s*([\u4e00-\u9fff][\u4e00-\u9fff0-9：:\-· ]{1,23}?)\s*(?:汉化|简体|繁体|中文|官方|补丁|汉化组)', text)
     if mm:
         v = valid_zh(mm.group(1))
+        if v:
+            out.append(v)
+    # 「波斯王子 武者之心 优化MOD适配 汉化补丁」：取「汉化」前的中文片段，遇到英文 token 就停
+    head = re.split(r'汉化|简体|繁体|中文|官方|补丁', text)[0].strip()
+    if head and head != text:
+        toks = []
+        for tok in head.split():
+            if LATIN.search(tok) or any(w in tok for w in STOP_WORDS):
+                break
+            toks.append(tok)
+        v = valid_zh(' '.join(toks))
         if v:
             out.append(v)
     return out
@@ -145,7 +193,7 @@ def guess_zh(game):
     """Steam 没给中文名时，从本库的数据里找：库名 → 各补丁标题/标题修正里出现最多的中文名。"""
     if not game:
         return ''
-    lib = valid_zh(game.get('n'))
+    lib = zh_from_name(game.get('n'))
     if lib:
         return lib
     counts = {}
@@ -206,6 +254,8 @@ def main():
                     cur['en'] = en
             if what in ('all', 'zh'):
                 zh = clean(fetch(appid, 'cn', 'schinese'), True)
+                if not zh:
+                    zh = KNOWN_ZH.get(str(appid), '')
                 if not zh:
                     zh = guess_zh(GAMES.get(appid))
                 if zh:
