@@ -1,4 +1,12 @@
-# <img src="docs/logo/icon-96.png" width="34" height="34" align="absmiddle">&nbsp;Steam 汉化补丁角标
+<p align="center">
+  <img src="docs/logo/icon-256.png" width="104" height="104" alt="Steam 汉化补丁角标图标">
+</p>
+
+<h1 align="center">Steam 汉化补丁角标</h1>
+
+<p align="center">
+  本项目是一个油猴脚本，安装后 Steam 商店页右下角会多出一个小角标，显示该游戏在补丁库中是否有汉化、R18 等补丁。
+</p>
 
 <p align="center">
   <a href="https://lanlanLZ.github.io/steam-patch-badge/"><img alt="安装" src="https://img.shields.io/badge/%E5%AE%89%E8%A3%85-%E5%9C%A8%E7%BA%BF%E9%A1%B5-2a6f97?style=for-the-badge&logo=steam"></a>
@@ -14,8 +22,6 @@
 <p align="center">
   <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2,813 款游戏、4,495 条补丁、9 条作者实测、160 条社区实测、37 条标题修正" width="100%">
 </p>
-
-本项目是一个油猴脚本，安装后 Steam 商店页右下角会多出一个小角标，显示该游戏在补丁库中是否有汉化、R18 等补丁。
 
 脚本只做索引，补丁不存仓库也不经本项目转发。
 
