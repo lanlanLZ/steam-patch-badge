@@ -45,9 +45,9 @@ W, H = 1200, 760  # 与统计图同尺寸
 OKSTALE_FILL = "url(#spbOkStale)"
 KINDS = [
     ("ok", GREEN, GREEN_T, "可打开"),
-    ("okstale", OKSTALE_FILL, PURPLE_T, "可打开（已过时）"),
     ("bak", AMBER, AMBER_T, "备用可用"),
     ("alt", BLUE, BLUE_T, "另有链接"),
+    ("okstale", OKSTALE_FILL, PURPLE_T, "可打开（已过时）"),
     ("broken", PURPLE, PURPLE_T, "补丁失效"),
     ("bad", PINK, PINK_T, "打不开"),
 ]
