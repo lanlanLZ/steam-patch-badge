@@ -185,7 +185,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.4.20（联网版）** | 2026-12-17 | 面板新增「其他」分类：非汉化、非 R18 的补丁（宽屏 mod、语音包等）单独列成「其他补丁」折叠区，带蓝色「其他」标签；数据 1.2.9 · 2813 款 / 4495 条（r30）；**约 187 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
+| **4.4.21（联网版）** | 2026-12-21 | 实测打不开 / 补丁失效的补丁默认折叠进一行（点开看原卡片），列表和侧栏都生效；数据 1.2.9 · 2813 款 / 4495 条（r33）；**约 192 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口安装的是同一个脚本，由各自站点托管更新（GitHub 直链跟随 main、Greasy Fork 跟随 GF 站、脚本猫跟随脚本猫站），安装哪个入口的版本就跟随哪个入口更新；离线版只有 GitHub 直链。

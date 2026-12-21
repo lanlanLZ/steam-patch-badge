@@ -386,6 +386,31 @@
     return parts.join(' · ');
   }
 
+  // 实测打不开 / 补丁失效：默认折叠，免得一整屏都是死链
+  function isDeadPatch(p) {
+    const dl = p && p.mark && p.mark.dl;
+    return dl === 'dead' || dl === 'broken';
+  }
+  function deadFoldText(dead) {
+    const nDead = dead.filter((p) => p.mark.dl === 'dead').length;
+    const nBroken = dead.length - nDead;
+    const bits = [];
+    if (nDead) bits.push('打不开 ' + nDead + ' 条');
+    if (nBroken) bits.push('补丁失效 ' + nBroken + ' 条');
+    return '已实测' + bits.join('、') + '（点击展开）';
+  }
+  function appendPatchList(container, list, rowFn) {
+    const live = [], dead = [];
+    (list || []).forEach((p) => (isDeadPatch(p) ? dead : live).push(p));
+    live.forEach((p) => container.appendChild(rowFn(p)));
+    if (dead.length) {
+      const det = newEl('details', { class: 'deadbox' });
+      det.appendChild(newEl('summary', { text: deadFoldText(dead) }));
+      dead.forEach((p) => det.appendChild(rowFn(p)));
+      container.appendChild(det);
+    }
+  }
+
   function newEl(tag, props, kids) {
     const el = document.createElement(tag);
     if (props) {
@@ -535,6 +560,12 @@
     .alt a { color: #7db6f5; text-decoration: none; margin-right: 8px; }
     .alt a:hover { text-decoration: underline; }
     .empty { padding: 6px 2px 12px; color: #b9c4d2; font-size: 12px; line-height: 1.7; }
+    details.deadbox { margin: 2px 0 8px; border: 1px solid rgba(255, 255, 255, .07); border-radius: 9px; background: rgba(255, 255, 255, .02); }
+    details.deadbox > summary { cursor: pointer; font-size: 12px; color: #b08a8a; padding: 7px 10px; outline: none; }
+    details.deadbox > summary:hover { color: #e6a3a3; }
+    details.deadbox[open] > summary { border-bottom: 1px solid rgba(255, 255, 255, .07); }
+    details.deadbox > .patch { margin: 8px 8px 0; }
+    details.deadbox > .patch:last-child { margin-bottom: 8px; }
     .empty a { color: #7db6f5; text-decoration: none; }
     .empty a:hover { text-decoration: underline; }
     .searchbox { display: flex; gap: 6px; margin: 8px 0 6px; }
@@ -611,6 +642,9 @@
       cursor: pointer; font-size: 12px; color: #e6a860; outline: none; padding: 4px 0;
     }
     .side details.otherbox > summary { color: #93c5fd; }
+    .side details.deadbox { margin-top: 6px; }
+    .side details.deadbox > summary { cursor: pointer; font-size: 12px; color: #b08a8a; outline: none; padding: 4px 0; }
+    .side details.deadbox > summary:hover { color: #e6a3a3; }
     .side .ft { font-size: 11px; color: #6e7880; margin-top: 8px; display: flex; align-items: center; gap: 8px; }
     .side .ft a { color: #66c0f4; text-decoration: none; }
     .side .ft a:hover { text-decoration: underline; }
@@ -956,17 +990,17 @@
       tip.append(mk(DIGEST, '补丁汇总帖'), newEl('span', { text: '　·　' }), mk(FORUM, '其乐汉化版块'));
       ui.body.appendChild(tip);
     } else {
-      lang.forEach((p) => ui.body.appendChild(sideRow(p)));
+      appendPatchList(ui.body, lang, sideRow);
       if (r18.length) {
         const det = newEl('details', { class: 'r18box' });
         det.appendChild(newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` }));
-        r18.forEach((p) => det.appendChild(sideRow(p)));
+        appendPatchList(det, r18, sideRow);
         ui.body.appendChild(det);
       }
       if (other.length) {
         const det = newEl('details', { class: 'otherbox' });
         det.appendChild(newEl('summary', { text: `其他补丁（${other.length} 条）` }));
-        other.forEach((p) => det.appendChild(sideRow(p)));
+        appendPatchList(det, other, sideRow);
         ui.body.appendChild(det);
       }
     }
@@ -1511,14 +1545,14 @@
       ui.body.appendChild(newEl('div', { class: 'empty', text: '这条记录里没有可用链接。' }));
     }
 
-    lang.forEach((p) => ui.body.appendChild(card(p)));
+    appendPatchList(ui.body, lang, card);
 
     if (r18.length) {
       const det = newEl('details', { class: 'r18box' });
       det.open = true;
       const sum = newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` });
       det.appendChild(sum);
-      r18.forEach((p) => det.appendChild(card(p)));
+      appendPatchList(det, r18, card);
       ui.body.appendChild(det);
     }
     if (other.length) {
@@ -1526,7 +1560,7 @@
       det.open = true;
       const sum = newEl('summary', { text: `其他补丁（${other.length} 条）` });
       det.appendChild(sum);
-      other.forEach((p) => det.appendChild(card(p)));
+      appendPatchList(det, other, card);
       ui.body.appendChild(det);
     }
     renderFoot();
