@@ -4,9 +4,9 @@
 
 补丁下载页的实际可用性记录。作者自己试过的、社区反馈并被采纳的都在这里，面板上的「作者实测 / 社区实测」就是逐条对应这张表。
 
-数据来自 `data/`（补丁库 1.2.9 · r32），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
+数据来自 `data/`（补丁库 1.2.9 · r33），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
 
-共 95 款游戏、172 条补丁实测：作者实测 9 条，社区反馈 163 条；其中 0 条两条都在，合并成一行。
+共 97 款游戏、187 条补丁实测：作者实测 9 条，社区反馈 178 条；其中 0 条两条都在，合并成一行。
 
 统计图里的「作者实测 / 社区实测 / 标题修正」跟本表同源、同口径，数字一致。
 
@@ -15,9 +15,24 @@
 <tr><th align="center" width="180">🎮 游戏名（英）</th><th align="center" width="150">🀄 游戏名（中）</th><th align="center" width="72">链接</th><th align="center">🧩 补丁</th><th align="center" width="190">✅ 实测结果</th><th align="center" width="80">📝 备注</th></tr>
 </thead>
 <tbody>
+<tr><td rowspan="14" align="center">Grim Dawn</td><td rowspan="14" align="center">恐怖黎明</td><td rowspan="14" align="center"><a href="https://store.steampowered.com/app/219990/">商店页</a><br><sub>219990</sub></td><td>《恐怖黎明》v1.0.0.6中文补丁Build20161020</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.3简体汉化补丁B20160604</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.5H简体汉化补丁B20160810</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.4简体汉化补丁B20160611</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.2中文语言包[03.15]</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.5H2简体汉化补丁B20160930</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.2简体汉化补丁B20160414</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.4F简体汉化补丁B20160615</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.4H2简体汉化补丁B20160628</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.9中文汉化Build20170402</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.0.0.8中文汉化Build20170214</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》马尔莫斯完全汉化语言包</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《恐怖黎明》v1.1.0.0精校版中文汉化包</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
 <tr><td rowspan="2" align="center">Vampire Survivors</td><td rowspan="2" align="center">吸血鬼幸存者</td><td rowspan="2" align="center"><a href="https://store.steampowered.com/app/1794680/">商店页</a><br><sub>1794680</sub></td><td>《吸血鬼幸存者》游侠LMAO汉化组汉化补丁V1.1</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
 <tr><td>《吸血鬼幸存者》LMAO完整版汉化补丁V1.1</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
 <tr><td rowspan="1" align="center">Sniper Ghost Warrior Contracts</td><td rowspan="1" align="center">狙击手：幽灵战士契约</td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/973580/">商店页</a><br><sub>973580</sub></td><td>Sniper Ghost Warrior Contracts 汉化补丁<br><img src="docs/badges/verdict-title.png" height="20" alt="标题修正"> 《狙击手：幽灵战士——契约》（Sniper Ghost Warrior Contracts）全部语言文件分享及其他</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">ELDEN RING</td><td rowspan="1" align="center">艾尔登法环</td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/1245620/">商店页</a><br><sub>1245620</sub></td><td>《艾尔登法环》任务日志汉化MOD</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
 <tr><td rowspan="4" align="center">Prince of Persia®</td><td rowspan="4" align="center">新波斯王子</td><td rowspan="4" align="center"><a href="https://store.steampowered.com/app/19980/">商店页</a><br><sub>19980</sub></td><td>Prince of Persia® 汉化补丁</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
 <tr><td>波斯王子 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
 <tr><td>新波斯王子 官方 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-18}</code></td><td align="center"></td></tr>
