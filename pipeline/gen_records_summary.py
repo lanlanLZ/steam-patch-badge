@@ -40,15 +40,18 @@ PURPLE_T = "#7442B8"
 MAX_GAMES = 11
 W, H = 1200, 760  # 与统计图同尺寸
 
-# 实测结果的五种颜色（顺序 = 列顺序）：绿 黄 蓝 紫 红
+# 实测结果的六种颜色（顺序 = 列顺序）：绿、绿→紫、黄、蓝、紫、红
+# 绿→紫 = 能打开但已过时（和 TEST_RECORDS 的渐变徽章同色）
+OKSTALE_FILL = "url(#spbOkStale)"
 KINDS = [
     ("ok", GREEN, GREEN_T, "可打开"),
+    ("okstale", OKSTALE_FILL, PURPLE_T, "可打开（已过时）"),
     ("bak", AMBER, AMBER_T, "备用可用"),
     ("alt", BLUE, BLUE_T, "另有链接"),
     ("broken", PURPLE, PURPLE_T, "补丁失效"),
     ("bad", PINK, PINK_T, "打不开"),
 ]
-COLS = [716, 780, 844, 908, 972]  # 实测结果 五列固定位置，每种颜色一列
+COLS = [674, 730, 786, 842, 898, 954]  # 实测结果 六列固定位置，每种颜色一列
 RECENT_X = 1040  # 最近更新（右移，给五个结果列让位）
 
 
@@ -60,12 +63,8 @@ def result_kind(m: dict) -> str:
         return "bak"
     if dl == "alt" or post == "alt":
         return "alt"
-    if dl == "ok" and post == "ok":
-        return "ok"
-    if post == "ok":
-        return "ok"
-    if dl == "ok":
-        return "ok"
+    if dl == "ok" or post == "ok":
+        return "okstale" if (m or {}).get("stale") is True else "ok"
     return "bad"
 
 
@@ -121,6 +120,9 @@ def svg(data: dict) -> str:
     out = []
     out.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
                f'role="img" aria-label="实测记录汇总">')
+    out.append('<defs><linearGradient id="spbOkStale" x1="0" y1="0" x2="1" y2="1">'
+               '<stop offset="0" stop-color="#2ea043"/><stop offset="1" stop-color="#8250df"/>'
+               '</linearGradient></defs>')
     out.append(f'<path d="{gs.rough_rect(3, 3, W-6, H-6, 16, 1.4, 31)}" fill="{PAPER}" stroke="{INK}" '
                f'stroke-width="2.2" stroke-linejoin="round"/>')
 
@@ -136,7 +138,7 @@ def svg(data: dict) -> str:
     out.append(f'<line x1="46" y1="{hy + 12}" x2="{W-46}" y2="{hy + 12}" stroke="{INK}" stroke-width="1.2"/>')
     out.append(gs.label(46, hy, "游戏", 13))
     out.append(gs.label(640, hy, "补丁", 13))
-    out.append(gs.label(716, hy, "实测结果", 13))
+    out.append(gs.label(688, hy, "实测结果", 13))
     out.append(gs.label(RECENT_X, hy, "最近更新", 13))
 
     y = hy + 44
@@ -174,7 +176,7 @@ def svg(data: dict) -> str:
     for _k, col, txt, lab in KINDS:
         out.append(f'<circle cx="{lx + 7}" cy="{y - 1}" r="6" fill="{col}" stroke="{INK}" stroke-width="0.9"/>')
         out.append(gs.label(lx + 19, y + 4, f'{lab} {tot.get(_k, 0)}', 17, txt, "700"))
-        lx += 19 + gs.label_width(f'{lab} {tot.get(_k, 0)}', 17) + 30
+        lx += 19 + gs.label_width(f'{lab} {tot.get(_k, 0)}', 17) + 18
 
     out.append(f'<line x1="46" y1="{H-42}" x2="{W-46}" y2="{H-42}" stroke="{RULE}" stroke-width="1.2" '
                f'stroke-dasharray="6 6"/>')

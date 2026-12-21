@@ -37,6 +37,13 @@ def result_text(m):
     return '打不开'
 
 
+def with_stale(res, m):
+    """stale=True 的记录在结果后加（已过时），对应渐变徽章。"""
+    if m and m.get('stale') is True:
+        return res + '（已过时）'
+    return res
+
+
 def esc(s):
     return (str(s or '').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
             .replace('\n', ' ').replace('|', '｜').strip())
@@ -65,6 +72,9 @@ BADGES = {
     '能下载': 'docs/badges/verdict-ok-download.png',
     '能下载，但补丁已失效': 'docs/badges/verdict-broken.png',
     '打不开': 'docs/badges/verdict-bad.png',
+    '能下载（已过时）': 'docs/badges/verdict-ok-download-stale.png',
+    '可打开（已过时）': 'docs/badges/verdict-ok-open-stale.png',
+    '下载页能打开（已过时）': 'docs/badges/verdict-ok-page-stale.png',
 }
 
 
@@ -109,7 +119,7 @@ def main():
                 patch = (p.get('t') or '').strip()
                 fix = None
                 if m:
-                    res = result_text(m)
+                    res = with_stale(result_text(m), m)
                     src = '作者实测 + 社区反馈' if vf else (
                         '社区反馈 #%s' % m['issue'] if m.get('issue') else '社区反馈')
                     extra = [src]
