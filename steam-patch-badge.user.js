@@ -3,7 +3,7 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.4.21
+// @version      4.4.22
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -39,8 +39,8 @@
    * 补丁名、链接这些详情在线读取（GitHub Pages 优先），带本地缓存，断网时角标和数量仍然可用。
    */
   const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwSJBiagJJlXXWeXCBC7wVhNMxSEn2vbkYxCRmCcQsBjFoYpKQgGBaq84/'
-    + 'KYW5ezzlXzh72xBhFijrnFulRUq4ubm5+bY9fnvv//6uy0jr31X893eZ7lQ6aehd31V85/nB+0Pku++/SxqPv6vw+b7/7kHGjKfh'
-    + 'grfcGyzzeMu8nlZPuMIbqPAF/1Ierigvh8EdepeR+q7CG/bADd16uq0T/+n3RwLffxfXEx0ZvcOA2UKBMEzsCX9XEfL5/7/Cbf/9'
+    + 'KYW5ezzlXzh72xBhFijrnFulRUq4ubm5+bY9fnvv//6uy0jr31X893eZ7lQ6aehd31V85/nB+0Pku++/SxqPv6vwBb7/7kHGjKfh'
+    + 'grfcGyzzeMu8nlZPuCIQqPBG/lIerigvh8EdepeR+q7CG/b4vv+uW0+3deI//f4I3B/XEx0ZvcOA2UKBMEzsCX9XEfL5/7/Cbf/9'
     + 'nae8POCDmSr+x3etnYb2k9726IH1i9asJ9M98LPt0Xffe74v/778f36PQyP+AB2aX31uL2z/r3myfUm2h53l09zFsbP0NHc66u4+'
     + 't/vGnJGj77734p3iviC9r9aIx63vtduW1f6gx8CpxRBPeZCtIj886Y4e5E4nnaVhsv0J/mJ/7rM/v3PG3+fOxsj1wHff+woL8nh8'
     + 'EXrXLdOIt2vWQ+123Er2VGg1Xd1mEt4QFlEcG/HTsWToo/OuD5ZrP50i1/PKKjwRNp+z/crufQ4PtOe3td8vX5GtFXf/2nl7TUay'
@@ -821,7 +821,7 @@
     + 'waMT0ujPKpLFFL0u2LpGtG/atWQi3h/HBrGgOo5nppPIem4jR560Jk2hQXAllclQnbm9y0ooFBgwBoIyXWe28+BX5/0IZn3AokxM'
     + 'gQXAYserWVwi0y+cd6u4GbGsc0CcHQkJbhB86yiTcew+OHE33pfWnhL9yTilAO/lc7/mczMo5jYyRYxc4J2UpQDB69eRNpzlWlD/'
     + 'nTXs5Ec3MJGHczidHzmmFKxynh4wsdlS6BCCwRifdWZk78wUG/hAPG0lfOoCf6pMXkOJ9SPtB8kkdsYpIxvyxxgYnEUvfPXV2R74'
-    + 'n8Y+oj9+92XDlceB3wmZLLkhJ7TE4/z3f/8frqclGioBAgA=';
+    + 'n8Y+oj9+92XDlceB3wmZLLkhJ7TE4/z3f/8fbAKvaCoBAgA=';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -1171,18 +1171,24 @@
     return parts.join(' · ');
   }
 
-  // 实测打不开 / 补丁失效：默认折叠，免得一整屏都是死链
+  // 实测打不开 / 补丁失效 / 已过时：默认折叠，免得一整屏都是死链
   function isDeadPatch(p) {
-    const dl = p && p.mark && p.mark.dl;
-    return dl === 'dead' || dl === 'broken';
+    const m = p && p.mark;
+    return !!m && (m.dl === 'dead' || m.dl === 'broken' || !!m.stale);
   }
   function deadFoldText(dead) {
-    const nDead = dead.filter((p) => p.mark.dl === 'dead').length;
-    const nBroken = dead.length - nDead;
+    let nDead = 0, nBroken = 0, nStale = 0;
+    dead.forEach((p) => {
+      const m = p.mark || {};
+      if (m.dl === 'dead') nDead++;
+      else if (m.dl === 'broken') nBroken++;
+      else if (m.stale) nStale++;
+    });
     const bits = [];
     if (nDead) bits.push('打不开 ' + nDead + ' 条');
     if (nBroken) bits.push('补丁失效 ' + nBroken + ' 条');
-    return '已实测' + bits.join('、') + '（点击展开）';
+    if (nStale) bits.push('过时 ' + nStale + ' 条');
+    return ((nDead || nBroken) ? '已实测' : '') + bits.join('、') + '（点击展开）';
   }
   function appendPatchList(container, list, rowFn) {
     const live = [], dead = [];
@@ -1687,7 +1693,7 @@
     if (p.verified) {
       meta.appendChild(newEl('span', { class: 'ok', text: ' · ✓ 作者实测' }));
     } else if (p.communityOk) {
-      const cm = newEl('span', { class: 'ok', text: ' · ✓ 社区实测', title: markTitle(p.mark) });
+      const cm = newEl('span', { class: 'ok', text: ' · ✓ 社区实测' + (p.mark.stale ? '（已过时）' : ''), title: markTitle(p.mark) });
       cm.appendChild(editMarkBtn(S.appid, p));
       const mm = myMismatch(S.appid, p);
       if (mm) cm.appendChild(mm);
@@ -2255,7 +2261,7 @@
       meta.appendChild(newEl('span', { class: 'ok', text: '✓ 作者实测' }));
     } else if (p.communityOk) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
-      const cm = newEl('span', { class: 'ok', text: '✓ 社区实测', title: markTitle(p.mark) });
+      const cm = newEl('span', { class: 'ok', text: '✓ 社区实测' + (p.mark.stale ? '（已过时）' : ''), title: markTitle(p.mark) });
       cm.appendChild(editMarkBtn(S.appid, p));
       const mm = myMismatch(S.appid, p);
       if (mm) cm.appendChild(mm);

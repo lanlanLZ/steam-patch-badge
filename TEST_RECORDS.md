@@ -4,7 +4,7 @@
 
 补丁下载页的实际可用性记录。作者自己试过的、社区反馈并被采纳的都在这里，面板上的「作者实测 / 社区实测」就是逐条对应这张表。
 
-数据来自 `data/`（补丁库 1.2.9 · r34），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
+数据来自 `data/`（补丁库 1.2.9 · r35），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
 
 共 98 款游戏、202 条补丁实测：作者实测 9 条，社区反馈 193 条；其中 0 条两条都在，合并成一行。
 
@@ -17,16 +17,16 @@
 <tbody>
 <tr><td rowspan="15" align="center">7 Days to Die</td><td rowspan="15" align="center">七日杀</td><td rowspan="15" align="center"><a href="https://store.steampowered.com/app/251570/">商店页</a><br><sub>251570</sub></td><td>《七日杀》Alpha v14.5游乐园汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
 <tr><td>《七日杀》Alpha v15游乐园汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>《七日杀》Alpha11.6 游乐园汉化补丁v4.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>《七日杀》Alpha v12.2游乐园汉化组汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>《七日杀》Alpha v12.4游乐园汉化组汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>《七日杀》Alpha v12.5游乐园汉化组汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>《七日杀》轩辕汉化补丁v3.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>《七日杀》Alpha7.5游乐园汉化补丁v1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>《七日杀》Alpha v12.3游乐园汉化组汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>《七日杀》Alpha5 游乐园简体汉化补丁v1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>《七日杀》Alpha6.1游乐园汉化补丁v1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
-<tr><td>七日杀（7 Days to Die） 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
+<tr><td>《七日杀》Alpha11.6 游乐园汉化补丁v4.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
+<tr><td>《七日杀》Alpha v12.2游乐园汉化组汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
+<tr><td>《七日杀》Alpha v12.4游乐园汉化组汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
+<tr><td>《七日杀》Alpha v12.5游乐园汉化组汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
+<tr><td>《七日杀》轩辕汉化补丁v3.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
+<tr><td>《七日杀》Alpha7.5游乐园汉化补丁v1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
+<tr><td>《七日杀》Alpha v12.3游乐园汉化组汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
+<tr><td>《七日杀》Alpha5 游乐园简体汉化补丁v1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
+<tr><td>《七日杀》Alpha6.1游乐园汉化补丁v1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
+<tr><td>七日杀（7 Days to Die） 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center"></td></tr>
 <tr><td>《七日杀》a16B105汉化补丁</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
 <tr><td>《七日杀》Alpha v16.B138汉化+大背包补丁</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>
 <tr><td>《七日杀》Alpha v15.1游乐园汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td></tr>

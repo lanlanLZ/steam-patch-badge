@@ -386,18 +386,24 @@
     return parts.join(' · ');
   }
 
-  // 实测打不开 / 补丁失效：默认折叠，免得一整屏都是死链
+  // 实测打不开 / 补丁失效 / 已过时：默认折叠，免得一整屏都是死链
   function isDeadPatch(p) {
-    const dl = p && p.mark && p.mark.dl;
-    return dl === 'dead' || dl === 'broken';
+    const m = p && p.mark;
+    return !!m && (m.dl === 'dead' || m.dl === 'broken' || !!m.stale);
   }
   function deadFoldText(dead) {
-    const nDead = dead.filter((p) => p.mark.dl === 'dead').length;
-    const nBroken = dead.length - nDead;
+    let nDead = 0, nBroken = 0, nStale = 0;
+    dead.forEach((p) => {
+      const m = p.mark || {};
+      if (m.dl === 'dead') nDead++;
+      else if (m.dl === 'broken') nBroken++;
+      else if (m.stale) nStale++;
+    });
     const bits = [];
     if (nDead) bits.push('打不开 ' + nDead + ' 条');
     if (nBroken) bits.push('补丁失效 ' + nBroken + ' 条');
-    return '已实测' + bits.join('、') + '（点击展开）';
+    if (nStale) bits.push('过时 ' + nStale + ' 条');
+    return ((nDead || nBroken) ? '已实测' : '') + bits.join('、') + '（点击展开）';
   }
   function appendPatchList(container, list, rowFn) {
     const live = [], dead = [];
@@ -902,7 +908,7 @@
     if (p.verified) {
       meta.appendChild(newEl('span', { class: 'ok', text: ' · ✓ 作者实测' }));
     } else if (p.communityOk) {
-      const cm = newEl('span', { class: 'ok', text: ' · ✓ 社区实测', title: markTitle(p.mark) });
+      const cm = newEl('span', { class: 'ok', text: ' · ✓ 社区实测' + (p.mark.stale ? '（已过时）' : ''), title: markTitle(p.mark) });
       cm.appendChild(editMarkBtn(S.appid, p));
       const mm = myMismatch(S.appid, p);
       if (mm) cm.appendChild(mm);
@@ -1470,7 +1476,7 @@
       meta.appendChild(newEl('span', { class: 'ok', text: '✓ 作者实测' }));
     } else if (p.communityOk) {
       meta.appendChild(newEl('span', { class: 'sep', text: '·' }));
-      const cm = newEl('span', { class: 'ok', text: '✓ 社区实测', title: markTitle(p.mark) });
+      const cm = newEl('span', { class: 'ok', text: '✓ 社区实测' + (p.mark.stale ? '（已过时）' : ''), title: markTitle(p.mark) });
       cm.appendChild(editMarkBtn(S.appid, p));
       const mm = myMismatch(S.appid, p);
       if (mm) cm.appendChild(mm);

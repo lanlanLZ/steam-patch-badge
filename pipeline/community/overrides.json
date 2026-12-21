@@ -1139,61 +1139,81 @@
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|http://pan.baidu.com/s/1dDrVXAh": {
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|http://pan.baidu.com/s/1gdAPOgb": {
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|http://pan.baidu.com/s/1pJGbkxX": {
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|http://pan.baidu.com/s/1sj0rIR7": {
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|http://pan.baidu.com/s/1sjCVQBN": {
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|http://pan.baidu.com/s/1sjqSCl3": {
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|http://pan.baidu.com/share/link?shareid=107920937&uk=3476054007": {
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|http://pan.baidu.com/share/link?shareid=3196814612&uk=3476054007": {
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|https://keylol.com/t465325-1-1": {
       "dl": "ok",
       "checked_at": "2026-12-21",
       "origin": "issue",
-      "issue": 51
+      "issue": 51,
+      "stale": true,
+      "reason": "官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时"
     },
     "251570|https://page93.ctfile.com/fs/2014893-207569477": {
       "dl": "dead",
