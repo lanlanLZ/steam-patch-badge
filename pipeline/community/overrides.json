@@ -1032,6 +1032,96 @@
       "checked_at": "2026-12-21",
       "origin": "issue",
       "issue": 47
+    },
+    "1245620|https://patch1.ventacorius.com/2025/ALI213-FirstUpload-285923.zip": {
+      "dl": "ok",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|http://page93.ctfile.com/fs/1ZT159374029": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|http://page93.ctfile.com/fs/2sn151809972": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|http://page93.ctfile.com/fs/6jA155221642": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|http://page93.ctfile.com/fs/Ohq152349890": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|http://page93.ctfile.com/fs/Sbf145868270": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|http://page93.ctfile.com/fs/Ubl157332805": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|http://page93.ctfile.com/fs/Zpm148285895": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|http://page93.ctfile.com/fs/dfr152535281": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|http://page93.ctfile.com/fs/fJo153367444": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|https://page93.ctfile.com/fs/2014893-201594957": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|https://page93.ctfile.com/fs/yec172472414": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|https://patch1.ventacorius.com/2025/ALI213-Grim.Dawn.v1.0.0.9.RunSe.CHS.PATCH.Build20170402-279593.zip": {
+      "dl": "ok",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|https://u2014893.ctfile.com/fs/2014893-225561185": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
+    },
+    "219990|https://u2014893.ctfile.com/fs/2014893-355032531": {
+      "dl": "dead",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 49
     }
   },
   "note": "社区浮层。marks 给上游已有的补丁标实测/改标题，adds 收上游还没有的新补丁；构建时先读 SteamPatchLibrary 的原始数据，再并 adds、盖 marks，上游更新不会动这个文件。",
