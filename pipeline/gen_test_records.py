@@ -50,7 +50,7 @@ def fix_badge(fix):
 
 
 def patch_cell(item):
-    patch, fix, res, extra, note = item
+    patch, fix = item[0], item[1]
     html = esc(patch) or '（未命名补丁）'
     if fix:
         html += fix_badge(fix)
@@ -78,7 +78,7 @@ def badge_img(res, extra):
 
 
 def result_cell(item):
-    patch, fix, res, extra, note = item
+    res, extra = item[2], item[3]
     out = badge_img(res, extra)
     if extra:
         out += '<br><code>{%s}</code>' % esc(extra)
@@ -122,7 +122,9 @@ def main():
                     res = '可打开'
                     extra = ['作者实测']
                 note = str(m.get('note')) if m and m.get('note') else ''
-                rows.append((str(appid), name, patch, fix, res, ' · '.join(extra), p.get('u') or '', note))
+                # stale 字段存在（true=过时，false=检查过、没过时）就表示「时效性检查」看过了
+                age = '✔' if (m and 'stale' in m) else ''
+                rows.append((str(appid), name, patch, fix, res, ' · '.join(extra), p.get('u') or '', note, age))
 
     # 按「这个游戏最近一次实测日期」倒序排，同一天再按 APPID / 链接，保证同游戏的行聚在一起
     latest = {}
@@ -143,7 +145,7 @@ def main():
     seen = set()
     uniq = []
     for r in rows:
-        key = (r[0], r[6], r[2], r[3], r[4], r[5], r[7])
+        key = (r[0], r[6], r[2], r[3], r[4], r[5], r[7], r[8])
         if key in seen:
             continue
         seen.add(key)
@@ -152,10 +154,10 @@ def main():
 
     groups = []
     for row in rows:
-        appid, name, patch, fix, res, extra, _url, note = row
+        appid, name, patch, fix, res, extra, _url, note, age = row
         if not groups or groups[-1][0] != appid:
             groups.append((appid, name, []))
-        groups[-1][2].append((patch, fix, res, extra, note))
+        groups[-1][2].append((patch, fix, res, extra, note, age))
 
     lines = [
         '# 实测记录',
@@ -174,6 +176,8 @@ def main():
         '',
         '统计图里的「作者实测 / 社区实测 / 标题修正」跟本表同源、同口径，数字一致。',
         '',
+        '「时效性检查」列的 ✔ 表示这条补丁的时效性（有没有过时）已经人工看过；空白 = 还没检查过。',
+        '',
         '<table>',
         '<thead>',
         '<tr><th align="center" width="180">🎮 游戏名（英）</th>'
@@ -181,6 +185,7 @@ def main():
         '<th align="center" width="72">链接</th>'
         '<th align="center">🧩 补丁</th>'
         '<th align="center" width="190">✅ 实测结果</th>'
+        '<th align="center" width="90">⏳ 时效性检查</th>'
         '<th align="center" width="80">📝 备注</th></tr>',
         '</thead>',
         '<tbody>',
@@ -194,12 +199,12 @@ def main():
         lines.append(
             '<tr><td rowspan="%d" align="center">%s</td><td rowspan="%d" align="center">%s</td>'
             '<td rowspan="%d" align="center"><a href="https://store.steampowered.com/app/%s/">商店页</a><br><sub>%s</sub></td>'
-            '<td>%s</td><td align="center">%s</td><td align="center">%s</td></tr>'
+            '<td>%s</td><td align="center">%s</td><td align="center">%s</td><td align="center">%s</td></tr>'
             % (span, esc(en), span, esc(zh), span, appid, appid,
-               patch_cell(first), result_cell(first), note_cell(first)))
+               patch_cell(first), result_cell(first), first[5], note_cell(first)))
         for it in items[1:]:
-            lines.append('<tr><td>%s</td><td align="center">%s</td><td align="center">%s</td></tr>'
-                         % (patch_cell(it), result_cell(it), note_cell(it)))
+            lines.append('<tr><td>%s</td><td align="center">%s</td><td align="center">%s</td><td align="center">%s</td></tr>'
+                         % (patch_cell(it), result_cell(it), it[5], note_cell(it)))
     lines += ['</tbody>', '</table>', '']
     io.open(OUT, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines))
     print('wrote %s (%d rows)' % (OUT, len(rows)))
