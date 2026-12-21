@@ -245,3 +245,5 @@ python 生成脚本.py --slim --slim-version 4.0.6 --config .tmp-cfg
 - 补丁文件、汉化文本归各自的作者和发行商
 
 这个项目只提供索引和跳转，不存储、不托管、不分发任何补丁文件。链接失效、网盘限速、补丁与游戏版本不匹配等问题与本项目无关。
+
+[![](https://img.shields.io/badge/powered_by-dsh-4D6BFE?style=flat-square&logo=deepseek&logoColor=white)](https://github.com/deepseek-ai/deepseek-harness)
