@@ -137,8 +137,8 @@ def svg(data: dict) -> str:
     hy = 160
     out.append(f'<line x1="46" y1="{hy + 12}" x2="{W-46}" y2="{hy + 12}" stroke="{INK}" stroke-width="1.2"/>')
     out.append(gs.label(46, hy, "游戏", 13))
-    out.append(gs.label(640, hy, "补丁", 13))
-    out.append(gs.label(688, hy, "实测结果", 13))
+    out.append(gs.label(560, hy, "补丁", 13))
+    out.append(gs.label(674, hy, "实测结果", 13))
     out.append(gs.label(RECENT_X, hy, "最近更新", 13))
 
     y = hy + 44
@@ -152,7 +152,7 @@ def svg(data: dict) -> str:
         out.append(f'<line x1="46" y1="{y + 2}" x2="{W-46}" y2="{y + 2}" stroke="{RULE}" '
                    f'stroke-width="1" stroke-dasharray="6 6"/>')
         out.append(gs.label(46, y, name, 15, INK, "700"))
-        out.append(gs.label(640, y, str(e["patches"]), 18, INK, "700"))
+        out.append(gs.label(560, y, str(e["patches"]), 18, INK, "700"))
 
         for i, (kind, col, txt, _lab) in enumerate(KINDS):
             n = e["kinds"].get(kind, 0)
