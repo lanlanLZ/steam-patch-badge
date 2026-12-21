@@ -1013,6 +1013,25 @@
       "checked_at": "2026-12-18",
       "origin": "issue",
       "issue": 45
+    },
+    "1794680|https://patch1.ventacorius.com/2022/Vampire.Survivors.CHS.PATCH.V1.1-ALI213.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 47
+    },
+    "1794680|https://url93.ctfile.com/f/2014893-542183123-b334b5?p=419586": {
+      "dl": "ok",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 47
+    },
+    "973580|https://pan.baidu.com/s/1VCdGwZSQ2t_n5VKpRhRoEQ": {
+      "dl": "ok",
+      "title": "《狙击手：幽灵战士——契约》（Sniper Ghost Warrior Contracts）全部语言文件分享及其他",
+      "checked_at": "2026-12-21",
+      "origin": "issue",
+      "issue": 47
     }
   },
   "note": "社区浮层。marks 给上游已有的补丁标实测/改标题，adds 收上游还没有的新补丁；构建时先读 SteamPatchLibrary 的原始数据，再并 adds、盖 marks，上游更新不会动这个文件。",
