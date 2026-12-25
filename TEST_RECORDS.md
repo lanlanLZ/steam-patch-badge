@@ -4,9 +4,9 @@
 
 补丁下载页的实际可用性记录。作者自己试过的、社区反馈并被采纳的都在这里，面板上的「作者实测 / 社区实测」就是逐条对应这张表。
 
-数据来自 `data/`（补丁库 1.3.0 · r36），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
+数据来自 `data/`（补丁库 1.3.0 · r37），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
 
-共 100 款游戏、204 条补丁实测：作者实测 11 条，社区反馈 193 条；其中 0 条两条都在，合并成一行。
+共 102 款游戏、215 条补丁实测：作者实测 11 条，社区反馈 204 条；其中 0 条两条都在，合并成一行。
 
 统计图里的「作者实测 / 社区实测 / 标题修正」跟本表同源、同口径，数字一致。
 
@@ -17,6 +17,17 @@
 <tr><th align="center" width="180">🎮 游戏名（英）</th><th align="center" width="150">🀄 游戏名（中）</th><th align="center" width="72">链接</th><th align="center">🧩 补丁</th><th align="center" width="190">✅ 实测结果</th><th align="center" width="90">⏳ 时效性检查</th><th align="center" width="80">📝 备注</th></tr>
 </thead>
 <tbody>
+<tr><td rowspan="10" align="center">Terraria</td><td rowspan="10" align="center">泰拉瑞亚</td><td rowspan="10" align="center"><a href="https://store.steampowered.com/app/105600/">商店页</a><br><sub>105600</sub></td><td>《泰拉瑞亚》v1.3.2.1玩家自制繁体汉化v1.2pre</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td>《泰拉瑞亚》v1.3.1.1玩家自制汉化补丁v1.1</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td>《泰拉瑞亚》v1.3.4.2汉化补丁</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td>《泰拉瑞亚》V1.2.2游乐园汉化补丁v1.0</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td>Terraria 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td>《泰拉瑞亚》v1.3.5.1中文改良补丁</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td>Terraria 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td>Terraria 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td>泰拉瑞亚 Terraria 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td>泰拉瑞亚（Terraria）v1.3.0.8玩家自制繁体中文汉化补丁v1.0RC3</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">The Last Stand Legacy Collection</td><td rowspan="1" align="center"></td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/1615100/">商店页</a><br><sub>1615100</sub></td><td>最后的战役传承合集/The Last Stand Legacy Collection 汉化补丁</td><td align="center"><img src="docs/badges/verdict-ok-download.png" height="20" alt="能下载"><br><code>{社区反馈 · 2026-12-25}</code></td><td align="center"></td><td align="center"></td></tr>
 <tr><td rowspan="15" align="center">7 Days to Die</td><td rowspan="15" align="center">七日杀</td><td rowspan="15" align="center"><a href="https://store.steampowered.com/app/251570/">商店页</a><br><sub>251570</sub></td><td>《七日杀》Alpha v14.5游乐园汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td><td align="center"></td></tr>
 <tr><td>《七日杀》Alpha v15游乐园汉化补丁V1.0</td><td align="center"><img src="docs/badges/verdict-bad.png" height="20" alt="打不开"><br><code>{社区反馈 · 2026-12-21}</code></td><td align="center"></td><td align="center"></td></tr>
 <tr><td>《七日杀》Alpha11.6 游乐园汉化补丁v4.0</td><td align="center"><img src="docs/badges/verdict-ok-download-stale.png" height="20" alt="能下载（已过时）"><br><code>{社区反馈 · 2026-12-21 · 官方简体中文已于 2020-01-24（Alpha 18.3 语言更新）上线；此补丁只适用于 Alpha 17.2 及以前，已过时}</code></td><td align="center">✔</td><td align="center"></td></tr>
