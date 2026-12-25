@@ -329,18 +329,30 @@
     return v || '';
   }
 
+  // 补丁链接只允许 http(s)，异常数据里的 javascript: / data: 等协议不进入 href 或 window.open
+  // 返回校验通过的原始地址（仅去首尾空白）：ovKey 用它做本地记录键，不能改成 URL 归一化后的 href，
+  // 否则含中文/日文的旧链接会换键，本地修正记录失配，复制出来的链接也会被百分号编码。
+  function safeHttpUrl(raw) {
+    const s = String(raw == null ? '' : raw).trim();
+    if (!s || /[\u0000-\u001f\u007f]/.test(s)) return '';
+    try {
+      const u = new URL(s);
+      return (u.protocol === 'http:' || u.protocol === 'https:') ? s : '';
+    } catch (e) { return ''; }
+  }
+
   // 在线数据行 -> 脚本内部的行格式（与离线版一致，渲染代码不用改）
   function toRows(detail) {
-    if (!detail || !detail.p) return [];
+    if (!detail || !Array.isArray(detail.p)) return [];
     return detail.p.map((p) => [
       p.t || '汉化补丁',
       p.c || 'language',
       p.y || 'archive',
-      p.u || '',
+      safeHttpUrl(p.u),
       p.v || '',
       (p.vf ? 1 : 0) | (p.m && p.m.dl === 'ok' ? 2 : 0) | (p.px ? 4 : 0),
       p.d || '',
-      (p.alts || []).map((a) => a.u),
+      (Array.isArray(p.alts) ? p.alts : []).map((a) => safeHttpUrl(a && a.u)).filter(Boolean),
       p.m || null
     ]);
   }
@@ -367,17 +379,17 @@
   }
 
   function normPatches(list) {
-    return (list || []).map((p) => ({
+    return (Array.isArray(list) ? list : []).map((p) => ({
       name: p[0] || '汉化补丁',
       cat: p[1] || 'language',
       type: p[2] || 'archive',
-      url: p[3] || '',
+      url: safeHttpUrl(p[3]),
       version: p[4] || '',
       verified: !!(p[5] & 1),
       communityOk: !!(p[5] & 2),
       needsProxy: !!(p[5] & 4),
       desc: p[6] || '',
-      alt: (p[7] || []).filter((u) => /^https?:\/\//i.test(u)),
+      alt: (Array.isArray(p[7]) ? p[7] : []).map(safeHttpUrl).filter(Boolean),
       mark: p[8] || null
     }));
   }
@@ -648,7 +660,7 @@
       display: block; padding: 6px 8px; border-radius: 3px; text-decoration: none;
       color: inherit; margin: 0 -4px;
     }
-    .side .item:hover { background: rgba(255, 255, 255, .07); text-decoration: none; }
+    .side .item[href]:hover { background: rgba(255, 255, 255, .07); text-decoration: none; }
     .side .nm { display: block; font-size: 13px; color: #66c0f4; line-height: 1.45; word-break: break-word; }
     .side .item-row { margin-bottom: 2px; }
     .side .nm-fix { display: block; font-size: 11px; color: #ffcb3d; margin-top: 1px; line-height: 1.45; word-break: break-word; }
@@ -666,7 +678,7 @@
     .side .alt { font-size: 11px; color: #8f98a0; margin: 0 0 6px; word-break: break-all; }
     .side .alt a { color: #66c0f4; text-decoration: none; margin-right: 6px; }
     .side .alt a:hover { text-decoration: underline; }
-    .side .item:hover .nm { text-decoration: underline; }
+    .side .item[href]:hover .nm { text-decoration: underline; }
     .side .meta { display: block; font-size: 11px; color: #8f98a0; margin-top: 2px; }
     .side .warn { color: #e6a860; }
     .side .empty { font-size: 12px; color: #a4b1bd; line-height: 1.75; }
@@ -893,7 +905,8 @@
     const row = newEl('div', { class: 'item-row' });
     const key = ovKey(S.appid, p);
     const cmTitle = String((p.mark && p.mark.title) || '').trim();
-    const a = newEl('a', { class: 'item', href: p.url, target: '_blank', rel: 'noopener noreferrer' });
+    const href = safeHttpUrl(p.url);
+    const a = newEl('a', href ? { class: 'item', href: href, target: '_blank', rel: 'noopener noreferrer' } : { class: 'item' });
     const nm = newEl('span', { class: 'nm', text: p.name });
     a.appendChild(nm);
     const fix = newEl('span', { class: 'nm-fix' });
@@ -967,18 +980,21 @@
     a.appendChild(meta);
 
     const acts = newEl('div', { class: 'acts' });
-    const openBtn = newEl('button', { class: 'act p', text: /keylol\.com/i.test(hostOf(p.url)) ? '打开帖子' : '打开下载页' });
-    openBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.open(p.url, '_blank', 'noopener'); });
+    const openBtn = newEl('button', { class: 'act p', text: href ? (/keylol\.com/i.test(hostOf(href)) ? '打开帖子' : '打开下载页') : '链接无效' });
+    if (href) openBtn.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); window.open(href, '_blank', 'noopener'); });
+    else openBtn.disabled = true;
     acts.appendChild(openBtn);
 
     const copyBtn = newEl('button', { class: 'act', text: '复制链接' });
-    copyBtn.addEventListener('click', (e) => {
-      e.preventDefault(); e.stopPropagation();
-      copyText(p.url).then((ok) => {
-        copyBtn.textContent = ok ? '已复制' : '复制失败';
-        setTimeout(() => { copyBtn.textContent = '复制链接'; }, 1400);
+    if (href) {
+      copyBtn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        copyText(href).then((ok) => {
+          copyBtn.textContent = ok ? '已复制' : '复制失败';
+          setTimeout(() => { copyBtn.textContent = '复制链接'; }, 1400);
+        });
       });
-    });
+    } else copyBtn.disabled = true;
     acts.appendChild(copyBtn);
 
     let descBox = null;
@@ -997,10 +1013,11 @@
     row.appendChild(acts);
     if (descBox) row.appendChild(descBox);
 
-    if (p.alt.length) {
+    const altLinks = (p.alt || []).map(safeHttpUrl).filter(Boolean);
+    if (altLinks.length) {
       const alt = newEl('div', { class: 'alt' });
       alt.appendChild(newEl('span', { text: '备用：' }));
-      p.alt.forEach((u, i) => {
+      altLinks.forEach((u, i) => {
         alt.appendChild(newEl('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: hostOf(u) || ('备用' + (i + 1)) }));
       });
       row.appendChild(alt);
@@ -1328,6 +1345,7 @@
     if (!keys.length) return false;
     keys.forEach((k) => { S.slim[k] = idx.slim[k]; });
     S.meta = Object.assign({}, S.meta, idx.meta);
+    marksIndexEpoch++;
     return true;
   }
 
@@ -1529,6 +1547,7 @@
     const box = newEl('div', { class: 'patch' });
     const key = ovKey(S.appid, p);
     const cmTitle = String((p.mark && p.mark.title) || '').trim();
+    const href = safeHttpUrl(p.url);
     const fixLine = newEl('div', { class: 'cfix' });
     const paintFix = () => {
       const mine = String((ovGet(key) || {}).t || '').trim();
@@ -1620,17 +1639,20 @@
     box.appendChild(meta);
 
     const btns = newEl('div', { class: 'btns' });
-    const open = newEl('button', { class: 'btn primary', text: /keylol\.com/i.test(hostOf(p.url)) ? '打开帖子' : '打开下载页' });
-    open.addEventListener('click', () => window.open(p.url, '_blank', 'noopener'));
+    const open = newEl('button', { class: 'btn primary', text: href ? (/keylol\.com/i.test(hostOf(href)) ? '打开帖子' : '打开下载页') : '链接无效' });
+    if (href) open.addEventListener('click', () => window.open(href, '_blank', 'noopener'));
+    else open.disabled = true;
     btns.appendChild(open);
 
     const copy = newEl('button', { class: 'btn', text: '复制链接' });
-    copy.addEventListener('click', () => {
-      copyText(p.url).then((ok) => {
-        copy.textContent = ok ? '已复制' : '复制失败';
-        setTimeout(() => { copy.textContent = '复制链接'; }, 1400);
+    if (href) {
+      copy.addEventListener('click', () => {
+        copyText(href).then((ok) => {
+          copy.textContent = ok ? '已复制' : '复制失败';
+          setTimeout(() => { copy.textContent = '复制链接'; }, 1400);
+        });
       });
-    });
+    } else copy.disabled = true;
     btns.appendChild(copy);
 
     if (p.desc) {
@@ -1647,10 +1669,11 @@
       box.appendChild(btns);
     }
 
-    if (p.alt.length) {
+    const altLinks = (p.alt || []).map(safeHttpUrl).filter(Boolean);
+    if (altLinks.length) {
       const alt = newEl('div', { class: 'alt' });
       alt.appendChild(newEl('span', { text: '备用：' }));
-      p.alt.forEach((u, i) => {
+      altLinks.forEach((u, i) => {
         const a = newEl('a', { href: u, target: '_blank', rel: 'noopener noreferrer', text: hostOf(u) || `备用${i + 1}` });
         alt.appendChild(a);
       });
@@ -1832,17 +1855,72 @@
     (document.head || document.documentElement).appendChild(st);
   }
 
-  let markBusy = false;
+  let markBusy = false, markPending = false;
   function markEntry(id) { return S.slim && S.slim[id]; }
 
+  let marksIndexCheckedAt = 0, marksIndexRefreshing = null, marksIndexRetryAt = 0, marksIndexEpoch = 0;
+  // 列表页首次装饰后异步刷新线上索引；10 分钟节流，避免 markScan 每 2.5 秒重复请求；有新数据才清标重绘
+  function refreshIndexForMarks() {
+    const now = Date.now();
+    if (marksIndexRefreshing || now < marksIndexRetryAt || now - marksIndexCheckedAt < 10 * 60 * 1000) {
+      return marksIndexRefreshing || Promise.resolve(false);
+    }
+    marksIndexCheckedAt = now;
+    const epoch = marksIndexEpoch;
+    marksIndexRefreshing = refreshIndex(false).then((rec) => {
+      if (!rec || !rec.data) {
+        marksIndexCheckedAt = 0;
+        marksIndexRetryAt = Date.now() + 60 * 1000;
+        return false;
+      }
+      if (epoch !== marksIndexEpoch) return false; // 等待期间已有更新索引写入，丢弃旧响应
+      const idx = normalizeIndexData(rec.data);
+      if (!Object.keys(idx.slim).length) {
+        marksIndexCheckedAt = 0;
+        marksIndexRetryAt = Date.now() + 60 * 1000;
+        return false;
+      }
+      const changed = JSON.stringify(idx.slim) !== JSON.stringify(S.slim);
+      S.slim = idx.slim;
+      S.meta = Object.assign({}, S.meta, idx.meta);
+      S.src = rec.source;
+      marksIndexEpoch++;
+      if (changed) remarkAllMarks();
+      return true;
+    }).catch(() => {
+      marksIndexCheckedAt = 0; // 清掉成功节流，使下面的 1 分钟失败重试窗口真正生效
+      marksIndexRetryAt = Date.now() + 60 * 1000; // 失败 1 分钟后允许重试，不空等 10 分钟
+      return false;
+    }).then((v) => { marksIndexRefreshing = null; return v; });
+    return marksIndexRefreshing;
+  }
+
   async function ensureIndexForMarks() {
-    if (Object.keys(S.slim).length) return true;
-    try {
-      const p = await loadSlim();
-      S.meta = p.meta || S.meta;
-      S.slim = p.slim || {};
-      return Object.keys(S.slim).length > 0;
-    } catch (e) { return false; }
+    if (!Object.keys(S.slim).length) {
+      try {
+        const cached = gmGet(CACHE_INDEX, null);
+        if (cached && cached.data) {
+          const idx = normalizeIndexData(cached.data);
+          if (Object.keys(idx.slim).length) {
+            S.meta = idx.meta || S.meta;
+            S.slim = idx.slim;
+            S.src = cached.source || S.src;
+          }
+        }
+      } catch (e) { /* 缓存损坏时继续尝试内嵌/在线索引 */ }
+    }
+    if (!Object.keys(S.slim).length) {
+      try {
+        const p = await loadSlim();
+        if (p && !Object.keys(S.slim).length) {
+          S.meta = p.meta || S.meta;
+          S.slim = p.slim || {};
+        }
+      } catch (e) { /* ignore */ }
+    }
+    if (!Object.keys(S.slim).length) return false;
+    refreshIndexForMarks();
+    return true;
   }
 
   function markTarget(anchor) {
@@ -2021,18 +2099,21 @@
     if (!/store\.steampowered\.com$/.test(location.hostname)) return;
     if (appid()) return; // 游戏页交给面板
     const anchors = document.querySelectorAll('a[href*="/app/"]');
-    if (!anchors.length || markBusy) return;
+    if (!anchors.length) return;
+    if (markBusy) { markPending = true; return; }
     markBusy = true;
+    markPending = false;
     ensureIndexForMarks().then((ok) => {
       markBusy = false;
-      if (!ok) return;
+      if (!ok) { markPending = false; return; }
+      if (markPending) { markPending = false; clearMarks(); markScan(); return; } // 期间有新 DOM 或清标重绘请求：清标后重新收集节点
       let n = 0;
       anchors.forEach((a) => { try { decorateCapsule(a); n++; } catch (e) { /* ignore */ } });
       if (n && !markObserver) {
         markObserver = new MutationObserver(() => { if (!markTimer) markTimer = setTimeout(() => { markTimer = 0; markScan(); }, 600); });
         markObserver.observe(document.body, { childList: true, subtree: true });
       }
-    }).catch(() => { markBusy = false; });
+    }).catch(() => { markBusy = false; markPending = false; });
   }
   let markObserver = null, markTimer = 0;
 
@@ -2044,6 +2125,7 @@
   }
   function remarkAllMarks() {
     if (S.markStyle === 'off') return;
+    if (markBusy) { markPending = true; return; } // 扫描中只登记，结束后由 markScan 清标重扫
     clearMarks();
     markScan();
   }
@@ -2189,6 +2271,7 @@
       Object.keys(idx.slim).forEach((k) => { S.slim[k] = idx.slim[k]; });
       S.meta = Object.assign({}, S.meta, idx.meta);
       S.src = rec.source;
+      marksIndexEpoch++;
       if (S.ready) render();
     }).catch(() => {});
 
@@ -2336,6 +2419,7 @@
             Object.keys(idx.slim).forEach((k) => { S.slim[k] = idx.slim[k]; });
             S.meta = Object.assign({}, S.meta, idx.meta);
             S.src = rec.source;
+            marksIndexEpoch++;
           }
           render(); toast('已刷新补丁数据');
         }).catch(() => toast('刷新失败：网络或数据源不可用'));

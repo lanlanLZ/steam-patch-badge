@@ -185,7 +185,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.4.24（联网版）** | 2026-12-25 | 修复封面标记误选扩展小图、hash 跳转误重建面板、旧浏览器 gzip 索引解码失败、详情桶旧条目残留、orphan 导出中断、R18/其他分组默认展开和侧栏未实测缺少快捷标记等问题；统一线上与内嵌索引归一化，底栏只显示真实数据元信息，清理未用连接声明与重复正则 | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
+| **4.4.25（联网版）** | 2026-12-25 | 补丁主链接与备用链接只允许 http/https，非法协议不再可点击、打开或复制；列表页角标优先读取缓存索引并在后台刷新线上索引，合并并发请求并做 10 分钟节流，有变化才清标重绘 | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口安装的是同一个脚本，由各自站点托管更新（GitHub 直链跟随 main、Greasy Fork 跟随 GF 站、脚本猫跟随脚本猫站），安装哪个入口的版本就跟随哪个入口更新；离线版只有 GitHub 直链。
