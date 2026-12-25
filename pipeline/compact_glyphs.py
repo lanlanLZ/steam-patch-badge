@@ -28,7 +28,7 @@ out = io.StringIO()
 out.write('# -*- coding: utf-8 -*-\n')
 out.write('"""自动生成，勿手改：霞鹜文楷（OFL）单字轮廓 + 字宽。\n\n')
 out.write('坐标：1000 单位 em，基线 y=0，y 轴已翻转（字形在 y<0 一侧）。\n')
-out.write('生成脚本：工作区 .dsh_tmp/build_wenkai_glyphs.py + compact_glyphs.py。\n"""\n\n')
+out.write('生成脚本：pipeline/build_wenkai_glyphs.py + pipeline/compact_glyphs.py。\n"""\n\n')
 out.write('from __future__ import annotations\n\n')
 out.write('GLYPHS = {\n')
 n = 0

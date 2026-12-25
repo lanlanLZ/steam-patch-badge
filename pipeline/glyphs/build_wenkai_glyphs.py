@@ -10,15 +10,15 @@ import io, os, struct, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extract_glyph import Font, contours_to_path
 
-FONT = os.environ.get('WENKAI_TTF') or r'D:\DeepSeekWork\游戏汉化\02_工具与依赖\字体\04_楷体\LXGWWenKai-Regular.ttf'
-if not os.path.exists(FONT):
-    sys.exit('找不到霞鹜文楷字体，请设置 WENKAI_TTF 指向 LXGWWenKai-Regular.ttf')
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-                   'pipeline', 'wenkai_glyphs.py')
+FONT = os.environ.get('WENKAI_TTF') or os.environ.get('LXGW_FONT') or ''
+if not FONT or not os.path.exists(FONT):
+    sys.exit('找不到霞鹜文楷字体，请设置 WENKAI_TTF 或 LXGW_FONT 指向 LXGWWenKai-Regular.ttf')
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+OUT = os.path.join(ROOT, 'pipeline', 'wenkai_glyphs.py')
 
 # 统计图里会出现的汉字（其余按 ASCII 覆盖）
 CJK = (
-    '补丁数据概况款游戏条收录作者实测社区标题修正语言码去两分类会重叠同一条可既是汉也含与些到反家得有没玩盖看覆试身过这里项馈动天新更每特色®—…个主人仓传余共兵制刺剪加国奇孤客导岛巫师开强怪惊承振接控搜明显最杀果演点版物狂猎王的砍示细结荒见记辑近逐野链限霸马骑魂；丝之原合噩坦士失女始岚已幻戮手曲梦歌死泰洞灵空维落镇陨'
+    '补丁数据况款游戏条收录作者实测社区标题修正语言码去两分类会重叠同一条可既是汉也含与些到反家得有没玩盖看覆试身过这里项馈动天新更每特色®—…个主人仓传余共兵制刺剪加国奇孤客导岛巫师开强怪惊承振接控搜明显最杀果演点版物狂猎王的砍示细结荒见记辑近逐野链限霸马骑魂；丝之原合噩坦士失女始岚已幻戮手曲梦歌死泰洞灵空维落镇陨万千恋花＊概下世冲击后器娜弹战末毫炮玛班理疫米经西说锤雪露鼠机黎夜少魔代军决卫守定寂岭帝时炼界皇逃静书冰司噬塔怒松汽灯爆瘟神裂议辰另备打效’侠元切利刻勒园复头威尔庄心星晶杯极漫潜石紫纪终芒英茶蛛蜘行诺谷贝赛连雄领™中双斯波简忘快武沙真遗疯谎全表部吸契存幸幽狙约血鬼怖恐法环登艾七日'
     '分发形式压缩安装包多数解压即用一般要选根目录来源排名只做索引托管在各自网盘论坛'
     '生成于脚本读不库其乐帖子百城通鲲南游夸克暂无论构度坛各管网线索自托和能化'
 )

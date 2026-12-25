@@ -11,8 +11,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 from glyph_extract import Font, contours_to_path
 
-FONT = (os.environ.get('LXGW_FONT')
-        or r'D:\DeepSeekWork\游戏汉化\02_工具与依赖\字体\04_楷体\LXGWWenKai-Regular.ttf')
+FONT = os.environ.get('LXGW_FONT') or os.environ.get('WENKAI_TTF') or ''
+if not FONT or not os.path.exists(FONT):
+    sys.exit('找不到霞鹜文楷字体，请设置 LXGW_FONT 或 WENKAI_TTF 指向 LXGWWenKai-Regular.ttf')
 OUT = os.path.join(HERE, 'wenkai_glyphs.py')
 
 # 统计图里会出现的汉字（其余按 ASCII 覆盖）
@@ -56,7 +57,7 @@ def main():
     buf = io.StringIO()
     buf.write('# -*- coding: utf-8 -*-\n')
     buf.write('"""自动生成，勿手改：霞鹜文楷（OFL）单字轮廓 + 字宽，1000 单位 em，基线 y=0（y 轴已翻转）。\n\n')
-    buf.write('生成脚本：tools/build_wenkai_glyphs.py（工作区里的一次性脚本）。\n"""\n\n')
+    buf.write('生成脚本：pipeline/build_wenkai_glyphs.py + pipeline/compact_glyphs.py。\n"""\n\n')
     buf.write('from __future__ import annotations\n\n')
     buf.write('GLYPHS = {\n')
     for ch in sorted(table):

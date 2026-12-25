@@ -3,7 +3,7 @@
 // @downloadURL  https://scriptcat.org/scripts/code/9639/9639.user.js
 // @updateURL    https://scriptcat.org/scripts/code/9639/9639.user.js
 // @namespace    steam-patch-badge
-// @version      4.4.22
+// @version      4.4.23
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -1493,14 +1493,20 @@
     sr.appendChild(wrap);
     document.documentElement.appendChild(host);
 
-    const ui = { host, sr, wrap, pill, panel, head, chip, body, foot, dot, label, caret, reload, close };
+    const onKeyClose = (e) => { if (e.key === 'Escape') toggle(false); };
+    const ui = { host, sr, wrap, pill, panel, head, chip, body, foot, dot, label, caret, reload, close, _onKeyClose: onKeyClose };
     ui.mode = 'pill';
     S.ui = ui;
 
     pill.addEventListener('click', () => toggle(!(S.ui && S.ui.panel.classList.contains('open'))));
     close.addEventListener('click', () => toggle(false));
-    reload.addEventListener('click', (e) => { e.stopPropagation(); render(); });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggle(false); }, true);
+    reload.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!S.appid) return;
+      if (S.games[S.appid] || S.slim[S.appid]) refreshDetail(S.appid);
+      else indexLookup(S.appid, true);
+    });
+    document.addEventListener('keydown', onKeyClose, true);
     return ui;
   }
 
@@ -1698,7 +1704,7 @@
       const mm = myMismatch(S.appid, p);
       if (mm) cm.appendChild(mm);
       meta.appendChild(cm);
-    } else if (p.mark) {
+    } else if (p.mark && (p.mark.dl || p.mark.post)) {
       const cm = newEl('span', {
         class: 'mark ' + markClass(p.mark.dl),
         text: ' · ' + markPrefix(p.mark.dl) + markText(p.mark),
@@ -1764,6 +1770,7 @@
   function paintSide(name, lang, r18, other) {
     const ui = S.ui;
     if (!ui || ui.mode !== 'side') return;
+    lang = lang || []; r18 = r18 || []; other = other || [];
 
     const total = lang.length + r18.length + other.length;
     const hasMain = lang.length > 0 || other.length > 0;
@@ -1801,7 +1808,7 @@
     r1.appendChild(newEl('span', { class: 'src', text: dataLines(), title: dataDetail() }));
     r1.appendChild(newEl('span', { class: 'sp' }));
     const rf = newEl('button', { class: 'ftswitch', text: '刷新', title: '重新读取补丁数据' });
-    rf.addEventListener('click', (e) => { e.stopPropagation(); render(); });
+    rf.addEventListener('click', (e) => { e.stopPropagation(); refreshDetail(S.appid); });
     r1.appendChild(rf);
     r1.appendChild(mk(DIGEST, '汇总帖'));
     const r2 = newEl('div', { class: 'ft' });
@@ -1819,6 +1826,7 @@
     S.ui.panel.classList.toggle('open', open);
     S.ui.caret.textContent = open ? '▾' : '▴';
     if (open) {
+      gmSet('spb:seen', true);
       try { sessionStorage.setItem('spb:seen', '1'); } catch (e) { /* ignore */ }
     }
   }
@@ -1869,7 +1877,7 @@
     if (!entry && !slimEntry) {
       // 内置索引可能比线上旧：先问一次在线索引，再决定是不是真的没收录
       indexLookup(id);
-      if (S.ui && S.ui.mode === 'side') { paintSide(pageName || `APPID ${id}`, [], []); return; }
+      if (S.ui && S.ui.mode === 'side') { paintSide(pageName || `APPID ${id}`, [], [], []); return; }
       setPill('none', '补丁 · 未收录');
       setChip('未收录', 'none');
       toggleR18Tag(false);
@@ -1897,6 +1905,23 @@
     const other = list.filter((p) => p.cat !== 'language' && p.cat !== 'r18');
     const countAll = lang.length + r18.length + other.length;
 
+    if (entry._err || entry._miss) {
+      const why = entry._err ? '网络或数据源暂时不通' : '数据源里还没有这条记录';
+      if (S.ui && S.ui.mode === 'side') { paintSideError(name, why, !!entry._miss); return; }
+      if (!S.ui) return;
+      toggleR18Tag(false);
+      toggleOtherTag(false);
+      if (entry._err) {
+        setPill('none', '补丁 · 读取失败');
+        setChip('读取失败', 'none');
+      } else {
+        setPill('none', '补丁 · 数据未同步');
+        setChip('未同步', 'none');
+      }
+      renderError(id, name, why);
+      return;
+    }
+
     if (S.ui && S.ui.mode === 'side') { paintSide(name, lang, r18, other); return; }
     if (!S.ui) return;
 
@@ -1910,20 +1935,6 @@
       toggleOtherTag(false);
       setPill('r18', `仅 R18 补丁 ${r18.length}`);
       setChip(`${r18.length} 条 R18`, 'r18');
-    } else if (entry._err) {
-      toggleR18Tag(false);
-      toggleOtherTag(false);
-      setPill('none', '补丁 · 读取失败');
-      setChip('读取失败', 'none');
-      renderError(id, name, '网络或数据源暂时不通');
-      return;
-    } else if (entry._miss) {
-      toggleR18Tag(false);
-      toggleOtherTag(false);
-      setPill('none', '补丁 · 数据未同步');
-      setChip('未同步', 'none');
-      renderError(id, name, '数据源里还没有这条记录');
-      return;
     } else {
       toggleR18Tag(false);
       toggleOtherTag(false);
@@ -1949,7 +1960,7 @@
       r1.appendChild(newEl('span', { class: 'src', text: dataLines(), title: dataDetail() }));
       r1.appendChild(newEl('span', { class: 'sp' }));
       const btn = newEl('button', { class: 'ftswitch', text: '刷新', title: '重新读取详情' });
-      btn.addEventListener('click', (e) => { e.stopPropagation(); S.games[S.appid] = null; S.retry = S.retry || {}; S.retry[S.appid] = 0; ensureDetailFlow(S.appid, true); });
+      btn.addEventListener('click', (e) => { e.stopPropagation(); refreshDetail(S.appid); });
       r1.appendChild(btn);
       ui.foot.appendChild(r1);
       applySideState();
@@ -1965,12 +1976,57 @@
     renderFoot();
   }
 
+  function paintSideError(name, why, isMiss) {
+    const ui = S.ui;
+    if (!ui || ui.mode !== 'side') return;
+    ui.chip.textContent = isMiss ? '未同步' : '读取失败';
+    ui.chip.className = 'chip none';
+    toggleR18Tag(false);
+    toggleOtherTag(false);
+    clear(ui.body);
+    ui.body.appendChild(newEl('div', { class: 'empty', text: `《${name}》的补丁详情暂时读不到：${why}。` }));
+    const row = newEl('div', { class: 'empty' });
+    const btn = newEl('button', { class: 'ftswitch', text: '重试' });
+    btn.addEventListener('click', (e) => { e.stopPropagation(); refreshDetail(S.appid); });
+    row.appendChild(btn);
+    ui.body.appendChild(row);
+    clear(ui.foot);
+    const r1 = newEl('div', { class: 'ft' });
+    r1.appendChild(newEl('span', { class: 'src', text: dataLines(), title: dataDetail() }));
+    r1.appendChild(newEl('span', { class: 'sp' }));
+    r1.appendChild(newEl('a', { href: DIGEST, target: '_blank', rel: 'noopener noreferrer', text: '汇总帖' }));
+    const r2 = newEl('div', { class: 'ft' });
+    const sw = newEl('button', { class: 'ftswitch', text: '角标样式', title: '切回右下角角标' });
+    sw.addEventListener('click', (e) => { e.stopPropagation(); setStyle('pill'); });
+    r2.appendChild(newEl('span', { class: 'sp' }));
+    r2.appendChild(sw);
+    ui.foot.append(r1, r2);
+    applySideState();
+  }
+
+  function refreshDetail(id) {
+    if (!id) return;
+    S.retry = S.retry || {};
+    S.retry[id] = 0;
+    if (S.retryTimers && S.retryTimers[id]) {
+      clearTimeout(S.retryTimers[id]);
+      delete S.retryTimers[id];
+    }
+    if (S.slim && S.slim[id]) {
+      delete S.games[id];
+      ensureDetailFlow(id, true);
+      if (id === S.appid && S.ready) render();
+    } else {
+      indexLookup(id, true);
+    }
+  }
+
   function ensureDetailFlow(id, force) {
     if (!id) return;
     if (S.loading && S.loading[id] && !force) return;
     S.loading = S.loading || {};
     S.loading[id] = true;
-    ensureDetail(id).then((res) => {
+    ensureDetail(id, !!force).then((res) => {
       S.loading[id] = false;
       if (!res || !res.rows) {
         // 数据源可能还没同步（CDN 旧桶）：先自动重试，仍没有再明说「未同步」
@@ -1982,6 +2038,7 @@
         return;
       }
       S.retry = S.retry || {}; S.retry[id] = 0;
+      if (S.retryTimers && S.retryTimers[id]) { clearTimeout(S.retryTimers[id]); delete S.retryTimers[id]; }
       const name = (S.games[id] && S.games[id].n) || (S.slim[id] && S.slim[id][0]) || pageTitle() || `APPID ${id}`;
       S.games[id] = { n: name, p: toRows(res.rows) };
       S.src = res.source;
@@ -2002,7 +2059,10 @@
     const n = S.retry[id] || 0;
     if (n >= 2) return false;
     S.retry[id] = n + 1;
-    setTimeout(() => {
+    S.retryTimers = S.retryTimers || {};
+    if (S.retryTimers[id]) clearTimeout(S.retryTimers[id]);
+    S.retryTimers[id] = setTimeout(() => {
+      delete S.retryTimers[id];
       if (id !== S.appid || !S.ready) return;
       delete S.games[id];
       render();
@@ -2016,16 +2076,40 @@
     if (id === S.appid && S.ready) render();
   }
 
-  // 内置索引里没有这款游戏：强制拉一次在线索引再试（新入库的游戏不必等脚本更新）
-  function indexLookup(id) {
-    S.lookup = S.lookup || {};
-    if (S.lookup[id]) return;
-    S.lookup[id] = true;
-    refreshIndex(true).then((rec) => {
-      const games = rec && rec.data && rec.data.games;
-      if (games && typeof games === 'object') {
-        Object.keys(games).forEach((k) => { S.slim[k] = games[k]; });
-      }
+  let indexLookupPromise = null;
+  const INDEX_LOOKUP_AT = 'spb:d:idxLookupAt';
+  const INDEX_LOOKUP_TTL = 10 * 60 * 1000;
+
+  function mergeIndexSlim(rec) {
+    const games = rec && rec.data && rec.data.games;
+    if (games && typeof games === 'object') {
+      Object.keys(games).forEach((k) => { S.slim[k] = games[k]; });
+      return true;
+    }
+    return false;
+  }
+
+  // 内置索引里没有这款游戏：拉在线索引再试（新入库的游戏不必等脚本更新）。
+  // 同一时间只发一个请求；非手动刷新时 10 分钟内不重复强制拉取。
+  function indexLookup(id, force) {
+    if (!id) return;
+    const now = Date.now();
+    if (!indexLookupPromise) {
+      const last = Number(gmGet(INDEX_LOOKUP_AT, 0)) || 0;
+      if (!force && last && now - last < INDEX_LOOKUP_TTL) return;
+      const startedAt = now;
+      const req = refreshIndex(true);
+      indexLookupPromise = req;
+      req.then((rec) => {
+        if (mergeIndexSlim(rec) && rec.ts >= startedAt) {
+          try { gmSet(INDEX_LOOKUP_AT, Date.now()); } catch (e) {}
+        }
+      }).catch(() => {}).finally(() => {
+        if (indexLookupPromise === req) indexLookupPromise = null;
+      });
+    }
+    indexLookupPromise.then((rec) => {
+      mergeIndexSlim(rec);
       if (id === S.appid && S.ready && (S.games[id] || S.slim[id])) render();
     }).catch(() => {});
   }
@@ -2046,9 +2130,8 @@
     return '';   // 只存了标题修正，没有「能不能打开」的结论
   }
   function cmKind(cm) {
-    if (!cm) return '';
-    if (cm.dl === 'broken') return 'broken';
-    return cm.dl === 'bak' ? 'bak' : (cm.dl === 'alt' ? 'alt' : (cm.dl === 'ok' ? 'ok' : 'dead'));
+    if (!cm || !cm.dl) return '';
+    return ['broken', 'bak', 'alt', 'ok', 'dead'].includes(cm.dl) ? cm.dl : '';
   }
   const SUB_KEY = 'spb:ov-sub';
   function subAll() { return gmGet(SUB_KEY, {}) || {}; }
@@ -2144,6 +2227,7 @@
         : '试过这个下载页？点一下「可打开」，再点「打不开」；有备用链接能打开的点「备用可用」，原帖里另有链接的点「原帖有另链」，下载正常但补丁装了没用的点「补丁失效」',
     });
     el.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
       const cur = markKind(ovGet(key));
       const keep = (ovGet(key) || {}).t ? { t: (ovGet(key) || {}).t } : {};
@@ -2169,10 +2253,14 @@
       style: 'cursor:pointer;font-weight:700;margin-left:1px;color:#ffcb3d',
     });
     q.addEventListener('click', (e) => {
+      e.preventDefault();
       e.stopPropagation();
       const m = p && p.mark;
       const wantOk = !(m && (m.dl === 'ok' || m.dl === 'bak'));
-      ovSet(ovKey(id, p), { ok: wantOk ? 1 : 0, ts: Date.now() });
+      const prev = ovGet(ovKey(id, p)) || {};
+      const next = { ok: wantOk ? 1 : 0, ts: Date.now() };
+      if (prev.t) next.t = prev.t;
+      ovSet(ovKey(id, p), next);
       const chip = markChip(id, p);
       q.replaceWith(chip);
       toast('已记下你的结论：' + (wantOk ? '可打开' : '打不开') + '（点一下可切换）。提交纠错用菜单「复制我的实测结果」');
@@ -2185,10 +2273,12 @@
     const mine = ovGet(ovKey(id, p));
     const cm = p && p.mark;
     if (!mine || !cm) return null;
-    if (markKind(mine) === cmKind(cm)) return null;
+    const mk = markKind(mine);
+    const ck = cmKind(cm);
+    if (!mk || !ck || mk === ck || !CHIP[mk]) return null;
     return newEl('span', {
       class: 'warn',
-      text: '（你的结论：' + CHIP[markKind(mine)].name + '）',
+      text: '（你的结论：' + CHIP[mk].name + '）',
       title: '和社区实测不一致。提交纠错用菜单「复制我的实测结果」',
     });
   }
@@ -2366,10 +2456,7 @@
     const btn = newEl('button', { class: 'ftswitch', text: '重试' });
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
-      S.games[id] = null;
-      S.retry = S.retry || {};
-      S.retry[id] = 0;
-      render();
+      refreshDetail(id);
     });
     row.appendChild(btn);
     ui.body.appendChild(row);
@@ -2450,7 +2537,7 @@
     row.appendChild(newEl('div', { class: 'src', title: dataDetail(), text: dataLines() }));
     row.appendChild(newEl('div', { class: 'spacer' }));
     const rf = newEl('button', { class: 'ftswitch', text: '刷新', title: '重新读取补丁详情' });
-    rf.addEventListener('click', (e) => { e.stopPropagation(); S.games[S.appid] = null; S.retry = S.retry || {}; S.retry[S.appid] = 0; ensureDetailFlow(S.appid, true); });
+    rf.addEventListener('click', (e) => { e.stopPropagation(); refreshDetail(S.appid); });
     row.appendChild(rf);
     const sw = newEl('button', { class: 'ftswitch', text: '侧栏样式', title: '切换成 Steam 右栏信息块样式' });
     sw.addEventListener('click', () => setStyle('side'));
@@ -2552,7 +2639,6 @@
       if (big && (big.getAttribute('href') || '').indexOf('/app/' + id + '/') >= 0) box = big;
     }
     if (!box || box.querySelector('.spb-mark') || box.closest('#spb-root')) return;
-    if (anchor.closest('[data-spb-done]')) return;
     // 只在「宽扁整行」布局下把标记挪到左侧封面小图；大图卡片保持整卡，避免挂到 hover 时会被替换的图层上
     const rowCap = anchor.querySelector('.search_capsule');
     if (rowCap) {
@@ -2578,6 +2664,7 @@
         }
       }
     }
+    if (box.hasAttribute('data-spb-done') || box.querySelector('.spb-mark')) return;
     const boxRect0 = box.getBoundingClientRect();
     if (boxRect0.width < 40 || boxRect0.height < 40) return;
     if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
@@ -2664,7 +2751,7 @@
     if (S.markStyle !== 'bar') inner.appendChild(newEl('span', { class: 'num', text: label }));
     else inner.appendChild(newEl('span', { class: 'num', text: (cn ? `有汉化 · ${total} 条补丁` : (r18 ? `仅 R18 · ${r18} 条` : `其他 · ${other} 条`)) }));
     a.appendChild(inner);
-    try { (box.parentElement || box).setAttribute('data-spb-done', id); } catch (e) {}
+    try { box.setAttribute('data-spb-done', id); } catch (e) {}
     if (!a.style) { /* noop */ }
     const cs = window.getComputedStyle(box);
     if (cs.position === 'static') box.style.position = 'relative';
@@ -2775,7 +2862,12 @@
       + '</div>';
     document.documentElement.appendChild(host);
 
-    const close = () => { try { host.remove(); } catch (e) {} stUi = null; };
+    const onKeyClose = (e) => { if (e.key === 'Escape') close(); };
+    const close = () => {
+      try { document.removeEventListener('keydown', onKeyClose, true); } catch (e) {}
+      try { host.remove(); } catch (e) {}
+      stUi = null;
+    };
     const refresh = () => {
       root.querySelectorAll('[data-style]').forEach((b) => b.classList.toggle('on', b.dataset.style === S.style));
       root.querySelectorAll('[data-mark]').forEach((b) => b.classList.toggle('on', b.dataset.mark === (S.markStyle || 'chip')));
@@ -2783,7 +2875,7 @@
     root.querySelector('.veil').addEventListener('click', close);
     root.querySelector('.x').addEventListener('click', close);
     root.querySelector('.ok').addEventListener('click', close);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); }, true);
+    document.addEventListener('keydown', onKeyClose, true);
     root.querySelectorAll('[data-style]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.style !== S.style) setStyle(b.dataset.style);
       refresh();
@@ -2814,6 +2906,9 @@
 
   /* =========================== 生命周期 =========================== */
   function detach() {
+    if (S.ui && S.ui._onKeyClose) {
+      try { document.removeEventListener('keydown', S.ui._onKeyClose, true); } catch (e) {}
+    }
     const old = document.getElementById('spb-root');
     if (old) old.remove();
     S.ui = null;
@@ -2836,6 +2931,7 @@
     } catch (e) {
       console.warn('[汉化角标] 索引解析失败', e);
     }
+    if (appid() !== id) return;
     S.meta = payload.meta || {};
     S.slim = payload.slim || {};
     if (!Object.keys(S.slim).length) return; // 没有索引就不打扰
@@ -2847,6 +2943,7 @@
     // 后台拉一次线上索引：补上内置索引之后新入库的游戏（不阻塞首屏）
     refreshIndex().then((rec) => {
       if (!rec || !rec.data) return;
+      if (S.appid !== id || !S.ready) return;
       const games = rec.data.games;
       if (games && typeof games === 'object') {
         Object.keys(games).forEach((k) => { S.slim[k] = games[k]; });
@@ -2856,8 +2953,11 @@
       if (S.ready) render();
     }).catch(() => {});
 
-    let seen = false;
-    try { seen = sessionStorage.getItem('spb:seen') === '1'; } catch (e) { /* ignore */ }
+    let seen = !!gmGet('spb:seen', false);
+    if (!seen) {
+      try { seen = sessionStorage.getItem('spb:seen') === '1'; } catch (e) { /* ignore */ }
+      if (seen) gmSet('spb:seen', true);
+    }
     if (!seen && S.ui && S.ui.pill && S.ui.pill.classList.contains('ok')) toggle(true);
   }
 
@@ -2992,12 +3092,13 @@
           if (rec && rec.data && rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
           render(); toast('已刷新补丁数据');
         }).catch(() => toast('刷新失败：网络或数据源不可用'));
-        if (S.appid) ensureDetailFlow(S.appid, true);
+        if (S.appid && S.slim && S.slim[S.appid]) ensureDetailFlow(S.appid, true);
       }));
       GM_registerMenuCommand('清除数据缓存', needPage(() => {
         try {
           for (let i = 0; i < 256; i++) gmSet('spb:d:b' + i, null);
           gmSet(CACHE_INDEX, null); gmSet(CACHE_META, null);
+          gmSet('spb:d:idxLookupAt', null);
         } catch (e) {}
         S.games = {}; S.src = null; render();
         toast('已清除缓存，下拉详情会重新读取');

@@ -185,7 +185,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.4.22（联网版）** | 2026-12-21 | 新增「已过时」标注并默认折叠：官中已出、只适用于旧版的补丁（如七日杀 10 条）保留可打开统计，卡片标「✓ 社区实测（已过时）」，折叠框里单列「过时 N 条」；数据 1.2.9 · 2813 款 / 4495 条（r35）；**约 192 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
+| **4.4.23（联网版）** | 2026-12-24 | 修复侧栏未收录游戏崩溃和本地标题修正与社区标记冲突崩溃；侧栏读取失败/未同步现在会提示并可重试；刷新/重试强制拉取最新详情，未收录索引查询合并并 10 分钟节流；自动展开改为跨标签页记住；修正侧栏「？」误跳转与清空标题、列表标记跨卡片串扰、Esc 监听重复挂载；数据 1.2.9 · 2813 款 / 4495 条（r35）；**约 196 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口安装的是同一个脚本，由各自站点托管更新（GitHub 直链跟随 main、Greasy Fork 跟随 GF 站、脚本猫跟随脚本猫站），安装哪个入口的版本就跟随哪个入口更新；离线版只有 GitHub 直链。
