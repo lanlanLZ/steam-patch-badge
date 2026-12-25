@@ -1232,6 +1232,72 @@
       "checked_at": "2026-12-21",
       "origin": "issue",
       "issue": 51
+    },
+    "105600|http://page93.ctfile.com/fs/O8I161313666": {
+      "dl": "dead",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "105600|http://page93.ctfile.com/fs/R0M152561808": {
+      "dl": "dead",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "105600|http://page93.ctfile.com/fs/dWX161839020": {
+      "dl": "dead",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "105600|http://pan.baidu.com/share/link?shareid=2753693403&uk=3476054007": {
+      "dl": "ok",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "105600|https://keylol.com/t137694-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "105600|https://page93.ctfile.com/fs/2014893-199696769": {
+      "dl": "dead",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "105600|https://pan.baidu.com/s/1dktDE7ppa3s7TLYDRAZtwA": {
+      "dl": "ok",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "105600|https://pan.baidu.com/s/1iBOs35KPEzt3IyaUW8EsKg": {
+      "dl": "ok",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "105600|https://pan.baidu.com/s/1jDuyaEK2E3JVNfiRKdRn1A": {
+      "dl": "ok",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "105600|https://patch1.ventacorius.com/2015/ALI213-Terraria.v1.3.0.8.Player.CHT.PATCH.V1.0RC3.rar": {
+      "dl": "ok",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
+    },
+    "1615100|https://keylol.com/t1042375-1-1": {
+      "dl": "ok",
+      "checked_at": "2026-12-25",
+      "origin": "issue",
+      "issue": 53
     }
   },
   "note": "社区浮层。marks 给上游已有的补丁标实测/改标题，adds 收上游还没有的新补丁；构建时先读 SteamPatchLibrary 的原始数据，再并 adds、盖 marks，上游更新不会动这个文件。",
