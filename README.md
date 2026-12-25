@@ -56,7 +56,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 
 面板右上角可以收起为一行「补丁信息 + 条数」，下次打开时仍保持收起状态。
 
-底栏那行 `数据 1.2.9 · r35 · Pages` 标示补丁库版本、修订号和来源；鼠标悬停其上可查看打包时间和校验码。
+底栏那行 `数据 1.2.9 · r35 · Pages` 标示补丁库版本、修订号和来源；鼠标悬停其上可查看打包时间。
 
 首次安装后，遇到的第一个有补丁的游戏会让面板自动弹出一次；之后只保留角标。
 
@@ -96,7 +96,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 | 右上丝带 | 45° 斜跨右上角，像 Steam 自带的活动条 |
 | 关闭 | 列表页不显示 |
 
-小图（搜索行、缩略图）会自动缩小一号；短边不足 60px 的封面不显示。
+小图（搜索行、缩略图）会自动缩小一号；短边不足 40px 的封面不显示（丝带模式下短边不足 60px 时进一步使用紧凑样式）。
 
 ## 📦 安装
 
@@ -185,7 +185,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.4.23（联网版）** | 2026-12-24 | 修复侧栏未收录游戏崩溃和本地标题修正与社区标记冲突崩溃；侧栏读取失败/未同步现在会提示并可重试；刷新/重试强制拉取最新详情，未收录索引查询合并并 10 分钟节流；自动展开改为跨标签页记住；修正侧栏「？」误跳转与清空标题、列表标记跨卡片串扰、Esc 监听重复挂载；数据 1.2.9 · 2813 款 / 4495 条（r35）；**约 196 KB** | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
+| **4.4.24（联网版）** | 2026-12-25 | 修复封面标记误选扩展小图、hash 跳转误重建面板、旧浏览器 gzip 索引解码失败、详情桶旧条目残留、orphan 导出中断、R18/其他分组默认展开和侧栏未实测缺少快捷标记等问题；统一线上与内嵌索引归一化，底栏只显示真实数据元信息，清理未用连接声明与重复正则 | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口安装的是同一个脚本，由各自站点托管更新（GitHub 直链跟随 main、Greasy Fork 跟随 GF 站、脚本猫跟随脚本猫站），安装哪个入口的版本就跟随哪个入口更新；离线版只有 GitHub 直链。

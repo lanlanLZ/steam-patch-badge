@@ -3,7 +3,7 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.4.23
+// @version      4.4.24
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -21,7 +21,6 @@
 // @connect      lanlanLZ.github.io
 // @connect      raw.githubusercontent.com
 // @connect      cdn.jsdelivr.net
-// @connect      ghproxy.net
 // @grant        GM_registerMenuCommand
 // @noframes
 // ==/UserScript==
@@ -975,6 +974,33 @@
     catch (e) { /* 配额满了就放弃缓存 */ }
   }
 
+  // 把线上 index.json（顶层 rev/counts，games 为 {n,c,r} 对象）和
+  // 内嵌 slim（meta + games 为 [n,c,r,other] 数组）统一成内部形状。
+  // 线上索引没有 other 分类计数，占位为 0；详情加载后会按实际补丁列表重算。
+  function normalizeIndexData(data) {
+    const d = (data && typeof data === 'object') ? data : {};
+    const meta = Object.assign({}, (d.meta && typeof d.meta === 'object') ? d.meta : {});
+    ['upstream', 'built', 'rev', 'schema'].forEach((k) => {
+      if (d[k] !== undefined) meta[k] = d[k];
+    });
+    const counts = (d.counts && typeof d.counts === 'object') ? d.counts : null;
+    if (counts) {
+      if (counts.games !== undefined) meta.games = counts.games;
+      if (counts.patches !== undefined) meta.patches = counts.patches;
+    }
+    const slim = {};
+    const games = (d.games && typeof d.games === 'object') ? d.games : {};
+    Object.keys(games).forEach((k) => {
+      const v = games[k];
+      if (Array.isArray(v)) {
+        if (v.length >= 2) slim[k] = [String(v[0] || ''), Number(v[1]) || 0, Number(v[2]) || 0, Number(v[3]) || 0];
+      } else if (v && typeof v === 'object') {
+        slim[k] = [String(v.n || ''), Number(v.c) || 0, Number(v.r) || 0, Number(v.o) || 0];
+      }
+    });
+    return { meta, slim };
+  }
+
   async function loadSlim() {
     if (!INDEX_B64 || INDEX_B64.length < 100) return { meta: {}, slim: {} };
     let text;
@@ -983,10 +1009,12 @@
       const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
       text = await new Response(stream).text();
     } else {
-      text = decodeURIComponent(escape(atob(INDEX_B64)));
+      // 旧浏览器没有 DecompressionStream：不能解压 gzip 内嵌索引，改为读取在线 index.json
+      const rec = await refreshIndex(false);
+      return normalizeIndexData(rec && rec.data);
     }
     const payload = JSON.parse(text);
-    return { meta: payload.meta || {}, slim: payload.games || {} };
+    return normalizeIndexData(payload);
   }
 
   function httpGet(url, timeout) {
@@ -1051,7 +1079,8 @@
     try {
       const { text, source } = await fetchAny('g/' + bucketOf(id) + '.json' + (force ? '?t=' + Date.now() : ''));
       const data = JSON.parse(text);
-      const merged = Object.assign({}, (cached && cached.rows) || {}, data);
+      // 桶文件是该桶的完整快照，直接替换缓存，避免已从库里删除的补丁残留在旧缓存中
+      const merged = (data && typeof data === 'object') ? data : {};
       gmSet(key, { ts: Date.now(), rows: merged });
       return { rows: merged[id] || null, source, ts: Date.now() };
     } catch (e) {
@@ -1109,7 +1138,7 @@
   function pageTitle() {
     const el = document.querySelector('#appHubAppName, .apphub_AppName');
     if (el && el.textContent.trim()) return el.textContent.trim();
-    return (document.title || '').replace(/\s*(on|on)\s+Steam.*$/i, '').replace(/\s*[-–]\s*Steam.*$/i, '').trim();
+    return (document.title || '').replace(/\s+on\s+Steam.*$/i, '').replace(/\s*[-–]\s*Steam.*$/i, '').trim();
   }
 
   function hostOf(url) {
@@ -1715,11 +1744,9 @@
       if (mm) cm.appendChild(mm);
       meta.appendChild(cm);
     } else {
-      meta.appendChild(newEl('span', {
-        class: 'warn',
-        text: ' · 未实测',
-        title: '作者和社区都还没实测过这条，链接能不能用要自己试'
-      }));
+      // 没有作者/社区实测：直接显示本地标记（未标记时为「实测?」），已有标记时不再叠加「未实测」
+      meta.appendChild(newEl('span', { text: ' · ' }));
+      meta.appendChild(markChip(S.appid, p));
     }
     if (p.needsProxy) meta.appendChild(newEl('span', { text: ' · 可能需代理' }));
     a.appendChild(meta);
@@ -1836,13 +1863,13 @@
     return m.manager ? `SteamPatchLibrary v${m.manager}` : 'SteamPatchLibrary（版本未标注）';
   }
 
-  // 底栏那行：只写「基于谁、哪天的数据」，不写时分，也不写校验码
+  // 底栏那行：只写「基于谁、哪天的数据」，不写时分
   function dataLines() {
     const m = S.meta || {};
     return `数据 ${m.upstream || m.manager || '—'}${m.rev ? ' · r' + m.rev : ''}${S.src ? ' · ' + srcLabel(S.src) : ''}`;
   }
 
-  // 悬停才显示的详细版：多给一个校验码，方便对「是不是真更新了」
+  // 悬停才显示的详细版：补上构建日期，方便对「是不是真更新了」
   function dataDetail() {
     const m = S.meta || {};
     const parts = [`数据 ${m.upstream || m.manager || '—'}`];
@@ -2081,12 +2108,12 @@
   const INDEX_LOOKUP_TTL = 10 * 60 * 1000;
 
   function mergeIndexSlim(rec) {
-    const games = rec && rec.data && rec.data.games;
-    if (games && typeof games === 'object') {
-      Object.keys(games).forEach((k) => { S.slim[k] = games[k]; });
-      return true;
-    }
-    return false;
+    const idx = normalizeIndexData(rec && rec.data);
+    const keys = Object.keys(idx.slim);
+    if (!keys.length) return false;
+    keys.forEach((k) => { S.slim[k] = idx.slim[k]; });
+    S.meta = Object.assign({}, S.meta, idx.meta);
+    return true;
   }
 
   // 内置索引里没有这款游戏：拉在线索引再试（新入库的游戏不必等脚本更新）。
@@ -2430,7 +2457,6 @@
 
     if (r18.length) {
       const det = newEl('details', { class: 'r18box' });
-      det.open = true;
       const sum = newEl('summary', { text: `R18 / 去码补丁（${r18.length} 条）` });
       det.appendChild(sum);
       appendPatchList(det, r18, card);
@@ -2438,7 +2464,6 @@
     }
     if (other.length) {
       const det = newEl('details', { class: 'otherbox' });
-      det.open = true;
       const sum = newEl('summary', { text: `其他补丁（${other.length} 条）` });
       det.appendChild(sum);
       appendPatchList(det, other, card);
@@ -2639,6 +2664,7 @@
       if (big && (big.getAttribute('href') || '').indexOf('/app/' + id + '/') >= 0) box = big;
     }
     if (!box || box.querySelector('.spb-mark') || box.closest('#spb-root')) return;
+    let probe = null;
     // 只在「宽扁整行」布局下把标记挪到左侧封面小图；大图卡片保持整卡，避免挂到 hover 时会被替换的图层上
     const rowCap = anchor.querySelector('.search_capsule');
     if (rowCap) {
@@ -2647,7 +2673,7 @@
       const br0 = box.getBoundingClientRect();
       // 卡片里可能被别的扩展叠了小图：Augmented Steam 的「抢先体验」角标（120×120 的 span.es_overlay）
       // 会插在封面图之前。取面积最大、且不是扩展自带的图当封面，别拿第一张 img 当 probe。
-      let probe = null, probeArea = 0;
+      let probeArea = 0;
       anchor.querySelectorAll('img').forEach(function (im) {
         const src = im.currentSrc || im.src || '';
         if (/^(chrome|moz|safari-web)-extension:/.test(src)) return;
@@ -2757,7 +2783,7 @@
     if (cs.position === 'static') box.style.position = 'relative';
     a.addEventListener('click', (ev) => { ev.stopPropagation(); });
     // 用一层裁剪盒贴住整张卡片；卡片用 image 且足够大时贴住图片
-    const img = anchor.querySelector('img') || box.querySelector('img');
+    const img = probe || anchor.querySelector('img') || box.querySelector('img');
     const br = box.getBoundingClientRect();
     let left = 0, top = 0, w = br.width, h = br.height;
     if (img && S.markStyle !== 'ribbon') {
@@ -2944,11 +2970,9 @@
     refreshIndex().then((rec) => {
       if (!rec || !rec.data) return;
       if (S.appid !== id || !S.ready) return;
-      const games = rec.data.games;
-      if (games && typeof games === 'object') {
-        Object.keys(games).forEach((k) => { S.slim[k] = games[k]; });
-      }
-      if (rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
+      const idx = normalizeIndexData(rec.data);
+      Object.keys(idx.slim).forEach((k) => { S.slim[k] = idx.slim[k]; });
+      S.meta = Object.assign({}, S.meta, idx.meta);
       S.src = rec.source;
       if (S.ready) render();
     }).catch(() => {});
@@ -2963,11 +2987,12 @@
 
 
   // Steam 是单页应用：地址变化时重建
-  let lastHref = location.href;
+  let lastPage = location.pathname + location.search;
   function watch() {
     setInterval(() => {
-      if (location.href === lastHref) return;
-      lastHref = location.href;
+      const page = location.pathname + location.search;
+      if (page === lastPage) return;
+      lastPage = page;
       if (appid()) setTimeout(boot, 300);
       else { detach(); markScan(); }
     }, 800);
@@ -3017,7 +3042,9 @@
               .catch(() => ({ id, rows: null, fresh: false })))),
             new Promise((_, rej) => setTimeout(() => rej(new Error('deadline')), 20000)),
           ]);
-          const stale = items.filter((x) => !x.fresh).map((x) => x.id);
+          // 索引已加载时，库里没有的 appid 其 404/读取失败属于 orphan，应跳过而不是中断整次导出
+          const hasIndex = Object.keys(S.slim).length > 0;
+          const stale = items.filter((x) => !x.fresh && !(hasIndex && !S.slim[x.id])).map((x) => x.id);
           if (stale.length) {
             show('联网核对失败（' + stale.length + ' 个游戏没刷新到最新数据），这次不导出。换个网络再试，或去社区页手动填。', 4200);
             return;
@@ -3089,7 +3116,12 @@
         try { gmSet(CACHE_INDEX, null); } catch (e) {}
         S.games = {}; S.src = null;
         refreshIndex().then((rec) => {
-          if (rec && rec.data && rec.data.meta) S.meta = Object.assign({}, S.meta, rec.data.meta);
+          if (rec && rec.data) {
+            const idx = normalizeIndexData(rec.data);
+            Object.keys(idx.slim).forEach((k) => { S.slim[k] = idx.slim[k]; });
+            S.meta = Object.assign({}, S.meta, idx.meta);
+            S.src = rec.source;
+          }
           render(); toast('已刷新补丁数据');
         }).catch(() => toast('刷新失败：网络或数据源不可用'));
         if (S.appid && S.slim && S.slim[S.appid]) ensureDetailFlow(S.appid, true);
