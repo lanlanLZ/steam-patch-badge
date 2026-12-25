@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2,813 款游戏、4,495 条补丁、9 条作者实测、193 条社区实测、38 条标题修正" width="100%">
+  <img src="docs/statistics/data-stats.svg" alt="补丁数据概况：2,814 款游戏、4,497 条补丁、11 条作者实测、193 条社区实测、38 条标题修正" width="100%">
 </p>
 
 脚本只做索引，补丁不存仓库也不经本项目转发。
@@ -56,7 +56,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 
 面板右上角可以收起为一行「补丁信息 + 条数」，下次打开时仍保持收起状态。
 
-底栏那行 `数据 1.2.9 · r35 · Pages` 标示补丁库版本、修订号和来源；鼠标悬停其上可查看打包时间。
+底栏那行 `数据 1.3.0 · r36 · Pages` 标示补丁库版本、修订号和来源；鼠标悬停其上可查看打包时间。
 
 首次安装后，遇到的第一个有补丁的游戏会让面板自动弹出一次；之后只保留角标。
 
@@ -122,7 +122,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 2. raw.githubusercontent
 3. jsDelivr
 
-哪个可用就用哪个。补丁库更新后无需等待脚本更新，下次打开商店页就能读到新数据，底栏的 `数据 1.2.9 · r35` 也会随之变化。
+哪个可用就用哪个。补丁库更新后无需等待脚本更新，下次打开商店页就能读到新数据，底栏的 `数据 1.3.0 · r36` 也会随之变化。
 
 读到的是本地缓存时，底栏会显示「缓存」，后台会同时拉取新数据，拉到后就替换。索引缓存一天，详情缓存七天。如需立即强制刷新，可以使用菜单里的「刷新补丁数据」，或点击面板底栏的刷新图标。
 
@@ -185,7 +185,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.4.25（联网版）** | 2026-12-25 | 补丁主链接与备用链接只允许 http/https，非法协议不再可点击、打开或复制；列表页角标优先读取缓存索引并在后台刷新线上索引，合并并发请求并做 10 分钟节流，有变化才清标重绘 | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
+| **4.5.0（联网版）** | 2026-12-25 | 升至 4.5 线并随补丁库 1.3.0 重建索引：新增《Jeanne at the Clock Tower》与《DesperaDrops》简体中文汉化补丁（均为作者实测），更新《Cosmic Star Heroine》补丁标题与说明；数据 1.3.0（2814 款 / 4497 条，r36），作者实测 11 条、社区实测 193 条 | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口安装的是同一个脚本，由各自站点托管更新（GitHub 直链跟随 main、Greasy Fork 跟随 GF 站、脚本猫跟随脚本猫站），安装哪个入口的版本就跟随哪个入口更新；离线版只有 GitHub 直链。

@@ -4,9 +4,9 @@
 
 补丁下载页的实际可用性记录。作者自己试过的、社区反馈并被采纳的都在这里，面板上的「作者实测 / 社区实测」就是逐条对应这张表。
 
-数据来自 `data/`（补丁库 1.2.9 · r35），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
+数据来自 `data/`（补丁库 1.3.0 · r36），由 `pipeline/gen_test_records.py` 生成，不要手改；要加记录去提交实测反馈。
 
-共 98 款游戏、202 条补丁实测：作者实测 9 条，社区反馈 193 条；其中 0 条两条都在，合并成一行。
+共 100 款游戏、204 条补丁实测：作者实测 11 条，社区反馈 193 条；其中 0 条两条都在，合并成一行。
 
 统计图里的「作者实测 / 社区实测 / 标题修正」跟本表同源、同口径，数字一致。
 
@@ -219,5 +219,7 @@
 <tr><td rowspan="1" align="center">Getsuei Gakuen -kou-</td><td rowspan="1" align="center">月影学园</td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/411390/">商店页</a><br><sub>411390</sub></td><td>简体中文汉化补丁 v1.0.1</td><td align="center"><img src="docs/badges/verdict-ok-open.png" height="20" alt="可打开"><br><code>{作者实测}</code></td><td align="center"></td><td align="center"></td></tr>
 <tr><td rowspan="1" align="center">Memoirs of a Battle Brothel</td><td rowspan="1" align="center">妓院战争回忆录</td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/1177380/">商店页</a><br><sub>1177380</sub></td><td>简体中文汉化补丁（整库源码包）</td><td align="center"><img src="docs/badges/verdict-ok-open.png" height="20" alt="可打开"><br><code>{作者实测}</code></td><td align="center"></td><td align="center"></td></tr>
 <tr><td rowspan="1" align="center">CORPSE FACTORY</td><td rowspan="1" align="center">尸体工厂</td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/1414250/">商店页</a><br><sub>1414250</sub></td><td>简体中文汉化补丁 v2.0.1（修复音量与短句配音）</td><td align="center"><img src="docs/badges/verdict-ok-open.png" height="20" alt="可打开"><br><code>{作者实测}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">Jeanne at the Clock Tower</td><td rowspan="1" align="center">钟楼上的贞德</td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/1605130/">商店页</a><br><sub>1605130</sub></td><td>简体中文汉化补丁 v1.0.0（解压即用）</td><td align="center"><img src="docs/badges/verdict-ok-open.png" height="20" alt="可打开"><br><code>{作者实测}</code></td><td align="center"></td><td align="center"></td></tr>
+<tr><td rowspan="1" align="center">DesperaDrops</td><td rowspan="1" align="center"></td><td rowspan="1" align="center"><a href="https://store.steampowered.com/app/3291080/">商店页</a><br><sub>3291080</sub></td><td>简体中文汉化补丁 v1.0（解压覆盖即用）</td><td align="center"><img src="docs/badges/verdict-ok-open.png" height="20" alt="可打开"><br><code>{作者实测}</code></td><td align="center"></td><td align="center"></td></tr>
 </tbody>
 </table>

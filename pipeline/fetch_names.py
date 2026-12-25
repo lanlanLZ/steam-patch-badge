@@ -28,7 +28,8 @@ NAMES = os.path.join(DATA, 'names.json')
 CJK = re.compile(r'[\u4e00-\u9fff]')
 LATIN = re.compile(r'[A-Za-z]{2,}')
 API = 'https://store.steampowered.com/api/appdetails?appids=%s&cc=%s&l=%s&filters=basic'
-STOP_WORDS = ('汉化', '补丁', '简体', '繁体', '简中', '繁中', '官中', '中文', '官方', '移植', '修正', '汉化组')
+STOP_WORDS = ('汉化', '补丁', '简体', '繁体', '简中', '繁中', '官中', '中文', '官方', '移植', '修正', '汉化组',
+              '解压', '覆盖', '即用')
 
 # Steam 简中、补丁库名字、补丁标题里都没有中文名，但公开中文叫法能对上的，人工核对后放这里。
 # （真人快打X：Steam 社区评测；幽港迷城：Steam 鉴赏家；遗忘之沙：波斯王子系列通行译名；全面混沌：3DM 新闻）
