@@ -185,7 +185,7 @@ Tampermonkey 只在安装时取一次图标。更新后如果列表中仍显示�
 
 | 版本 | 日期 | 说明 | 安装 |
 | --- | --- | --- | --- |
-| **4.5.1（联网版）** | 2026-12-31 | 随补丁库 1.3.2 重建索引：新增 33 款游戏，另有 7 款已收录游戏补充或更新补丁；《月英学园》作者实测补丁升至 v1.0.3；同步 issue #53 社区实测反馈；数据 1.3.2（2847 款 / 4537 条，r38），作者实测 11 条、社区实测 204 条，共 215 行 | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
+| **4.5.2（联网版）** | 2026-12-31 | 修复侧栏样式在原声音轨等页面被改回角标且无法恢复的问题：原声页也能显示侧栏，页面没有可用右栏时只临时退回角标，不再覆盖已保存的侧栏偏好。数据仍为 1.3.2（2847 款 / 4537 条，r38） | [GitHub 直链](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js) · [Greasy Fork](https://greasyfork.org/zh-CN/scripts/610651) · [ScriptCat 脚本猫](https://scriptcat.org/zh-CN/script-show-page/9639) |
 | **3.6.0（离线版）** | 2026-12-12 | 纯数据版：补丁库全量内嵌（约 621 KB），1.2.8（2793 款 / 4460 条）；断网也能查，没有社区实测标记，只有补丁库自带的作者实测 | [安装](https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/offline/steam-patch-badge.user.js) |
 
 联网版三个入口安装的是同一个脚本，由各自站点托管更新（GitHub 直链跟随 main、Greasy Fork 跟随 GF 站、脚本猫跟随脚本猫站），安装哪个入口的版本就跟随哪个入口更新；离线版只有 GitHub 直链。

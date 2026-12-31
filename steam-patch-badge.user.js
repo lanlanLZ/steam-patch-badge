@@ -3,7 +3,7 @@
 // @downloadURL  https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @updateURL    https://raw.githubusercontent.com/lanlanLZ/steam-patch-badge/main/steam-patch-badge.user.js
 // @namespace    steam-patch-badge
-// @version      4.5.1
+// @version      4.5.2
 // @description  在 Steam 商店页显示这款游戏有没有汉化补丁、去哪下载；索引内嵌，补丁详情在线读取（可缓存、可手动刷新），数据来自 SteamPatchLibrary
 // @description:en  Show whether a Steam game has a Chinese translation patch, with download links. Compact index bundled; patch details fetched online with cache.
 // @author       L.Z.
@@ -39,7 +39,7 @@
    */
   const INDEX_B64 = 'H4sIAAAAAAACCpS9WVccSZYu+le88qGruyvJJOYI7lMwCEgxNYGkyjrrPLjABd4KwukYpCT73lwMYhIzAjGLQQyamCQkZlirzj8p'
     + 'hbl7POVfOHvbEGEWKOucW6VFSri5ubn5tj1+e+///q7TSOvflf33d5muVDpp6J3flX3n+cH3g/e7779LGk++K/OFv//uYcaMp+GC'
-    + 't9QbLPF4S3yeFq+nzBMs83v+UhouKy2Fwe16p5H6rswb9oe+/65LT7d24D/9AR/8M64n2jN6u4GzlZbCxJ7wd2Uhn///y9/23995'
+    + 't9QbLPF4S3yeFq+nzBco84X+UhouKy2Fwe16p5H6rswb9oe+/65LT7d24D/9AR/8M64n2jN6u4GzlZbCxJ7wd2Uhn///y9/23995'
     + 'SksDPpip7H9819JhaD/prY8fWr9oTXoy3Q0/Wx9/973n+9LvS//n9zg04g/QobnVGXth+3/Nk+0rsj3kLJ9mL4+dpWfZ0xF3d8bu'
     + 'HXWGj7773ot3ivuC9L4aIx63vteqLavtYbeBU4shntIgW0VuaMIdOcieTjhLQ2T7E/zF/txrf37njL3Pno2Sm/7vvvflF+Tx+CL0'
     + 'rjumEW/TrEdaddxKdpdpVZ1dZhLeEBZRGBvx07Fk8KPzrheWaz+bJDfzyio8ETafs/3K7pmBB9rz29rvV6/I1oq7f+O8vSHD52Tg'
@@ -828,7 +828,7 @@
     + '41hsFlTb8Sh3ElncbST0k8akKTQVrqQyGcpZt3dZCYVOA9rAvi0aZbbz4JHzaQQDQ2BRJqfBAmDi5M0sDpF7r5yPK7hesQh2QJyt'
     + 'hwTPCH51lP04dh+euOufSqvPiUplgqKEd/O5R/ncDIrXjUwTQRg4MGVRQtgYRJEGnYVjnuAWgIp/8qPrGOvDPryXHzmmKK1yXjRg'
     + 'YuGm0F0EgzEx68zIDpwp1viBeNpK+DQIfleZPB8T60cKEZKF7IxT0DbktzFw/xa58NNXZ3vgP41Nor/+9mXNldeB+4RMFv+QY17i'
-    + 'df7zP/8fzvKon1kGAgA=';
+    + 'df7zP/8fSNjTylkGAgA=';
 
   // 数据源：按顺序尝试，第一个成功就用（单个源 6 秒超时）
   const DATA_SOURCES = [
@@ -896,7 +896,8 @@
 
   function setStyle(next) {
     next = next === 'side' ? 'side' : 'pill';
-    if (next === S.style) return;
+    // 右栏不可用时只会临时显示角标；样式偏好仍是 side，允许再次点击重试
+    if (next === S.style && S.ui && S.ui.mode === next) return;
     S.style = next;
     saveStyle(next);
     detach();
@@ -1505,11 +1506,8 @@
 
   /* =========================== UI =========================== */
   function build() {
-    if (S.style === 'side') {
-      if (buildSide()) return;
-      S.style = 'pill';
-      saveStyle('pill');
-    }
+    // 侧栏不可用只在本页临时退回角标，不改写用户保存的样式偏好
+    if (S.style === 'side' && buildSide()) return;
     const host = document.createElement('div');
     host.id = 'spb-root';
     const sr = host.attachShadow({ mode: 'open' });
@@ -1602,8 +1600,29 @@
     const blocks = Array.from(col.children);
     for (const el of blocks) {
       if (el.id === 'spb-root') continue;
-      const t = (el.textContent || '').slice(0, 80);
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
       if (RIGHT_ANCHOR_RE.test(t)) return el;
+    }
+    return null;
+  }
+
+  function isShown(el) {
+    if (!el || !el.getBoundingClientRect) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  // 原声音轨等页面没有语言块和在线人数块，退到右栏里可见的游戏信息块
+  function findMetaAnchor() {
+    const cols = Array.from(document.querySelectorAll('.rightcol'));
+    const preferred = cols.filter((c) => c.classList.contains('game_meta_data'));
+    const rest = cols.filter((c) => !c.classList.contains('game_meta_data'));
+    for (const col of preferred.concat(rest)) {
+      if (!isShown(col)) continue;
+      for (const el of Array.from(col.querySelectorAll('.block'))) {
+        if (el.closest('#spb-root') || el.querySelector('#spb-root')) continue;
+        if (isShown(el) && (el.textContent || '').trim()) return el;
+      }
     }
     return null;
   }
@@ -1612,11 +1631,15 @@
     const lang = findLanguageAnchor();
     let anchor = lang;
     if (!anchor) {
-      const rc = document.querySelector('.rightcol');
-      if (rc) anchor = findRightColumnAnchor(rc) || null;
+      for (const rc of Array.from(document.querySelectorAll('.rightcol'))) {
+        if (!isShown(rc)) continue;
+        anchor = findRightColumnAnchor(rc);
+        if (anchor) break;
+      }
     }
+    if (!anchor) anchor = findMetaAnchor();
     if (!anchor) {
-      try { console.warn('[SPB] 未找到语言信息块，侧栏样式退回角标'); } catch (e) { /* ignore */ }
+      try { console.warn('[SPB] 当前页面没有可用的右侧信息栏，侧栏样式暂以角标显示'); } catch (e) { /* ignore */ }
       return false;
     }
 
@@ -2993,7 +3016,7 @@
     root.querySelector('.ok').addEventListener('click', close);
     document.addEventListener('keydown', onKeyClose, true);
     root.querySelectorAll('[data-style]').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.style !== S.style) setStyle(b.dataset.style);
+      setStyle(b.dataset.style);
       refresh();
     }));
     root.querySelectorAll('[data-mark]').forEach((b) => b.addEventListener('click', () => {

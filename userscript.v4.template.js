@@ -103,7 +103,8 @@
 
   function setStyle(next) {
     next = next === 'side' ? 'side' : 'pill';
-    if (next === S.style) return;
+    // 右栏不可用时只会临时显示角标；样式偏好仍是 side，允许再次点击重试
+    if (next === S.style && S.ui && S.ui.mode === next) return;
     S.style = next;
     saveStyle(next);
     detach();
@@ -712,11 +713,8 @@
 
   /* =========================== UI =========================== */
   function build() {
-    if (S.style === 'side') {
-      if (buildSide()) return;
-      S.style = 'pill';
-      saveStyle('pill');
-    }
+    // 侧栏不可用只在本页临时退回角标，不改写用户保存的样式偏好
+    if (S.style === 'side' && buildSide()) return;
     const host = document.createElement('div');
     host.id = 'spb-root';
     const sr = host.attachShadow({ mode: 'open' });
@@ -809,8 +807,29 @@
     const blocks = Array.from(col.children);
     for (const el of blocks) {
       if (el.id === 'spb-root') continue;
-      const t = (el.textContent || '').slice(0, 80);
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
       if (RIGHT_ANCHOR_RE.test(t)) return el;
+    }
+    return null;
+  }
+
+  function isShown(el) {
+    if (!el || !el.getBoundingClientRect) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+
+  // 原声音轨等页面没有语言块和在线人数块，退到右栏里可见的游戏信息块
+  function findMetaAnchor() {
+    const cols = Array.from(document.querySelectorAll('.rightcol'));
+    const preferred = cols.filter((c) => c.classList.contains('game_meta_data'));
+    const rest = cols.filter((c) => !c.classList.contains('game_meta_data'));
+    for (const col of preferred.concat(rest)) {
+      if (!isShown(col)) continue;
+      for (const el of Array.from(col.querySelectorAll('.block'))) {
+        if (el.closest('#spb-root') || el.querySelector('#spb-root')) continue;
+        if (isShown(el) && (el.textContent || '').trim()) return el;
+      }
     }
     return null;
   }
@@ -819,11 +838,15 @@
     const lang = findLanguageAnchor();
     let anchor = lang;
     if (!anchor) {
-      const rc = document.querySelector('.rightcol');
-      if (rc) anchor = findRightColumnAnchor(rc) || null;
+      for (const rc of Array.from(document.querySelectorAll('.rightcol'))) {
+        if (!isShown(rc)) continue;
+        anchor = findRightColumnAnchor(rc);
+        if (anchor) break;
+      }
     }
+    if (!anchor) anchor = findMetaAnchor();
     if (!anchor) {
-      try { console.warn('[SPB] 未找到语言信息块，侧栏样式退回角标'); } catch (e) { /* ignore */ }
+      try { console.warn('[SPB] 当前页面没有可用的右侧信息栏，侧栏样式暂以角标显示'); } catch (e) { /* ignore */ }
       return false;
     }
 
@@ -2200,7 +2223,7 @@
     root.querySelector('.ok').addEventListener('click', close);
     document.addEventListener('keydown', onKeyClose, true);
     root.querySelectorAll('[data-style]').forEach((b) => b.addEventListener('click', () => {
-      if (b.dataset.style !== S.style) setStyle(b.dataset.style);
+      setStyle(b.dataset.style);
       refresh();
     }));
     root.querySelectorAll('[data-mark]').forEach((b) => b.addEventListener('click', () => {
